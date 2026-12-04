@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchTabDef>
+    <defName>RBU_Universe</defName>
+    <label>RimBound Universe</label>
+    <generalTitle>Universe navigation</generalTitle>
+    <generalDescription>Technologies for traversing worlds and settling hostile terrain.</generalDescription>
+  </ResearchTabDef>
+</Defs>

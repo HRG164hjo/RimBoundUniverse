@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- =================================================================== -->
+  <!-- World types                                                          -->
+  <!-- disallowedFaction / forcedFaction are FactionDef lists. Forced wins   -->
+  <!-- over disallowed and logs an error. Story-forced factions are exempt.  -->
+  <!-- =================================================================== -->
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Temperate</defName>
+    <label>temperate terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>TemperateForest</def><weight>5</weight></li>
+      <li><def>BorealForest</def><weight>3</weight></li>
+      <li><def>RBU_Garden</def><weight>3</weight></li>
+      <li><def>TemperateSwamp</def><weight>1</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <rainfallShift>0</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_WarmOcean</defName>
+    <label>warm oceanic</label>
+    <worldKind>Planet</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>Ocean</def><weight>6</weight></li>
+      <li><def>TropicalRainforest</def><weight>2</weight></li>
+      <li><def>TemperateForest</def><weight>2</weight></li>
+      <li><def>RBU_Garden</def><weight>2</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>12</temperatureOffsetMax>
+    <rainfallShift>1</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Arid</defName>
+    <label>arid terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>3</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>Desert</def><weight>5</weight></li>
+      <li><def>AridShrubland</def><weight>4</weight></li>
+      <li><def>TemperateForest</def><weight>1</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>5</temperatureOffsetMin>
+    <temperatureOffsetMax>20</temperatureOffsetMax>
+    <rainfallShift>-1</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Frozen</defName>
+    <label>frozen terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>IceSheet</def><weight>3</weight></li>
+      <li><def>Tundra</def><weight>3</weight></li>
+      <li><def>ColdBog</def><weight>2</weight></li>
+      <li><def>GlacialPlain</def><weight>2</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-30</temperatureOffsetMin>
+    <temperatureOffsetMax>-12</temperatureOffsetMax>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_FrozenOcean</defName>
+    <label>frozen oceanic</label>
+    <worldKind>Planet</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>IceSheet</def><weight>3</weight></li>
+      <li><def>SeaIce</def><weight>4</weight></li>
+      <li><def>Tundra</def><weight>1</weight></li>
+      <li><def>ColdBog</def><weight>2</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-30</temperatureOffsetMin>
+    <temperatureOffsetMax>-12</temperatureOffsetMax>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Volcanic</defName>
+    <label>volcanic terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>4</tier>
+    <habitable>false</habitable>
+    <allowedBiomes>
+      <li><def>ExtremeDesert</def><weight>2.5</weight></li>
+      <li><def>Desert</def><weight>2.5</weight></li>
+      <li><def>LavaField</def><weight>2.5</weight></li>
+      <li><def>Scarlands</def><weight>2.5</weight></li>
+    </allowedBiomes>
+    <bannedBiomes>
+      <li>Ocean</li>
+      <li>Swamp</li>
+    </bannedBiomes>
+    <temperatureOffsetMin>20</temperatureOffsetMin>
+    <temperatureOffsetMax>45</temperatureOffsetMax>
+    <rainfallShift>-1</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Radioactive</defName>
+    <label>radioactive terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>4</tier>
+    <habitable>false</habitable>
+    <allowedBiomes>
+      <li><def>ExtremeDesert</def><weight>5</weight></li>
+      <li><def>Desert</def><weight>3</weight></li>
+      <li><def>RBU_ToxicOcean</def><weight>3</weight></li>
+      <li><def>RBU_ToxicLake</def><weight>2</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>20</temperatureOffsetMax>
+    <minTechLevelHabitat>Spacer</minTechLevelHabitat>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Barren</defName>
+    <label>barren terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>1</tier>
+    <habitable>false</habitable>
+    <allowedBiomes>
+      <li><def>ExtremeDesert</def><weight>5</weight></li>
+      <li><def>Tundra</def><weight>3</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-20</temperatureOffsetMin>
+    <temperatureOffsetMax>40</temperatureOffsetMax>
+    <minTechLevelHabitat IsNull="True" />
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_VacuumAtmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <!-- Moons -->
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_Moon_Temperate</defName>
+    <label>temperate moon</label>
+    <worldKind>Moon</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>TemperateForest</def><weight>4</weight></li>
+      <li><def>TemperateSwamp</def><weight>3</weight></li>
+      <li><def>RBU_SoilyMoonZone</def><weight>2</weight></li>
+      <li><def>RBU_SandyMoonZone</def><weight>1</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_Moon_Tropical</defName>
+    <label>tropical moon</label>
+    <worldKind>Moon</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>TropicalSwamp</def><weight>4</weight></li>
+      <li><def>TropicalRainforest</def><weight>4</weight></li>
+      <li><def>TemperateForest</def><weight>2</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_Moon_Arid</defName>
+    <label>arid moon</label>
+    <worldKind>Moon</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>Desert</def><weight>4</weight></li>
+      <li><def>AridShrubland</def><weight>3</weight></li>
+      <li><def>ExtremeDesert</def><weight>1.5</weight></li>
+      <li><def>RBU_SandyMoonZone</def><weight>1.5</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_Moon_Cold</defName>
+    <label>cold moon</label>
+    <worldKind>Moon</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>BorealForest</def><weight>3</weight></li>
+      <li><def>Tundra</def><weight>3</weight></li>
+      <li><def>ColdBog</def><weight>2</weight></li>
+      <li><def>RBU_SandyMoonZone</def><weight>2</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_Moon_Vacuum</defName>
+    <label>vacuum moon</label>
+    <worldKind>Moon</worldKind>
+    <tier>1</tier>
+    <habitable>false</habitable>
+    <allowedBiomes>
+      <li><def>RBU_RockyMoonZone</def><weight>6</weight></li>
+      <li><def>RBU_SandyMoonZone</def><weight>4</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-40</temperatureOffsetMin>
+    <temperatureOffsetMax>-20</temperatureOffsetMax>
+    <minTechLevelHabitat>Spacer</minTechLevelHabitat>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_VacuumAtmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</Defs>

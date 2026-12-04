@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- =================================================================== -->
+  <!-- Star types. Starbound-style: the star selects which world types can   -->
+  <!-- appear; climate numbers are applied through RimWorld's overall       -->
+  <!-- temperature / rainfall / pollution world-gen parameters.              -->
+  <!-- fixedWorldTypeChance = probability of using a listed fixed world type -->
+  <!-- (1 = always fixed, 0 = always procedural/undefined class).             -->
+  <!-- iconColor uses RimWorld's standard RGB/RGBA syntax.                   -->
+  <!-- =================================================================== -->
+
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Gentle</defName>
+    <label>gentle star</label>
+    <iconPath>stars/gentlestar</iconPath>
+    <tinyIconPath>stars/gentlestartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>30</selectionWeight>
+    <temperatureShift>0</temperatureShift>
+    <rainfallShift>0</rainfallShift>
+    <pollution>0.05</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedWorldTypeChance>0.7</fixedWorldTypeChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_Temperate</def><weight>5</weight></li>
+      <li><def>RBU_World_Grassland</def><weight>3</weight></li>
+      <li><def>RBU_World_WarmOcean</def><weight>3</weight></li>
+      <li><def>RBU_World_Arid</def><weight>2</weight></li>
+      <li><def>RBU_Moon_Temperate</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Vacuum</def><weight>1</weight></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Temperate</defName>
+    <label>temperate star</label>
+    <iconPath>stars/temperatestar</iconPath>
+    <tinyIconPath>stars/temperatestartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>16</selectionWeight>
+    <temperatureShift>0</temperatureShift>
+    <rainfallShift>1</rainfallShift>
+    <pollution>0.05</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedWorldTypeChance>0.7</fixedWorldTypeChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_WarmOcean</def><weight>5</weight></li>
+      <li><def>RBU_World_Grassland</def><weight>4</weight></li>
+      <li><def>RBU_World_Temperate</def><weight>4</weight></li>
+      <li><def>RBU_Moon_Tropical</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Temperate</def><weight>2</weight></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Radioactive</defName>
+    <label>radioactive star</label>
+    <iconPath>stars/radioactivestar</iconPath>
+    <tinyIconPath>stars/radioactivestartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>8</selectionWeight>
+    <temperatureShift>0</temperatureShift>
+    <rainfallShift>0</rainfallShift>
+    <pollution>0.95</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedWorldTypeChance>0.7</fixedWorldTypeChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_Radioactive</def><weight>7</weight></li>
+      <li><def>RBU_World_Scarlands</def><weight>4</weight></li>
+      <li><def>RBU_World_Grassland</def><weight>4</weight></li>
+      <li><def>RBU_World_Barren</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Vacuum</def><weight>2</weight></li>
+      <li><def>RBU_Moon_Temperate</def><weight>1</weight></li>
+      <li><def>RBU_Moon_Arid</def><weight>1</weight></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Frozen</defName>
+    <label>frozen star</label>
+    <iconPath>stars/frozenstar</iconPath>
+    <tinyIconPath>stars/frozenstartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>14</selectionWeight>
+    <temperatureShift>-2</temperatureShift>
+    <rainfallShift>0</rainfallShift>
+    <pollution>0.05</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedWorldTypeChance>0.7</fixedWorldTypeChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_Frozen</def><weight>5</weight></li>
+      <li><def>RBU_World_FrozenOcean</def><weight>5</weight></li>
+      <li><def>RBU_World_Barren</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Cold</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Vacuum</def><weight>1</weight></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Fiery</defName>
+    <label>fiery star</label>
+    <iconPath>stars/fireystar</iconPath>
+    <tinyIconPath>stars/fireystartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>14</selectionWeight>
+    <temperatureShift>2</temperatureShift>
+    <rainfallShift>-1</rainfallShift>
+    <pollution>0.05</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedWorldTypeChance>0.7</fixedWorldTypeChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_Volcanic</def><weight>6</weight></li>
+      <li><def>RBU_World_Arid</def><weight>4</weight></li>
+      <li><def>RBU_World_Barren</def><weight>2</weight></li>
+      <li><def>RBU_World_LavaHell</def><weight>2</weight></li>
+      <li><def>RBU_Moon_Arid</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Vacuum</def><weight>1</weight></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Dark</defName>
+    <label>dark star</label>
+    <iconPath>stars/darkstar</iconPath>
+    <tinyIconPath>stars/darkstartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>6</selectionWeight>
+    <temperatureShift>0</temperatureShift>
+    <rainfallShift>0</rainfallShift>
+    <pollution>0.05</pollution>
+    <lightGlow>0</lightGlow>
+    <dark>true</dark>
+    <fixedWorldTypeChance>0.7</fixedWorldTypeChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_Barren</def><weight>6</weight></li>
+      <!-- v4.3: Glowforest thrives in permanent sulfur-cloud darkness. -->
+      <li><def>RBU_World_Clouded</def><weight>3</weight></li>
+      <li><def>RBU_Moon_Vacuum</def><weight>4</weight></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+</Defs>

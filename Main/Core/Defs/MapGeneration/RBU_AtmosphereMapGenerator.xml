@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MapGeneratorDef Name="RBU_AtmosphereMapGenerator">
+    <defName>RBU_Atmosphere</defName>
+    <label>atmosphere</label>
+    <ignoreAreaRevealedLetter>true</ignoreAreaRevealedLetter>
+    <disableCallAid>true</disableCallAid>
+    <renderWorld>true</renderWorld>
+    <disableMapClippers>true</disableMapClippers>
+    <defaultUnderGridTerrain>RBU_Air</defaultUnderGridTerrain>
+    <genSteps>
+      <li>RBU_Atmosphere</li>
+      <li>ScenParts</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">FogSpace</li>
+    </genSteps>
+  </MapGeneratorDef>
+</Defs>

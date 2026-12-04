@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MainButtonDef>
+    <defName>RBU_Universe</defName>
+    <label>universe</label>
+    <description>Open the RimBound Universe panel: star map, cross-planet travel, and atmosphere layer switching.</description>
+    <tabWindowClass>RimBoundUniverse.RBUUI.MainTabWindow_RBUUniverse</tabWindowClass>
+    <order>95</order>
+    <closesWorldView>false</closesWorldView>
+  </MainButtonDef>
+</Defs>

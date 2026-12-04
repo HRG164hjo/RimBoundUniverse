@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <GameConditionDef>
+    <defName>RBU_DarkStar</defName>
+    <conditionClass>RimBoundUniverse.RBUDefs.GameCondition_RBUDark</conditionClass>
+    <label>dark star</label>
+    <description>This world orbits a dark star. Natural outdoor light is zero unless a biome or landmark explicitly preserves it.</description>
+    <canBePermanent>true</canBePermanent>
+    <allowUnderground>false</allowUnderground>
+    <canAffectAllPlanetLayers>true</canAffectAllPlanetLayers>
+  </GameConditionDef>
+</Defs>

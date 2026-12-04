@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Non-vacuum orbit-derived base for the three atmosphere layers.
+       ParentName=OrbitLayer keeps spherical tiles and reachability, isSpace=false
+       makes them breathable/weather-bearing (docs 3.3). -->
+  <PlanetLayerDef Name="RBU_AtmosphereBase" ParentName="OrbitLayer" Abstract="True">
+    <defaultBiome>TemperateForest</defaultBiome>
+    <defaultMapWorldObject>RBU_Atmosphere</defaultMapWorldObject>
+    <isSpace>false</isSpace>
+    <settlementWorldObjectDef>SpaceSettlement</settlementWorldObjectDef>
+    <destroyedSettlementWorldObjectDef>DestroyedSpaceSettlement</destroyedSettlementWorldObjectDef>
+    <onlyAllowWhitelistedArrivals>false</onlyAllowWhitelistedArrivals>
+    <onlyAllowWhitelistedIncidents>false</onlyAllowWhitelistedIncidents>
+    <onlyAllowWhitelistedGameConditions>false</onlyAllowWhitelistedGameConditions>
+    <viewGizmoTexPath>UI/Commands/ViewOrbit</viewGizmoTexPath>
+    <lineWidthFactor>3.25</lineWidthFactor>
+    <worldGenSteps Inherit="False">
+      <li>Tiles</li>
+    </worldGenSteps>
+  </PlanetLayerDef>
+  <PlanetLayerDef Name="RBU_MoonVacuumBase" ParentName="OrbitLayer" Abstract="True">
+    <defaultBiome>RBU_RockyMoonZone</defaultBiome>
+    <isSpace>true</isSpace>
+    <viewGizmoTexPath>UI/Commands/ViewOrbit</viewGizmoTexPath>
+    <lineWidthFactor>3.25</lineWidthFactor>
+    <worldGenSteps Inherit="False">
+      <li>Tiles</li>
+    </worldGenSteps>
+  </PlanetLayerDef>
+  
+  <!-- v3.9: requiredPlanetLayers uses these single-shell definitions. The
+       older three-layer and moon-layer defs are kept only so existing saves
+       can still resolve their serialized PlanetLayers. -->
+  <PlanetLayerDef ParentName="RBU_AtmosphereBase">
+    <defName>RBU_Atmosphere</defName>
+    <label>single atmosphere</label>
+    <viewGizmoTooltip>View locations in the planet's single atmosphere shell.</viewGizmoTooltip>
+    <elevationString>50 km</elevationString>
+    <rangeDistanceFactor>19</rangeDistanceFactor>
+    <raidPointsFactor>0.96</raidPointsFactor>
+  </PlanetLayerDef>
+
+  <PlanetLayerDef ParentName="RBU_MoonVacuumBase">
+    <defName>RBU_VacuumAtmosphere</defName>
+    <label>vacuum</label>
+    <viewGizmoTooltip>View the vacuum shell around this world.</viewGizmoTooltip>
+    <elevationString>vacuum</elevationString>
+    <rangeDistanceFactor>20</rangeDistanceFactor>
+    <raidPointsFactor>0.98</raidPointsFactor>
+  </PlanetLayerDef>
+</Defs>

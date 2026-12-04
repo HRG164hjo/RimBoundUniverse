@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- v4.0: lunar surface zones. All three are RBU-owned and placeable only
+       on moon surfaces / moon shells. No LAO dependency. -->
+  <BiomeDef>
+    <defName>RBU_RockyMoonZone</defName>
+    <label>rocky moon zone</label>
+    <description>Airless, impact-scarred lunar ground. The surface is entirely Vacstone rock with no arable soil of any kind.</description>
+    <settleWarning>This zone has no atmosphere and no arable ground.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUMoonZone</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <texture>World/Biomes/ExtremeDesert</texture>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <animalDensity>0</animalDensity>
+    <plantDensity>0</plantDensity>
+    <geyserCountFactor>0.25</geyserCountFactor>
+    <settlementSelectionWeight>1</settlementSelectionWeight>
+    <movementDifficulty>1</movementDifficulty>
+    <noAmbientWind>true</noAmbientWind>
+    <constantOutdoorTemperature>-35</constantOutdoorTemperature>
+    <inVacuum>true</inVacuum>
+    <isExtremeBiome>true</isExtremeBiome>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <noGravel>true</noGravel>
+    <allowFarmingCamps>false</allowFarmingCamps>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <allowPollution>true</allowPollution>
+    <baseWeatherCommonalities>
+      <Orbit>1</Orbit>
+    </baseWeatherCommonalities>
+    <layerWhitelist>
+      <li>Surface</li>
+      <li>RBU_VacuumAtmosphere</li>
+    </layerWhitelist>
+    <terrainsByFertility>
+      <li>
+        <terrain>Vacstone_Rough</terrain>
+        <min>-999</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <forceRockTypes>
+      <li>Vacstone</li>
+    </forceRockTypes>
+    <extraGenSteps>
+      <li>CratersLarge</li>
+      <li>CratersMedium</li>
+      <li>CratersSmall</li>
+    </extraGenSteps>
+    <preventGenSteps>
+      <li>Plants</li>
+      <li>Snow</li>
+      <li>Animals</li>
+    </preventGenSteps>
+  </BiomeDef>
+
+  <BiomeDef>
+    <defName>RBU_SoilyMoonZone</defName>
+    <label>soily moon zone</label>
+    <description>Lunar regolith mixed with genuine arable soil. Rock types are unrestricted, and the ground supports crops and vegetation.</description>
+    <settleWarning>No abnormal hazards; the soil is farmable.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUMoonZone</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <texture>World/Biomes/TemperateForest</texture>
+    <wildAnimalsCanWanderInto>true</wildAnimalsCanWanderInto>
+    <animalDensity>0.6</animalDensity>
+    <plantDensity>0.25</plantDensity>
+    <forageability>0.4</forageability>
+    <foragedFood>RawBerries</foragedFood>
+    <wildPlantsCareAboutLocalFertility>true</wildPlantsCareAboutLocalFertility>
+    <geyserCountFactor>1</geyserCountFactor>
+    <settlementSelectionWeight>1</settlementSelectionWeight>
+    <movementDifficulty>1</movementDifficulty>
+    <maxFishPopulation>60</maxFishPopulation>
+    <allowFarmingCamps>true</allowFarmingCamps>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <allowPollution>true</allowPollution>
+    <lakeBeachTerrain>Soil</lakeBeachTerrain>
+    <riverbankTerrain>Soil</riverbankTerrain>
+    <mudTerrain>Soil</mudTerrain>
+    <layerWhitelist>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+    </layerWhitelist>
+    <terrainsByFertility>
+      <li>
+        <terrain>Soil</terrain>
+        <min>-999</min>
+        <max>0.75</max>
+      </li>
+      <li>
+        <terrain>SoilRich</terrain>
+        <min>0.75</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <extraGenSteps>
+      <li>CratersLarge</li>
+      <li>CratersMedium</li>
+      <li>CratersSmall</li>
+    </extraGenSteps>
+  </BiomeDef>
+
+  <BiomeDef>
+    <defName>RBU_SandyMoonZone</defName>
+    <label>sandy moon zone</label>
+    <description>Lunar rock plains drifted over with sand and soft sand. Rock types are unrestricted; the ground is a mix of bare rock and dunes.</description>
+    <settleWarning>Dry, dusty and mostly barren, with little arable ground.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUMoonZone</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <texture>World/Biomes/Desert</texture>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <animalDensity>0.1</animalDensity>
+    <plantDensity>0.02</plantDensity>
+    <forageability>0.1</forageability>
+    <geyserCountFactor>0.5</geyserCountFactor>
+    <settlementSelectionWeight>1</settlementSelectionWeight>
+    <movementDifficulty>1</movementDifficulty>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowFarmingCamps>false</allowFarmingCamps>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <allowPollution>true</allowPollution>
+    <lakeBeachTerrain>Sand</lakeBeachTerrain>
+    <riverbankTerrain>Sand</riverbankTerrain>
+    <mudTerrain>Sand</mudTerrain>
+    <layerWhitelist>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>RBU_VacuumAtmosphere</li>
+    </layerWhitelist>
+    <terrainsByFertility>
+      <li>
+        <terrain>Gravel</terrain>
+        <min>-999</min>
+        <max>0.35</max>
+      </li>
+      <li>
+        <terrain>Sand</terrain>
+        <min>0.35</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <terrainPatchMakers>
+      <li>
+        <perlinFrequency>0.05</perlinFrequency>
+        <minSize>13</minSize>
+        <thresholds>
+          <li>
+            <terrain>SoftSand</terrain>
+            <min>0.65</min>
+            <max>999</max>
+          </li>
+        </thresholds>
+      </li>
+    </terrainPatchMakers>
+    <extraGenSteps>
+      <li>CratersLarge</li>
+      <li>CratersMedium</li>
+      <li>CratersSmall</li>
+    </extraGenSteps>
+  </BiomeDef>
+</Defs>

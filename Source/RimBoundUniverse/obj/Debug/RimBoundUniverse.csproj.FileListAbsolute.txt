@@ -1,0 +1,10 @@
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Main\Core\Assemblies\RimBoundUniverse.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Main\Core\Assemblies\RimBoundUniverse.pdb
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.csproj.AssemblyReference.cache
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.GeneratedMSBuildEditorConfig.editorconfig
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.csproj.CoreCompileInputs.cache
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\refint\RimBoundUniverse.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.pdb
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\ref\RimBoundUniverse.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBound.61AA2C3A.Up2Date

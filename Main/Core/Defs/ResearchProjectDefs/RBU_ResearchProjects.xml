@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Stage 1: water and impassable hills can be traversed on the world map.
+       Stage 2: structures and colonies can be placed on them.
+       defNames are frozen by user decision (docs 3.7). -->
+  <ResearchProjectDef>
+    <defName>RBU_SuperiorPassibility</defName>
+    <label>superior passibility</label>
+    <description>Engineer amphibious traversal and cliff-scaling gear. Colonists and caravans can cross open water and impassable mountain tiles on the world map.</description>
+    <tab>RBU_Universe</tab>
+    <techLevel>Industrial</techLevel>
+    <baseCost>1200</baseCost>
+    <researchViewX>0</researchViewX>
+    <researchViewY>0</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef>
+    <defName>RBU_ImpassableHabitat</defName>
+    <label>impassable habitat</label>
+    <description>Prefabricated floating and cliff-side habitats. Once superior passibility is known, colonies can be founded and structures built on water and impassable mountain terrain.</description>
+    <tab>RBU_Universe</tab>
+    <techLevel>Spacer</techLevel>
+    <baseCost>2000</baseCost>
+    <prerequisites>
+      <li>RBU_SuperiorPassibility</li>
+    </prerequisites>
+    <researchViewX>1</researchViewX>
+    <researchViewY>0</researchViewY>
+  </ResearchProjectDef>
+</Defs>

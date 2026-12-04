@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>P0Verify</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/UniverseIds.cs" Link="UniverseIds.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/AtomicXmlFile.cs" Link="AtomicXmlFile.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/UniversePaths.cs" Link="UniversePaths.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/UniverseStore.cs" Link="UniverseStore.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/UniverseSettings.cs" Link="UniverseSettings.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/StellarCatalog.cs" Link="StellarCatalog.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/PlanetSizeRules.cs" Link="PlanetSizeRules.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/MoonSizeRules.cs" Link="MoonSizeRules.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/MoonProfile.cs" Link="MoonProfile.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/RBUNames.cs" Link="RBUNames.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/RBUUniverseSetupState.cs" Link="RBUUniverseSetupState.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/RBUWorldGenContext.cs" Link="RBUWorldGenContext.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/RBUTypeDefData.cs" Link="RBUTypeDefData.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUCore/RBUTypeCatalog.cs" Link="RBUTypeCatalog.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUFaction/RelationRecord.cs" Link="RelationRecord.cs" />
+    <Compile Include="C:/Applications/Steam/steamapps/common/Rimworld/Mods/RimBoundUniverse/Source/RimBoundUniverse/RBUTravel/MigrationManifest.cs" Link="MigrationManifest.cs" />
+  </ItemGroup>
+</Project>

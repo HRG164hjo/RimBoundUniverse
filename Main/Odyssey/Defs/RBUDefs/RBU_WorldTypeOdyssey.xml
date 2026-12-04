@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- =================================================================== -->
+  <!-- v4.3: Odyssey-gated world types. These live under Main/Odyssey so       -->
+  <!-- their biome references (LavaField, Grasslands, Glowforest, Scarlands,   -->
+  <!-- RBU_Lava* and RBU_Toxic*) only resolve when the DLC is active.          -->
+  <!-- Star affinity by biome climate:                                         -->
+  <!--   LavaHell  -> Fiery   (volcanic heat)                                   -->
+  <!--   Grassland -> Gentle / Temperate (temperate arable plains)              -->
+  <!--   Clouded   -> Dark    (permanent sulfur-cloud darkness)                 -->
+  <!--   Scarlands -> Radioactive (anomaly-scarred, poisoned ground)             -->
+  <!-- =================================================================== -->
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_LavaHell</defName>
+    <label>lava hell</label>
+    <worldKind>Planet</worldKind>
+    <tier>4</tier>
+    <habitable>false</habitable>
+    <allowedBiomes>
+      <li><def>LavaField</def><weight>6</weight></li>
+      <li><def>RBU_LavaOcean</def><weight>4</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>50</temperatureOffsetMin>
+    <temperatureOffsetMax>90</temperatureOffsetMax>
+    <rainfallShift>-2</rainfallShift>
+    <minTechLevelHabitat>Spacer</minTechLevelHabitat>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_VacuumAtmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <!-- v4.3: Grasslands and Glowforest are temperate, living biomes. The old
+       tier-1 / 50-90 C / vacuum-shell envelope made them permanently
+       uncolonisable and thermally incompatible with their own terrain. -->
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Grassland</defName>
+    <label>grassland terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>2</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>Grasslands</def><weight>6</weight></li>
+      <li><def>Ocean</def><weight>3</weight></li>
+      <li><def>Lake</def><weight>1</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <rainfallShift>0</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <!-- v4.3: Glowforest is a permanent sulfur-cloud darkness biome; keep it
+       habitable with a mild envelope and normal atmosphere, but dry-adjacent
+       toxic water stays as a minority biome. -->
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Clouded</defName>
+    <label>clouded terrestrial</label>
+    <worldKind>Planet</worldKind>
+    <tier>3</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>Glowforest</def><weight>6</weight></li>
+      <li><def>RBU_ToxicOcean</def><weight>3</weight></li>
+      <li><def>RBU_ToxicLake</def><weight>1</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>15</temperatureOffsetMax>
+    <rainfallShift>1</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Scarlands</defName>
+    <label>scarlands</label>
+    <worldKind>Planet</worldKind>
+    <tier>1</tier>
+    <habitable>false</habitable>
+    <allowedBiomes>
+      <li><def>Scarlands</def><weight>6</weight></li>
+      <li><def>RBU_ToxicOcean</def><weight>3</weight></li>
+      <li><def>RBU_ToxicLake</def><weight>1</weight></li>
+    </allowedBiomes>
+    <temperatureOffsetMin>-30</temperatureOffsetMin>
+    <temperatureOffsetMax>40</temperatureOffsetMax>
+    <minTechLevelHabitat IsNull="True" />
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_VacuumAtmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</Defs>

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- v4.2: Odyssey-only biomes. This folder is loaded through LoadFolders.xml
+       only when Ludeon.RimWorld.Odyssey is active, so every terrain reference
+       below is guaranteed to resolve. -->
+
+  <!-- Reserved for a future subsurface planet layer. BiomeWorker_RBULavaOcean
+       returns a negative score on Surface, so it cannot appear on the normal
+       world map until that layer is introduced. -->
+  <BiomeDef>
+    <defName>RBU_LavaOcean</defName>
+    <label>lava ocean</label>
+    <description>An ocean of molten rock. Deep lava covers almost everything; only scattered cooled crust and volcanic rock offer footing. The air is searing and utterly sterile.</description>
+    <settleWarning>This is a molten ocean. Settlement requires the Impassable Habitat research.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBULavaOcean</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <texture>World/Biomes/LavaFields</texture>
+    <impassable>true</impassable>
+    <canBuildBase>false</canBuildBase>
+    <isExtremeBiome>true</isExtremeBiome>
+    <constantOutdoorTemperature>180</constantOutdoorTemperature>
+    <animalDensity>0</animalDensity>
+    <plantDensity>0</plantDensity>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <allowFarmingCamps>false</allowFarmingCamps>
+    <allowPollution>false</allowPollution>
+    <noAmbientWind>true</noAmbientWind>
+    <noGravel>true</noGravel>
+    <geyserCountFactor>0</geyserCountFactor>
+    <settlementSelectionWeight>0.2</settlementSelectionWeight>
+    <campSelectionWeight>0</campSelectionWeight>
+    <movementDifficulty>5</movementDifficulty>
+    <terrainsByFertility>
+      <li>
+        <terrain>LavaDeep</terrain>
+        <min>-999</min>
+        <max>0.70</max>
+      </li>
+      <li>
+        <terrain>CooledLava</terrain>
+        <min>0.70</min>
+        <max>0.93</max>
+      </li>
+      <li>
+        <terrain>VolcanicRock</terrain>
+        <min>0.93</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <preventGenSteps>
+      <li>Plants</li>
+      <li>Animals</li>
+      <li>Snow</li>
+    </preventGenSteps>
+  </BiomeDef>
+
+  <!-- Toxic water ocean variant. Uses Odyssey's toxic water terrain chain. -->
+  <BiomeDef>
+    <defName>RBU_ToxicOcean</defName>
+    <label>toxic ocean</label>
+    <description>Open ocean of corrosive, toxic water. Good for nothing that breathes air.</description>
+    <settleWarning>The water is toxic. Settlement requires the Impassable Habitat research.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUToxicOcean</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <isWaterBiome>true</isWaterBiome>
+    <isBackgroundBiome>true</isBackgroundBiome>
+    <impassable>true</impassable>
+    <canBuildBase>false</canBuildBase>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <texture>World/Biomes/Ocean</texture>
+    <waterDeepTerrain>ToxicWaterDeep</waterDeepTerrain>
+    <waterShallowTerrain>ToxicWaterShallow</waterShallowTerrain>
+    <oceanDeepTerrain>ToxicWaterOceanDeep</oceanDeepTerrain>
+    <oceanShallowTerrain>ToxicWaterOceanShallow</oceanShallowTerrain>
+    <waterMovingShallowTerrain>ToxicWaterMovingShallow</waterMovingShallowTerrain>
+    <waterMovingChestDeepTerrain>ToxicWaterMovingChestDeep</waterMovingChestDeepTerrain>
+    <mudTerrain>Gravel</mudTerrain>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowPollution>false</allowPollution>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+  </BiomeDef>
+
+  <!-- Toxic water lake variant. -->
+  <BiomeDef>
+    <defName>RBU_ToxicLake</defName>
+    <label>toxic lake</label>
+    <description>A large body of stagnant, corrosive water. Nothing here is safe to drink or to build on.</description>
+    <settleWarning>The water is toxic. Settlement requires the Impassable Habitat research.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUToxicLake</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <isWaterBiome>true</isWaterBiome>
+    <isBackgroundBiome>true</isBackgroundBiome>
+    <impassable>true</impassable>
+    <canBuildBase>false</canBuildBase>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <texture>World/Biomes/Ocean</texture>
+    <waterDeepTerrain>ToxicWaterDeep</waterDeepTerrain>
+    <waterShallowTerrain>ToxicWaterShallow</waterShallowTerrain>
+    <oceanDeepTerrain>ToxicWaterOceanDeep</oceanDeepTerrain>
+    <oceanShallowTerrain>ToxicWaterOceanShallow</oceanShallowTerrain>
+    <waterMovingShallowTerrain>ToxicWaterMovingShallow</waterMovingShallowTerrain>
+    <waterMovingChestDeepTerrain>ToxicWaterMovingChestDeep</waterMovingChestDeepTerrain>
+    <mudTerrain>Gravel</mudTerrain>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowPollution>false</allowPollution>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+  </BiomeDef>
+
+  <!-- TemperateForest variant: hot springs instead of shallow water and
+       unusually fertile ground. Inherits plants, animals and diseases. -->
+  <BiomeDef ParentName="TemperateForest">
+    <defName>RBU_Garden</defName>
+    <label>garden</label>
+    <description>An unusually fertile temperate landscape dotted with hot springs. Rich soil is everywhere, mud collects in the low ground, and ordinary soil is rare.</description>
+    <workerClass>BiomeWorker_TemperateForest</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+      </li>
+    </modExtensions>
+    <texture>World/Biomes/TemperateForest</texture>
+    <plantDensity>0.8</plantDensity>
+    <animalDensity>3.7</animalDensity>
+    <settlementSelectionWeight>1.2</settlementSelectionWeight>
+    <forageability>1.2</forageability>
+    <waterShallowTerrain>HotSpring</waterShallowTerrain>
+    <mudTerrain>Mud</mudTerrain>
+    <terrainsByFertility>
+      <li>
+        <terrain>SoilRich</terrain>
+        <min>-999</min>
+        <max>0.7</max>
+      </li>
+      <li>
+        <terrain>Mud</terrain>
+        <min>0.7</min>
+        <max>0.95</max>
+      </li>
+      <li>
+        <terrain>Soil</terrain>
+        <min>0.95</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+  </BiomeDef>
+</Defs>
