@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_Wayward</defName>
+    <label>wayward world</label>
+    <worldKind>Planet</worldKind>
+    <tier>4</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>ZWB_TangledHollows</def><weightRange>(2,3)</weightRange></li>
+      <li><def>ZWB_TidewrackReef</def><weightRange>(2,3)</weightRange></li>
+      <li><def>ZWB_LotusWilds</def><weightRange>(2,3)</weightRange></li>
+      <li><def>ZWB_Cubeland</def><weightRange>(2,3)</weightRange></li>
+      <li><def>Ocean</def><weightRange>(5,7)</weightRange></li>
+    </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>ZWB_TangledHollows</def><weightRange>(2,3)</weightRange></li>
+          <li><def>ZWB_TidewrackReef</def><weightRange>(2,3)</weightRange></li>
+          <li><def>ZWB_LotusWilds</def><weightRange>(2,3)</weightRange></li>
+          <li><def>ZWB_Cubeland</def><weightRange>(2,3)</weightRange></li>
+          <li><def>Ocean</def><weightRange>(5,7)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>Orbit</layer></li>
+      <li><layer>RBU_Atmosphere</layer></li>
+      <li>
+        <layer>RBU_Caverns</layer>
+        <biomes>
+          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
+        </biomes>
+      </li>
+    </allowedBiomesByLayer>
+    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <rainfallShift>0</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>RBU_Caverns</li>
+      <li>RBU_Atmosphere</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</Defs>

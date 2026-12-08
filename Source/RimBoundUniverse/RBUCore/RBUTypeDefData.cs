@@ -1,8 +1,51 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace RimBoundUniverse.RBUCore
 {
+    /// <summary>
+    /// v6.9: parses &lt;weightRange&gt;(min,max)&lt;/weightRange&gt; and turns
+    /// it into one deterministic, per-owner weight. The owner is a star system
+    /// for allowedWorldTypes and a planet/moon id for biome pools, so every
+    /// entry keeps a stable weight for the whole star/planet instead of
+    /// changing from tile to tile.
+    /// </summary>
+    public static class RBUWeightRange
+    {
+        private static readonly char[] Separators = { ',', '，', ';', '；', ' ', '\t' };
+
+        public static bool TryParse(string text, out float min, out float max)
+        {
+            min = 0f;
+            max = 0f;
+            if (string.IsNullOrEmpty(text)) return false;
+            string s = text.Trim();
+            if (s.Length >= 2 && s[0] == '(' && s[s.Length - 1] == ')')
+                s = s.Substring(1, s.Length - 2).Trim();
+            string[] parts = s.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 2) return false;
+            if (!float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out min)) return false;
+            if (!float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out max)) return false;
+            if (float.IsNaN(min) || float.IsNaN(max) || float.IsInfinity(min) || float.IsInfinity(max)) return false;
+            if (max < min)
+            {
+                float tmp = min;
+                min = max;
+                max = tmp;
+            }
+            min = Math.Max(0f, min);
+            max = Math.Max(0f, max);
+            return true;
+        }
+
+        /// <summary>Stable 0..1 fraction of a 64-bit hash.</summary>
+        public static float Hash01(ulong hash)
+        {
+            return (float)((hash >> 11) * (1.0 / 9007199254740992.0));
+        }
+    }
+
     /// <summary>
     /// Verse-free mirror of RimWorld.TechLevel so the headless harness can
     /// verify min-tech rules without loading the game assemblies.
@@ -29,14 +72,45 @@ namespace RimBoundUniverse.RBUCore
     public sealed class RBUWeightedDef
     {
         public string DefName;
+        /// <summary>Fixed weight, or the midpoint of a declared range.</summary>
         public float Weight;
+        public float MinWeight;
+        public float MaxWeight;
+        public bool HasWeightRange;
 
         public RBUWeightedDef() { }
 
         public RBUWeightedDef(string defName, float weight)
         {
             DefName = defName;
-            Weight = weight;
+            Weight = Math.Max(0f, weight);
+        }
+
+        public RBUWeightedDef(string defName, float weight, float min, float max)
+            : this(defName, weight)
+        {
+            MinWeight = Math.Min(min, max);
+            MaxWeight = Math.Max(min, max);
+            HasWeightRange = true;
+        }
+
+        /// <summary>Resolved weight for one star/planet. Ranged entries are
+        /// drawn once from the owner's seed; legacy fixed entries are unchanged.</summary>
+        public float WeightFor(ulong seed)
+        {
+            if (!HasWeightRange) return Weight;
+            // Hash first: callers may pass a seed that is itself a small
+            // integer, and the top 53 bits of those would all be zero.
+            float t = RBUWeightRange.Hash01(UniverseIds.Hash64(seed));
+            float span = MaxWeight - MinWeight;
+            return span <= 0f ? MinWeight : MinWeight + t * span;
+        }
+
+        /// <summary>Static membership test: a range that can roll above zero
+        /// keeps the def in the allowed pool even if this owner rolled zero.</summary>
+        public bool CanHaveWeight
+        {
+            get { return HasWeightRange ? MaxWeight > 0f : Weight > 0f; }
         }
     }
 
@@ -60,12 +134,20 @@ namespace RimBoundUniverse.RBUCore
         public bool Dark;
         public readonly List<string> GameConditionDefs = new List<string>();
         public readonly List<RBUWeightedDef> AllowedWorldTypes = new List<RBUWeightedDef>();
-        /// <summary>Probability that a generated world uses a fixed RBU_WorldTypeDef.</summary>
-        public float FixedWorldTypeChance = 1f;
+        /// <summary>v6.27: fixed-type chance for Planet bodies.</summary>
+        public float FixedPlanetChance = 1f;
+
+        /// <summary>v6.27: fixed-type chance for Moon bodies.</summary>
+        public float FixedMoonChance = 1f;
 
         public float EffectiveFixedWorldTypeChance
         {
-            get { return RBUTypeCatalog.Clamp01(FixedWorldTypeChance); }
+            get { return EffectiveFixedChance(RBUWorldKind.Planet); }
+        }
+
+        public float EffectiveFixedChance(RBUWorldKind kind)
+        {
+            return RBUTypeCatalog.Clamp01(kind == RBUWorldKind.Moon ? FixedMoonChance : FixedPlanetChance);
         }
     }
 
@@ -79,6 +161,12 @@ namespace RimBoundUniverse.RBUCore
         public bool Habitable;
         public string IconPath;
         public readonly List<RBUWeightedDef> AllowedBiomes = new List<RBUWeightedDef>();
+        /// <summary>
+        /// v6.5: biome pool per PlanetLayer tag. An entry with an empty list is
+        /// an explicit "vanilla default" declaration for that layer.
+        /// </summary>
+        public readonly Dictionary<string, List<RBUWeightedDef>> AllowedBiomesByLayer =
+            new Dictionary<string, List<RBUWeightedDef>>(StringComparer.Ordinal);
         public readonly List<string> BannedBiomes = new List<string>();
         public int TemperatureOffsetMin;
         public int TemperatureOffsetMax;

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <BiomeDef>
+    <defName>RBU_OcularOcean</defName>
+    <label>ocular ocean</label>
+    <description>Open ocean of sickly-looking strange red water.</description>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
+      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+        <fixedReturnScore>1</fixedReturnScore>
+        <requireWaterCovered>true</requireWaterCovered>
+        <allowedPlanetLayers>
+          <li>Surface</li>
+        </allowedPlanetLayers>
+      </li>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>GU_RedWaterDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>GU_RedWaterShallow</coastalOceanShallowTerrain>
+      </li>
+    </modExtensions>
+    <isWaterBiome>true</isWaterBiome>
+    <isBackgroundBiome>true</isBackgroundBiome>
+    <impassable>true</impassable>
+    <canBuildBase>false</canBuildBase>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <texture>Terrain/Surfaces/AB_WaterDeepRamp_Red</texture>
+    <waterDeepTerrain>GU_RedWaterOceanDeep</waterDeepTerrain>
+    <waterShallowTerrain>GU_RedWaterOceanShallow</waterShallowTerrain>
+    <oceanDeepTerrain>GU_RedWaterOceanDeep</oceanDeepTerrain>
+    <oceanShallowTerrain>GU_RedWaterOceanShallow</oceanShallowTerrain>
+    <waterMovingShallowTerrain>GU_RedWaterMovingShallow</waterMovingShallowTerrain>
+    <waterMovingChestDeepTerrain>GU_RedWaterMovingChestDeep</waterMovingChestDeepTerrain>
+    <mudTerrain>GU_AlienSoftSand</mudTerrain>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowPollution>false</allowPollution>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+  </BiomeDef>
+  
+  <BiomeDef>
+    <defName>RBU_OcularLake</defName>
+    <label>ocular lake</label>
+    <description>Open ocean of sickly-looking strange red water.</description>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
+      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+        <fixedReturnScore>1</fixedReturnScore>
+        <requireWaterCovered>true</requireWaterCovered>
+        <allowedPlanetLayers>
+          <li>Surface</li>
+        </allowedPlanetLayers>
+      </li>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredLake>true</consideredLake>
+        <coastalOceanDeepTerrain>GU_RedWaterDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>GU_RedWaterShallow</coastalOceanShallowTerrain>
+      </li>
+    </modExtensions>
+    <isWaterBiome>true</isWaterBiome>
+    <isBackgroundBiome>true</isBackgroundBiome>
+    <impassable>true</impassable>
+    <canBuildBase>false</canBuildBase>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <texture>Terrain/Surfaces/AB_WaterShallowRamp_Red</texture>
+    <waterDeepTerrain>GU_RedWaterDeep</waterDeepTerrain>
+    <waterShallowTerrain>GU_RedWaterShallow</waterShallowTerrain>
+    <oceanDeepTerrain>GU_RedWaterDeep</oceanDeepTerrain>
+    <oceanShallowTerrain>GU_RedWaterShallow</oceanShallowTerrain>
+    <waterMovingShallowTerrain>GU_RedWaterMovingShallow</waterMovingShallowTerrain>
+    <waterMovingChestDeepTerrain>GU_RedWaterMovingChestDeep</waterMovingChestDeepTerrain>
+    <mudTerrain>GU_AlienSoftSand</mudTerrain>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowPollution>false</allowPollution>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+  </BiomeDef><!---->
+</Defs>

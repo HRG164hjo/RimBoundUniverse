@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Ocular</defName>
+    <label>ocular star</label>
+    <iconPath>stars/mods/ocularstar</iconPath>
+    <tinyIconPath>stars/mods/ocularstartiny</tinyIconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <selectionWeight>20</selectionWeight>
+    <temperatureShift>0</temperatureShift>
+    <rainfallShift>0</rainfallShift>
+    <pollution>0.05</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedPlanetChance>0.666667</fixedPlanetChance>
+    <fixedMoonChance>0.75</fixedMoonChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_Ocular</def><weightRange>(4.5,7.5)</weightRange></li>
+      <li><def>RBU_World_Overgrown</def><weightRange>(3,4)</weightRange></li>
+      <li><def>RBU_World_Propane</def><weightRange>(0.3,0.4)</weightRange></li>
+      <li><def>RBU_World_Forsaken</def><weightRange>(0.7,0.9)</weightRange></li>
+      <li><def>RBU_Moon_Mechaoid</def><weightRange>(1.0,1.5)</weightRange></li>
+      <li><def>RBU_Moon_Gelatinous</def><weightRange>(2.0,2.5)</weightRange></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+</Defs>

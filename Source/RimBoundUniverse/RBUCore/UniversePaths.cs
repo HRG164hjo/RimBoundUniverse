@@ -28,6 +28,9 @@ namespace RimBoundUniverse.RBUCore
         public const string SystemExtension = ".system";
         public const string PlanetExtension = ".world";
         public const string MoonExtension = ".moon";
+        /// <summary>v7.7: per-universe faction identities (names, ideos, global leaders).</summary>
+        public const string FactionFolderName = "Factions";
+        public const string IdeoExtension = ".ideo";
 
         public static string Root
         {
@@ -64,6 +67,31 @@ namespace RimBoundUniverse.RBUCore
         public static string MoonFile(string universeId, string moonId)
         {
             return Path.Combine(UniverseDirectory(universeId), moonId + MoonExtension);
+        }
+
+        /// <summary>v7.7: folder holding one .ideo per universe faction instance.</summary>
+        public static string FactionDirectory(string universeId)
+        {
+            return Path.Combine(UniverseDirectory(universeId), FactionFolderName);
+        }
+
+        /// <summary>v7.7: absolute path of a faction's saved ideoligion.</summary>
+        public static string FactionIdeoFile(string universeId, string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName)) return null;
+            string safe = fileName;
+            foreach (char c in Path.GetInvalidFileNameChars()) safe = safe.Replace(c, '_');
+            if (!safe.EndsWith(IdeoExtension, StringComparison.OrdinalIgnoreCase))
+                safe += IdeoExtension;
+            return Path.Combine(FactionDirectory(universeId), safe);
+        }
+
+        public static bool EnsureFactionDirectory(string universeId)
+        {
+            if (!EnsureUniverseDirectory(universeId)) return false;
+            string directory = FactionDirectory(universeId);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            return Directory.Exists(directory);
         }
 
         public static bool EnsureUniverseDirectory(string universeId)

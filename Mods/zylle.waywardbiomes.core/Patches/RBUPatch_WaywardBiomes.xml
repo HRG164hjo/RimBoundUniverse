@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle" or defName="RBU_Star_Temperate" or defName="RBU_Star_Radioactive"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_Wayward</def><weightRange>(0.1,1)</weightRange></li>
+    </value>
+  </Operation>
+  
+</Patch>

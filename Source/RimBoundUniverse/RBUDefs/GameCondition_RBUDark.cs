@@ -1,3 +1,4 @@
+using RimBoundUniverse.RBUCavern;
 using RimBoundUniverse.RBUCore;
 using RimWorld;
 using RimWorld.Planet;
@@ -32,6 +33,9 @@ namespace RimBoundUniverse.RBUDefs
         public static bool IsDark(Map map)
         {
             if (map == null) return false;
+            // v5.4: maps generated on the RBU_Caverns layer are underground and
+            // never receive natural light, regardless of the parent star.
+            if (RBU_CavernUtility.IsCavernTile(map.Tile)) return true;
             GameComponent_UniverseAnchor anchor = GameComponent_UniverseAnchor.Current;
             if (anchor == null) return false;
             PlanetDocument doc = anchor.Moon ?? anchor.Planet;
@@ -50,6 +54,7 @@ namespace RimBoundUniverse.RBUDefs
         public static float NaturalLightMultiplier(Map map)
         {
             if (map == null) return 1f;
+            if (RBU_CavernUtility.IsCavernTile(map.Tile)) return 0f;
             GameComponent_UniverseAnchor anchor = GameComponent_UniverseAnchor.Current;
             if (anchor == null) return 1f;
             PlanetDocument doc = anchor.Moon ?? anchor.Planet;

@@ -72,6 +72,8 @@ namespace RimBoundUniverse.RBUCore
         /// preferred biome, but never a hard override.
         /// </summary>
         public static double BiomeBias;
+        /// <summary>v6.5: seeded layout mode, fixed for the whole planet.</summary>
+        public static RBU_BiomeDistributionMode BiomeMode = RBU_BiomeDistributionMode.VanillaPure;
 
         private static void ApplyTypeData(string starDefName, string worldDefName,
             int rainfall, int temperature, float pollution)
@@ -143,6 +145,7 @@ namespace RimBoundUniverse.RBUCore
                 Reset();
                 return;
             }
+            RBU_BiomeScatterState.Reset();
             Active = true;
             IsMoon = false;
             Vacuum = false;
@@ -162,9 +165,13 @@ namespace RimBoundUniverse.RBUCore
             TerrainSeed = profile.TerrainSeed;
             TemperatureOffset = profile.TemperatureOffset;
             BiomePreference = profile.BiomePreference;
-            BiomeBias = ParsePrimaryWeight(profile.BiomeDistribution);
+            BiomeBias = profile.PrimaryBiomePercent >= 0
+                ? BiasFromPercent(profile.PrimaryBiomePercent)
+                : ParsePrimaryWeight(profile.BiomeDistribution);
             ApplyTypeData(profile.StarTypeDefName, profile.WorldTypeDefName,
                 profile.Rainfall, profile.TemperatureSetting, profile.Pollution);
+            BiomeMode = RBU_BiomeDistribution.ChooseMode(profile.PlanetId, profile.WorldTypeDefName);
+            RBULog.Dev("RBU biome mode: " + BiomeMode + " (" + WorldTypeDefName + ")");
             RememberTypeData();
         }
 
@@ -176,6 +183,7 @@ namespace RimBoundUniverse.RBUCore
                 Reset();
                 return;
             }
+            RBU_BiomeScatterState.Reset();
             Active = true;
             IsMoon = true;
             Vacuum = !profile.Habitable;
@@ -194,18 +202,21 @@ namespace RimBoundUniverse.RBUCore
             TemperatureOffset = profile.TemperatureOffset;
             BiomePreference = profile.BiomePreference;
             if (Vacuum && (string.IsNullOrEmpty(BiomePreference) ||
-                           string.Equals(BiomePreference, "RBU_VacuumRegolith", StringComparison.Ordinal)))
+                           string.Equals(BiomePreference, RBUDefNames.VacuumRegolith, StringComparison.Ordinal)))
                 BiomePreference = MoonSizeRules.VacuumBiome;
             // Vacuum worlds must be pinned to their own biome; habitable moons
             // keep the same gentle bias used for planets.
             BiomeBias = Vacuum ? 1.0 : 0.35;
             ApplyTypeData(profile.StarTypeDefName, profile.WorldTypeDefName,
                 profile.Rainfall, profile.TemperatureSetting, profile.Pollution);
+            BiomeMode = RBU_BiomeDistribution.ChooseMode(profile.MoonId, profile.WorldTypeDefName);
+            RBULog.Dev("RBU biome mode: " + BiomeMode + " (" + WorldTypeDefName + ")");
             RememberTypeData();
         }
 
         public static void Reset()
         {
+            RBU_BiomeScatterState.Reset();
             Active = false;
             TargetPlanetId = null;
             SeedString = null;
@@ -220,6 +231,7 @@ namespace RimBoundUniverse.RBUCore
             TemperatureOffset = 0;
             BiomePreference = null;
             BiomeBias = 0.0;
+            BiomeMode = RBU_BiomeDistributionMode.VanillaPure;
             IsMoon = false;
             Vacuum = false;
             MoonIndex = -1;
@@ -254,7 +266,16 @@ namespace RimBoundUniverse.RBUCore
         }
 
         /// <summary>
-        /// "Tropical rainforest 65%, Cold bog 21%, ..." -> 0.40 bias.
+        /// v7.3: generation reads the numeric primary share; the display string
+        /// is only a legacy fallback for profiles written before the field.
+        /// </summary>
+        private static double BiasFromPercent(int percent)
+        {
+            return Math.Min(0.45, Math.Max(0.20, (percent - 25) / 100.0));
+        }
+
+        /// <summary>
+        /// Legacy fallback: "Tropical rainforest 65%, Cold bog 21%, ..." -> 0.40 bias.
         /// The catalog primary weight is 45..70%; subtracting 25 leaves a
         /// gentle 0.20..0.45 preference instead of a hard override.
         /// </summary>
@@ -271,7 +292,7 @@ namespace RimBoundUniverse.RBUCore
             }
             int weight;
             if (!int.TryParse(digits, NumberStyles.Integer, CultureInfo.InvariantCulture, out weight)) return 0.35;
-            return Math.Min(0.45, Math.Max(0.20, (weight - 25) / 100.0));
+            return BiasFromPercent(weight);
         }
     }
 }

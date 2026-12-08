@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!--
+    v7.0: every engine that can be part of an RBU gravship needs the jump-charge
+    component (drives cooldown texture and the charging pulse mote). The VGE
+    engine names simply do not match when that mod is absent, so no MayRequire
+    is needed on the union xpath.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="GravEngine" or defName="VGE_GravjumperEngine" or defName="VGE_GravhulkEngine"]/comps</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUTravel.CompProperties_RBUJumpCharge" />
+      <li Class="RimBoundUniverse.RBUTravel.CompProperties_RBUGravEnginePrimary" />
+    </value>
+  </Operation>
+</Patch>

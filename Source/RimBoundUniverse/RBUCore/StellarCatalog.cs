@@ -72,6 +72,12 @@ namespace RimBoundUniverse.RBUCore
         public int MapSize;
         /// <summary>Human-readable biome distribution, e.g. "Temperate forest 55%, Desert 30%, ...".</summary>
         public string BiomeDistribution;
+        /// <summary>
+        /// v7.3: percent (0..100) of the primary biome in the generated
+        /// distribution. Generation reads this number directly; BiomeDistribution
+        /// is display-only. -1 = legacy profile without the field.
+        /// </summary>
+        public int PrimaryBiomePercent = -1;
 
         public XElement ToXml()
         {
@@ -102,7 +108,8 @@ namespace RimBoundUniverse.RBUCore
                 new XAttribute("landmarks", LandmarkDensity),
                 new XAttribute("pollution", Pollution.ToString("0.###", CultureInfo.InvariantCulture)),
                 new XAttribute("mapSize", MapSize),
-                new XAttribute("biomeDist", BiomeDistribution ?? string.Empty));
+                new XAttribute("biomeDist", BiomeDistribution ?? string.Empty),
+                new XAttribute("primaryBiomePct", PrimaryBiomePercent));
         }
 
         public static PlanetProfile FromXml(XElement element)
@@ -134,6 +141,7 @@ namespace RimBoundUniverse.RBUCore
             if (int.TryParse((string)element.Attribute("mapSize"), out i)) p.MapSize = i;
             if (int.TryParse((string)element.Attribute("subdivisions"), out i)) p.PlanetSubdivisions = i;
             if (int.TryParse((string)element.Attribute("terrainSeed"), out i)) p.TerrainSeed = i;
+            if (int.TryParse((string)element.Attribute("primaryBiomePct"), out i)) p.PrimaryBiomePercent = i;
             float f;
             if (float.TryParse((string)element.Attribute("coverage"), NumberStyles.Float, CultureInfo.InvariantCulture, out f)) p.PlanetCoverage = f;
             else p.PlanetCoverage = 1f;
@@ -178,6 +186,7 @@ namespace RimBoundUniverse.RBUCore
             document.Pollution = Pollution;
             document.MapSize = MapSize;
             if (string.IsNullOrEmpty(document.BiomeDistribution)) document.BiomeDistribution = BiomeDistribution;
+            if (PrimaryBiomePercent >= 0) document.PrimaryBiomePercent = PrimaryBiomePercent;
             document.StarTypeDefName = StarTypeDefName;
             document.WorldTypeDefName = WorldTypeDefName;
         }
@@ -257,7 +266,10 @@ namespace RimBoundUniverse.RBUCore
             // v5.0: distribution is derived AFTER ApplyTypes so it reflects the
             // world type's final biome preference and allowed list.
             ApplyTypes(profile, systemId, planetIndex, seed, biomeIndex, RBUWorldKind.Planet);
-            profile.BiomeDistribution = DeriveBiomeDistribution(seed, profile.BiomePreference, profile.WorldTypeDefName);
+            int primaryPercent;
+            profile.BiomeDistribution = DeriveBiomeDistribution(seed, profile.BiomePreference,
+                profile.WorldTypeDefName, profile.PlanetId, out primaryPercent);
+            profile.PrimaryBiomePercent = primaryPercent;
             return profile;
         }
 
@@ -327,7 +339,6 @@ namespace RimBoundUniverse.RBUCore
             if (star != null)
             {
                 profile.Rainfall = RBUTypeCatalog.Clamp(profile.Rainfall + star.RainfallShift, 0, 6);
-                profile.TemperatureSetting = RBUTypeCatalog.Clamp(profile.TemperatureSetting + star.TemperatureShift, 0, 6);
                 profile.Pollution = RBUTypeCatalog.Clamp01(star.Pollution +
                     ((seed >> 56) & 0xFFUL) / 255f * 0.04f);
             }
@@ -336,7 +347,20 @@ namespace RimBoundUniverse.RBUCore
                 profile.Rainfall = RBUTypeCatalog.Clamp(profile.Rainfall + world.RainfallShift, 0, 6);
                 int range = Math.Max(0, world.TemperatureOffsetMax - world.TemperatureOffsetMin);
                 profile.TemperatureOffset = world.TemperatureOffsetMin + (int)(seed % (ulong)(range + 1));
-                profile.BiomePreference = RBUTypeCatalog.PickBiome(world, seed, fallbackBiome);
+                // v6.4: overallTemperature is a REMAP of the whole climate curve,
+                // not an offset (OverallTemperatureUtility.GetTemperatureCurve,
+                // "Normal" returns null = identity). DerivePlanet picked the ordinal
+                // from a random -35..35 offset, then this branch replaced that offset
+                // with the WorldType's own range without touching the ordinal - so a
+                // -25C world could carry a "warm" curve and a +35C volcanic world a
+                // "very cold" one. The result was a warped temperature gradient: the
+                // latitude bands vanilla keeps apart ended up compressed, stretched
+                // or shifted into each other. Keep the curve at identity and let
+                // TemperatureOffset (a plain add) express the climate - the same
+                // policy moons already use (3 + star shift).
+                int starShift = star != null ? star.TemperatureShift : 0;
+                profile.TemperatureSetting = RBUTypeCatalog.Clamp(3 + starShift, 0, 6);
+                profile.BiomePreference = RBUTypeCatalog.PickBiome(world, profile.PlanetId, fallbackBiome);
                 if (!string.IsNullOrEmpty(world.Label)) profile.PlanetClass = world.Label;
             }
         }
@@ -346,10 +370,10 @@ namespace RimBoundUniverse.RBUCore
         {
             RBUStarTypeData star = RBUTypeCatalog.PickStar(systemId);
             RBUWorldTypeData world = RBUTypeCatalog.PickWorld(systemId, planetIndex * 16 + moonIndex, star, RBUWorldKind.Moon);
-            if (!habitable && (world == null || world.Habitable))
-                world = RBUTypeCatalog.ResolveWorld("RBU_Moon_Vacuum");
-            if (habitable && world != null && !world.Habitable)
-                world = RBUTypeCatalog.ResolveWorld("RBU_Moon_Temperate");
+            // v6.27: a missed fixedMoonChance roll (or a habitability mismatch)
+            // must stay procedural/undefined. Do not force RBU_Moon_Vacuum or
+            // RBU_Moon_Temperate here, or the 25% vanilla slice disappears.
+            if (world != null && world.Habitable != habitable) world = null;
 
             moon.StarTypeDefName = star != null ? star.DefName : string.Empty;
             moon.WorldTypeDefName = world != null ? world.DefName : string.Empty;
@@ -364,16 +388,17 @@ namespace RimBoundUniverse.RBUCore
             {
                 int range = Math.Max(0, world.TemperatureOffsetMax - world.TemperatureOffsetMin);
                 if (habitable) moon.TemperatureOffset = world.TemperatureOffsetMin + (int)(seed % (ulong)(range + 1));
-                moon.BiomePreference = RBUTypeCatalog.PickBiome(world, seed, (int)(seed % (ulong)BiomePool.Length));
+                moon.BiomePreference = RBUTypeCatalog.PickBiome(world, moon.MoonId, (int)(seed % (ulong)BiomePool.Length));
             }
             if (!habitable)
             {
                 bool allowed = false;
-                if (world != null)
+                List<RBUWeightedDef> surfacePool = RBUTypeCatalog.AllowedBiomesForLayer(world, "Surface");
+                if (surfacePool != null)
                 {
-                    for (int i = 0; i < world.AllowedBiomes.Count; i++)
+                    for (int i = 0; i < surfacePool.Count; i++)
                     {
-                        if (string.Equals(world.AllowedBiomes[i].DefName, moon.BiomePreference, StringComparison.Ordinal))
+                        if (string.Equals(surfacePool[i].DefName, moon.BiomePreference, StringComparison.Ordinal))
                         {
                             allowed = true;
                             break;
@@ -399,9 +424,10 @@ namespace RimBoundUniverse.RBUCore
         /// for a given world type without constructing a full profile.</summary>
         public static string PublicBiomeDistributionForTest(ulong seed, RBUWorldTypeData world)
         {
-            string primary = world != null && world.AllowedBiomes.Count > 0
-                ? world.AllowedBiomes[0].DefName : FallbackBiome(0);
-            return DeriveBiomeDistribution(seed, primary, world != null ? world.DefName : null);
+            List<RBUWeightedDef> surfacePool = RBUTypeCatalog.AllowedBiomesForLayer(world, "Surface");
+            string primary = surfacePool != null && surfacePool.Count > 0
+                ? surfacePool[0].DefName : FallbackBiome(0);
+            return DeriveBiomeDistribution(seed, primary, world != null ? world.DefName : null, "TEST");
         }
 
         /// <summary>
@@ -410,24 +436,45 @@ namespace RimBoundUniverse.RBUCore
         /// the profile's final BiomePreference. No global biome pool is used,
         /// so the text can never name a biome the world type forbids.
         /// </summary>
-        private static string DeriveBiomeDistribution(ulong seed, string preference, string worldTypeDefName)
+        private static string DeriveBiomeDistribution(ulong seed, string preference,
+            string worldTypeDefName, string ownerId)
         {
+            int ignored;
+            return DeriveBiomeDistribution(seed, preference, worldTypeDefName, ownerId, out ignored);
+        }
+
+        /// <summary>
+        /// v7.3: also returns the primary biome's percentage so generation reads
+        /// a number instead of parsing the display string.
+        /// </summary>
+        private static string DeriveBiomeDistribution(ulong seed, string preference,
+            string worldTypeDefName, string ownerId, out int primaryPercent)
+        {
+            primaryPercent = -1;
             RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(worldTypeDefName);
             string primary = !string.IsNullOrEmpty(preference) ? preference : FallbackBiome(0);
 
             if (world == null || world.AllowedBiomes.Count == 0)
+            {
+                primaryPercent = 100;
                 return primary + " 100%";
+            }
 
             // Gather allowed, positive-weight entries; banned ones are excluded.
             List<RBUWeightedDef> allowed = new List<RBUWeightedDef>();
+            string scope = "BIOME:" + (world.DefName ?? string.Empty) + ":Surface";
             for (int i = 0; i < world.AllowedBiomes.Count; i++)
             {
                 RBUWeightedDef entry = world.AllowedBiomes[i];
-                if (entry == null || string.IsNullOrEmpty(entry.DefName) || entry.Weight <= 0f) continue;
+                if (entry == null || string.IsNullOrEmpty(entry.DefName) || !entry.CanHaveWeight) continue;
                 if (world.BannedBiomes.Contains(entry.DefName)) continue;
                 allowed.Add(entry);
             }
-            if (allowed.Count == 0) return primary + " 100%";
+            if (allowed.Count == 0)
+            {
+                primaryPercent = 100;
+                return primary + " 100%";
+            }
 
             // Ensure the preference is represented (it is always picked from
             // this list, but defensive for legacy/custom defs).
@@ -436,13 +483,26 @@ namespace RimBoundUniverse.RBUCore
                 if (string.Equals(allowed[i].DefName, primary, StringComparison.Ordinal)) { hasPrimary = true; break; }
             if (!hasPrimary) allowed.Add(new RBUWeightedDef(primary, 1f));
 
+            // v6.9: use the SAME per-planet roll as PickBiome so the displayed
+            // percentages describe the biome actually chosen for this world.
+            List<float> weights = new List<float>(allowed.Count);
             float total = 0f;
-            for (int i = 0; i < allowed.Count; i++) total += allowed[i].Weight;
+            for (int i = 0; i < allowed.Count; i++)
+            {
+                float w = RBUTypeCatalog.WeightFor(allowed[i], ownerId, scope);
+                weights.Add(w);
+                total += w;
+            }
+            if (total <= 0f)
+            {
+                primaryPercent = 100;
+                return primary + " 100%";
+            }
             int[] percents = new int[allowed.Count];
             int assigned = 0;
             for (int i = 0; i < allowed.Count; i++)
             {
-                percents[i] = (int)Math.Round(allowed[i].Weight / total * 100f, MidpointRounding.AwayFromZero);
+                percents[i] = (int)Math.Round(weights[i] / total * 100f, MidpointRounding.AwayFromZero);
                 assigned += percents[i];
             }
             // Correct rounding drift on the primary entry.
@@ -450,6 +510,7 @@ namespace RimBoundUniverse.RBUCore
             for (int i = 0; i < allowed.Count; i++)
                 if (string.Equals(allowed[i].DefName, primary, StringComparison.Ordinal)) { primaryIndex = i; break; }
             percents[primaryIndex] += 100 - assigned;
+            primaryPercent = percents[primaryIndex];
 
             // Skip zero-percent entries to keep the text concise.
             List<string> parts = new List<string>();

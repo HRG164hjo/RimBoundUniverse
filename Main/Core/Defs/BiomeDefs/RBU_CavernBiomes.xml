@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <BiomeDef>
+    <defName>RBU_CavernRock</defName>
+    <label>rocky cavern</label>
+    <description>Bare, airless-feeling rock deep under the surface. Dust, scree and old roof-fall, with no soil worth farming.</description>
+    <settleWarning>There is no arable ground here; bring everything you need.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUCavern.BiomeWorker_RBUCavern</workerClass>
+    <texture>Terrain/Surfaces/SoftSand</texture>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <animalDensity>0</animalDensity>
+    <plantDensity>0</plantDensity>
+    <forageability>0</forageability>
+    <geyserCountFactor>0</geyserCountFactor>
+    <settlementSelectionWeight>1</settlementSelectionWeight>
+    <movementDifficulty>1.3</movementDifficulty>
+    <noAmbientWind>true</noAmbientWind>
+    <constantOutdoorTemperature>9</constantOutdoorTemperature>
+    <isExtremeBiome>true</isExtremeBiome>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <allowFarmingCamps>false</allowFarmingCamps>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <allowPollution>false</allowPollution>
+    <baseWeatherCommonalities>
+      <Clear>1</Clear>
+    </baseWeatherCommonalities>
+    <layerWhitelist>
+      <li>RBU_Caverns</li>
+    </layerWhitelist>
+    <terrainsByFertility>
+      <li>
+        <terrain>Gravel</terrain>
+        <min>-999</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <preventGenSteps>
+      <li>Plants</li>
+      <li>Snow</li>
+      <li>Animals</li>
+    </preventGenSteps>
+  </BiomeDef>
+
+  <BiomeDef>
+    <defName>RBU_CavernMoss</defName>
+    <label>mossy cavern</label>
+    <description>Damp cave floor where seep water feeds pale moss and fungus mats. Thin soil, but edible growth and forage.</description>
+    <settleWarning>Damp and dark; the moss is edible but the ground is poor.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUCavern.BiomeWorker_RBUCavern</workerClass>
+    <texture>Terrain/Surfaces/Mossy</texture>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <animalDensity>0.2</animalDensity>
+    <plantDensity>0.16</plantDensity>
+    <forageability>0.3</forageability>
+    <foragedFood>RawFungus</foragedFood>
+    <wildPlantRegrowDays>20</wildPlantRegrowDays>
+    <!-- Glowforest-style: cave plants roll as ordinary plants instead of  -->
+    <!-- being squashed by cavePlantWeight, which is why a cave biome needs -->
+    <!-- this flag to grow a normal-looking fungal carpet.                -->
+    <wildPlantsAreCavePlants>true</wildPlantsAreCavePlants>
+    <wildPlantsCareAboutLocalFertility>true</wildPlantsCareAboutLocalFertility>
+    <!-- Core-only fungal flora, so this file stays loadable without Odyssey. -->
+    <wildPlants>
+      <Bryolux>0.8</Bryolux>
+      <Glowstool>0.6</Glowstool>
+      <Agarilux>0.15</Agarilux>
+      <Plant_Timbershroom>0.05</Plant_Timbershroom>
+    </wildPlants>
+    <geyserCountFactor>0</geyserCountFactor>
+    <settlementSelectionWeight>1</settlementSelectionWeight>
+    <movementDifficulty>1.15</movementDifficulty>
+    <noAmbientWind>true</noAmbientWind>
+    <constantOutdoorTemperature>12</constantOutdoorTemperature>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <allowFarmingCamps>false</allowFarmingCamps>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <allowPollution>false</allowPollution>
+    <lakeBeachTerrain>Soil</lakeBeachTerrain>
+    <mudTerrain>Soil</mudTerrain>
+    <baseWeatherCommonalities>
+      <Clear>1</Clear>
+    </baseWeatherCommonalities>
+    <layerWhitelist>
+      <li>RBU_Caverns</li>
+    </layerWhitelist>
+    <terrainsByFertility>
+      <li>
+        <terrain>Gravel</terrain>
+        <min>-999</min>
+        <max>0.5</max>
+      </li>
+      <li>
+        <terrain>Soil</terrain>
+        <min>0.5</min>
+        <max>0.85</max>
+      </li>
+      <li>
+        <terrain>SoilRich</terrain>
+        <min>0.85</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+  </BiomeDef>
+
+  <BiomeDef>
+    <defName>RBU_CavernSoaken</defName>
+    <label>soaken cavern</label>
+    <description>Standing black water filling the lowest chambers of the cave system. Cold, still and lit only by whatever you bring.</description>
+    <settleWarning>Open water; there is nothing to build on out here.</settleWarning>
+    <workerClass>RimBoundUniverse.RBUCavern.BiomeWorker_RBUCavern</workerClass>
+    <texture>Terrain/Surfaces/WaterShallowRamp</texture>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <animalDensity>0</animalDensity>
+    <plantDensity>0</plantDensity>
+    <forageability>0</forageability>
+    <geyserCountFactor>0</geyserCountFactor>
+    <settlementSelectionWeight>0</settlementSelectionWeight>
+    <movementDifficulty>1</movementDifficulty>
+    <noAmbientWind>true</noAmbientWind>
+    <constantOutdoorTemperature>6</constantOutdoorTemperature>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <allowFarmingCamps>false</allowFarmingCamps>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <allowPollution>false</allowPollution>
+    <baseWeatherCommonalities>
+      <Clear>1</Clear>
+    </baseWeatherCommonalities>
+    <layerWhitelist>
+      <li>RBU_Caverns</li>
+    </layerWhitelist>
+    <terrainsByFertility>
+      <li>
+        <terrain>Sand</terrain>
+        <min>-999</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <preventGenSteps>
+      <li>Plants</li>
+      <li>Snow</li>
+      <li>Animals</li>
+    </preventGenSteps>
+  </BiomeDef>
+</Defs>

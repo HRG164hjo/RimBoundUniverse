@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Non-vacuum orbit-derived base for the three atmosphere layers.
-       ParentName=OrbitLayer keeps spherical tiles and reachability, isSpace=false
-       makes them breathable/weather-bearing (docs 3.3). -->
   <PlanetLayerDef Name="RBU_AtmosphereBase" ParentName="OrbitLayer" Abstract="True">
     <defaultBiome>TemperateForest</defaultBiome>
     <defaultMapWorldObject>RBU_Atmosphere</defaultMapWorldObject>
@@ -14,8 +11,12 @@
     <onlyAllowWhitelistedGameConditions>false</onlyAllowWhitelistedGameConditions>
     <viewGizmoTexPath>UI/Commands/ViewOrbit</viewGizmoTexPath>
     <lineWidthFactor>3.25</lineWidthFactor>
+    <!-- v6.15: inherit OrbitLayer's Factions step (SpaceSettlement etc.) so the
+         atmosphere shell actually contains interactable world objects. -->
     <worldGenSteps Inherit="False">
       <li>Tiles</li>
+      <li>Factions</li>
+      <li>RBU_BiomePlan</li>
     </worldGenSteps>
   </PlanetLayerDef>
   <PlanetLayerDef Name="RBU_MoonVacuumBase" ParentName="OrbitLayer" Abstract="True">
@@ -25,15 +26,13 @@
     <lineWidthFactor>3.25</lineWidthFactor>
     <worldGenSteps Inherit="False">
       <li>Tiles</li>
+      <li>RBU_BiomePlan</li>
     </worldGenSteps>
   </PlanetLayerDef>
   
-  <!-- v3.9: requiredPlanetLayers uses these single-shell definitions. The
-       older three-layer and moon-layer defs are kept only so existing saves
-       can still resolve their serialized PlanetLayers. -->
   <PlanetLayerDef ParentName="RBU_AtmosphereBase">
     <defName>RBU_Atmosphere</defName>
-    <label>single atmosphere</label>
+    <label>atmosphere</label>
     <viewGizmoTooltip>View locations in the planet's single atmosphere shell.</viewGizmoTooltip>
     <elevationString>50 km</elevationString>
     <rangeDistanceFactor>19</rangeDistanceFactor>

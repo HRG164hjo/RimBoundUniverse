@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!--
+    v7.27: radioactive-star cancer hook.
+
+    Vanilla's CancerRate StatDef (Biotech) has NO <parts> node, so the
+    container has to be created before a StatPart can be inserted. Operations
+    run in document order: add the empty <parts>, then append the part.
+
+    The StatPart is a no-op unless the pawn's map carries
+    GameCondition_RBUStarRadioactive, so it can sit on the base stat
+    permanently without affecting any other world.
+
+    CancerRate is vanilla's own carcinoma multiplier - HediffGiver.ChanceFactor
+    already scales by it - so hooking the stat covers the birthday roll and
+    every other cancer source at once, and keeps the value visible in the pawn
+    stat UI.
+
+    Deterioration is deliberately NOT a stat part: vanilla's final
+    deterioration rate knows whether the thing is roofed, which a per-thing stat
+    cannot see. Patch_RadioactiveDeterioration handles that case instead.
+  -->
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Biotech">
+    <xpath>Defs/StatDef[defName="CancerRate"]</xpath>
+    <value>
+      <parts />
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Biotech">
+    <xpath>Defs/StatDef[defName="CancerRate"]/parts</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUHarmony.StatPart_RadioactiveCancer">
+        <multiplierPerCondition>4</multiplierPerCondition>
+      </li>
+    </value>
+  </Operation>
+</Patch>

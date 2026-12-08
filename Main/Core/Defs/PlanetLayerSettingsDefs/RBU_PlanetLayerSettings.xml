@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Fallback radii for the vanilla surface (100) / orbit (130) baseline.
-       During RBU world generation Patch_PlanetSize rescales these shells from
-       the actual surface radius: atmosphere 1.03/1.075/1.12x, orbit 1.3x. -->
   <PlanetLayerSettingsDef>
     <defName>RBU_LowAtmosphereSettings</defName>
     <label>low atmosphere settings</label>

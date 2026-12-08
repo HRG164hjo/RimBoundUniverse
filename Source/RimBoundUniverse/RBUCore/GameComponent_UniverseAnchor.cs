@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimBoundUniverse.RBUFaction;
 using RimBoundUniverse.RBUTravel;
 using Verse;
@@ -26,6 +27,15 @@ namespace RimBoundUniverse.RBUCore
         /// <summary>v3.8: set instead of PendingNewPlanetId when generating a moon.</summary>
         public static string PendingNewMoonId;
         public static int PendingNewMoonIndex = -1;
+        /// <summary>
+        /// v7.7: universe roster carried across the scene reload so a newly
+        /// generated planet/moon spawns exactly the same faction set as the
+        /// universe setup page (GenerateWorld's factions argument).
+        /// </summary>
+        public static readonly List<string> PendingFactionDefNames = new List<string>();
+        /// <summary>v7.8: roster instances ("defName#slot") that did NOT settle
+        /// on the destination; recorded on the planet document after loading.</summary>
+        public static readonly List<string> PendingAbsentFactions = new List<string>();
 
         public string UniverseId;
         public string SystemId;
@@ -75,6 +85,9 @@ namespace RimBoundUniverse.RBUCore
         public override void StartedNewGame()
         {
             Current = this;
+            // v7.4: a freshly generated destination must not reuse the source
+            // map's engine scan.
+            RBUGravEngineSet.ResetCache();
 
             // A new Game built by UniverseTravelController.TravelToNewPlanet must
             // adopt the source universe BEFORE any external file is created. Doing
@@ -137,9 +150,17 @@ namespace RimBoundUniverse.RBUCore
                     planet.Visited = true;
                     planet.LastVisitTick = Find.TickManager != null ? Find.TickManager.TicksGame : 0L;
                 }
+                if (planet != null && PendingAbsentFactions.Count > 0)
+                    planet.SetAbsentFactions(PendingAbsentFactions);
+                PendingAbsentFactions.Clear();
                 SaveExternal();
                 RBULog.Message("RBU new-" + (toMoon ? "moon" : "planet") + " generation adopted universe " +
                                UniverseId + " id " + ActivePlanetId + " index " + ActivePlanetIndex);
+                // v7.5: Game.InitNewGame always builds a starting colony to have a
+                // map for the Play scene. Those scenario pawns are not the crew, so
+                // drop them before the landing picker appears (registered before
+                // TryRestoreMigration, so it runs first).
+                LongEventHandler.ExecuteWhenFinished(UniverseTravelController.DiscardPlaceholderColonists);
                 PendingNewPlanetId = null;
                 PendingNewMoonId = null;
                 PendingNewMoonIndex = -1;
@@ -205,6 +226,11 @@ namespace RimBoundUniverse.RBUCore
 
                 if (universe != null && system != null && planet != null)
                 {
+                    // v7.8: a normal new colony already decided which factions
+                    // settled; record it on the planet document.
+                    if (PendingAbsentFactions.Count > 0)
+                        planet.SetAbsentFactions(PendingAbsentFactions);
+                    PendingAbsentFactions.Clear();
                     universe.KnownSystems.Add(SystemId);
                     planet.Visited = true;
                     planet.LastVisitTick = Find.TickManager != null ? Find.TickManager.TicksGame : 0L;
@@ -217,7 +243,32 @@ namespace RimBoundUniverse.RBUCore
                 }
             }
 
-            FactionGuidRegistry.Rebuild();
+            FactionGuidRegistry.Rebuild(universe);
+            if (universe != null)
+            {
+                // v7.7: first world of a universe writes the faction roster;
+                // every later world replays names, ideos and global leaders.
+                bool hadRecords = FactionUniverseRegistry.HasRecords(universe);
+                if (!hadRecords)
+                {
+                    FactionUniverseRegistry.CaptureIfEmpty(universe);
+                }
+                else if (!FactionUniverseRegistry.AppliedFor(Verse.Current.Game))
+                {
+                    // A travel destination has no Scenario.PreMapGenerate, so
+                    // this is its only replay point.
+                    FactionUniverseRegistry.Apply(universe);
+                }
+                else
+                {
+                    // Normal new colony: the roster was already replayed before
+                    // map generation; refresh the document (mode lock, names).
+                    FactionUniverseRegistry.Capture(universe);
+                }
+                if (planet != null) RelationSynchronizer.Apply(universe, planet);
+                SaveExternal();
+            }
+            RBU_LayerAccessUtility.MirrorOrbitObjectsToAtmosphere();
             TryRestoreMigration();
             TrySaveAsDestination();
         }
@@ -237,6 +288,9 @@ namespace RimBoundUniverse.RBUCore
                 {
                     SaveExternal();
                     GameDataSaveLoader.SaveGame(UniverseTravelController.SaveNameForPlanet(targetPlanet));
+                    // The destination .rws now carries the authoritative faction
+                    // instance names; drop the cache built before it existed.
+                    FactionInstanceNameIndex.Invalidate();
                     TravelBridge.WriteMarker(self.UniverseId, targetPlanet, "destination-saved");
                     RBULog.Message("RBU saved new planet as " + UniverseTravelController.SaveNameForPlanet(targetPlanet));
                 }
@@ -251,10 +305,60 @@ namespace RimBoundUniverse.RBUCore
         {
             Current = this;
 
+            // v7.3: the faction-name cache is process-wide; a different save of
+            // the same universe may have new instance names, so drop it on load.
+            FactionInstanceNameIndex.Invalidate();
+            // v7.4: star-map / engine caches and launch statics are process-wide.
+            RimBoundUniverse.RBUUI.RBUStarSystemView.ResetCaches();
+            RBUGravEngineSet.ResetCache();
+            RBUGravshipLaunchUtility.ResetStaticState();
+            RBU_BiomePlanner.ClearCaches();
+
+            // v7.3: if the process died mid-trip, statics are gone but the disk
+            // marker + manifest still describe the unfinished migration.
+            TravelBridge.TryRecoverPending(UniverseId, ActivePlanetId);
+
+            // v7.21: engine <-> facility links are rebuilt per side by vanilla,
+            // and Building_GravEngine.GravshipComponents (TotalFuel/MaxFuel)
+            // reads only the ENGINE side, cached behind a dirty flag. A save
+            // written while the two sides disagreed - or a stale cache - makes
+            // a fully fuelled ship report "fuel is not full" and blocks the
+            // interstellar jump. One idempotent pass on every load fixes it.
+            Map loadedMap = Find.CurrentMap;
+            if (loadedMap != null)
+            {
+                try
+                {
+                    RBUGravshipFacilityLinks.RelinkAll(loadedMap, "load");
+                    RBULog.Dev("[RBU] Facility links after load: " +
+                               RBUGravshipFacilityLinks.Describe(loadedMap));
+                }
+                catch (Exception ex)
+                {
+                    RBULog.Warning("[RBU] Could not re-link grav engine facilities on load: " + ex.Message);
+                }
+            }
+
+            // Old saves can carry SystemX/Y that no longer hash to SystemId.
+            // The system document is authoritative for coordinates, so self-heal
+            // the in-memory anchor here; the next save persists the fix.
+            SystemDocument currentSystem = UniverseStore.LoadSystem(UniverseId, SystemId);
+            bool documentMatchesId = currentSystem != null &&
+                string.Equals(UniverseIds.SystemId(UniverseId, currentSystem.X, currentSystem.Y),
+                    SystemId, StringComparison.Ordinal);
+            if (documentMatchesId && (SystemX != currentSystem.X || SystemY != currentSystem.Y))
+            {
+                RBULog.Message("[RBU] Repaired anchor coordinates " + SystemX + "," + SystemY +
+                               " -> " + currentSystem.X + "," + currentSystem.Y + " for " + SystemId);
+                SystemX = currentSystem.X;
+                SystemY = currentSystem.Y;
+            }
+
             // Destination saves created before coordinates were serialized can be
             // repaired from the in-flight trip manifest without changing identity.
             MigrationManifest arriving = TravelBridge.Pending;
-            if (TravelBridge.Migrating && arriving != null && string.Equals(arriving.ToPlanetId, ActivePlanetId, StringComparison.Ordinal))
+            if (TravelBridge.Migrating && !TravelBridge.PendingRecovered && arriving != null &&
+                string.Equals(arriving.ToPlanetId, ActivePlanetId, StringComparison.Ordinal))
             {
                 SystemX = TravelBridge.PendingSystemX;
                 SystemY = TravelBridge.PendingSystemY;
@@ -294,6 +398,9 @@ namespace RimBoundUniverse.RBUCore
             {
                 RBULog.Warning("Universe revision mismatch: save=" + UniverseRevision + " file=" + universe.Revision +
                                ". Using external file as truth source.");
+                // Adopt the external revision so the next save stops carrying a
+                // stale value and the warning does not repeat every load.
+                UniverseRevision = universe.Revision;
             }
 
             if (!string.IsNullOrEmpty(SystemId))
@@ -322,8 +429,14 @@ namespace RimBoundUniverse.RBUCore
                 }
             }
 
-            FactionGuidRegistry.Rebuild();
+            FactionGuidRegistry.Rebuild(universe);
+            // v7.7: old universes get their roster captured from this save; an
+            // already-captured universe is never re-applied on load (the .rws
+            // is authoritative for the live Faction objects).
+            FactionUniverseRegistry.CaptureIfEmpty(universe);
+            RBUWorldLocks.EndForbiddenQuests();
             RelationSynchronizer.Apply(universe, planet);
+            RBU_LayerAccessUtility.MirrorOrbitObjectsToAtmosphere();
             TryRestoreMigration();
         }
 
@@ -365,6 +478,9 @@ namespace RimBoundUniverse.RBUCore
             if (universe == null || planet == null) return;
 
             RelationSynchronizer.Capture(universe, planet);
+            // v7.7: keep the universe roster current (names/ideos can change,
+            // player research/history advances every session).
+            FactionUniverseRegistry.Capture(universe);
             universe.VisitedPlanets.Add(ActivePlanetId);
             if (!string.IsNullOrEmpty(SystemId)) universe.KnownSystems.Add(SystemId);
             planet.Visited = true;

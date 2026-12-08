@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <TerrainDef>
+    <RBU_Air.label>空气</RBU_Air.label>
+    <RBU_FloatingPlatform.label>浮空平台</RBU_FloatingPlatform.label>
+    <RBU_LavaShallow.label>持久浅熔岩</RBU_LavaShallow.label>
+  </TerrainDef>
+</LanguageData>

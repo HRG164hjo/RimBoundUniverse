@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <PlanetLayerDef>
+    <defName>RBU_Caverns</defName>
+    <label>caverns</label>
+    <viewGizmoTooltip>View locations inside this world's cave systems.</viewGizmoTooltip>
+    <viewGizmoTexPath>UI/Commands/ViewPlanet</viewGizmoTexPath>
+    <layerType>RimBoundUniverse.RBUCavern.RBU_CavernLayer</layerType>
+    <tileType>SurfaceTile</tileType>
+    <elevationString>underground</elevationString>
+    <gerundLabel>in the</gerundLabel>
+    <defaultBiome>RBU_CavernRock</defaultBiome>
+    <backgroundBiome>RBU_CavernRock</backgroundBiome>
+    <isSpace>false</isSpace>
+    <!-- Only biomes that list RBU_Caverns in their own layerWhitelist may    -->
+    <!-- ever be placed here (BiomeWorker.cs:28-39).                         -->
+    <onlyAllowWhitelistedBiomes>true</onlyAllowWhitelistedBiomes>
+    <!-- Only clickable while this layer is selected. -->
+    <alwaysRaycastable>false</alwaysRaycastable>
+    <obstructsExpandingIcons>true</obstructsExpandingIcons>
+    <canFormCaravans>true</canFormCaravans>
+    <rangeDistanceFactor>6</rangeDistanceFactor>
+    <raidPointsFactor>0.9</raidPointsFactor>
+    <lineWidthFactor>3.25</lineWidthFactor>
+    <worldGenSteps>
+      <li>RBU_CavernTerrain</li>
+      <li>RBU_BiomePlan</li>
+    </worldGenSteps>
+    <worldDrawLayers>
+      <li>WorldDrawLayer_CurrentMapTile</li>
+      <li>WorldDrawLayer_SelectedTile</li>
+      <li>WorldDrawLayer_SettleTile</li>
+      <li>WorldDrawLayer_MouseTile</li>
+      <li>WorldDrawLayer_ClosestTile</li>
+      <li>WorldDrawLayer_WorldObjects_Expandable</li>
+      <li>WorldDrawLayer_WorldObjects_NonExpandable</li>
+      <li>WorldDrawLayer_Hills</li>
+      <li>WorldDrawLayer_Terrain</li>
+    </worldDrawLayers>
+    <worldTabs>
+      <li>WITab_Terrain</li>
+      <li>WITab_Planet</li>
+    </worldTabs>
+  </PlanetLayerDef>
+</Defs>

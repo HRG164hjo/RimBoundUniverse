@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!-- v7.0: make the engine recipe available at the fabrication bench. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="FabricationBench"]/recipes</xpath>
+    <value>
+      <li>RBU_MakeGravEngine</li>
+    </value>
+  </Operation>
+</Patch>

@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- v4.0: lunar surface zones. All three are RBU-owned and placeable only
-       on moon surfaces / moon shells. No LAO dependency. -->
   <BiomeDef>
     <defName>RBU_RockyMoonZone</defName>
     <label>rocky moon zone</label>
     <description>Airless, impact-scarred lunar ground. The surface is entirely Vacstone rock with no arable soil of any kind.</description>
     <settleWarning>This zone has no atmosphere and no arable ground.</settleWarning>
-    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUMoonZone</workerClass>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
     <modExtensions>
-      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
         <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+        <fixedReturnScore>100</fixedReturnScore>
+        <allowedPlanetLayers>
+          <li>Surface</li>
+        </allowedPlanetLayers>
       </li>
     </modExtensions>
-    <texture>World/Biomes/ExtremeDesert</texture>
+    <texture>Terrain/Surfaces/BrokenAsphalt</texture>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
     <animalDensity>0</animalDensity>
     <plantDensity>0</plantDensity>
@@ -65,13 +67,17 @@
     <label>soily moon zone</label>
     <description>Lunar regolith mixed with genuine arable soil. Rock types are unrestricted, and the ground supports crops and vegetation.</description>
     <settleWarning>No abnormal hazards; the soil is farmable.</settleWarning>
-    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUMoonZone</workerClass>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
     <modExtensions>
-      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
         <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+        <fixedReturnScore>100</fixedReturnScore>
+        <allowedPlanetLayers>
+          <li>Surface</li>
+        </allowedPlanetLayers>
       </li>
     </modExtensions>
-    <texture>World/Biomes/TemperateForest</texture>
+    <texture>Terrain/Surfaces/PackedDirt</texture>
     <wildAnimalsCanWanderInto>true</wildAnimalsCanWanderInto>
     <animalDensity>0.6</animalDensity>
     <plantDensity>0.25</plantDensity>
@@ -116,13 +122,17 @@
     <label>sandy moon zone</label>
     <description>Lunar rock plains drifted over with sand and soft sand. Rock types are unrestricted; the ground is a mix of bare rock and dunes.</description>
     <settleWarning>Dry, dusty and mostly barren, with little arable ground.</settleWarning>
-    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBUMoonZone</workerClass>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
     <modExtensions>
-      <li Class="RimBoundUniverse.RBUDefs.RBU_BiomeIsolation">
+      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
         <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+        <fixedReturnScore>100</fixedReturnScore>
+        <allowedPlanetLayers>
+          <li>Surface</li>
+        </allowedPlanetLayers>
       </li>
     </modExtensions>
-    <texture>World/Biomes/Desert</texture>
+    <texture>Terrain/Surfaces/Sand</texture>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
     <animalDensity>0.1</animalDensity>
     <plantDensity>0.02</plantDensity>

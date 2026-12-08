@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Biomes! Islands</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <!-- v6.21: scatter is invoked by WorldGenStep_RBUBiomePlan, so no
+             separate WorldGenStepDef registration is needed. -->
+
+        <!-- Biomes Islands ships 0.01 settlement weight on the abstract island
+             bases. Patch the bases so both Island and Archipelago children
+             inherit a usable value; Atoll is standalone. -->
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/BiomeDef[defName="BMT_Atoll"]/settlementSelectionWeight</xpath>
+          <value><settlementSelectionWeight>0.8</settlementSelectionWeight></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/BiomeDef[defName="BMT_TropicalIslandBase"]/settlementSelectionWeight</xpath>
+          <value><settlementSelectionWeight>0.5</settlementSelectionWeight></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/BiomeDef[defName="BMT_TemperateIslandBase"]/settlementSelectionWeight</xpath>
+          <value><settlementSelectionWeight>0.8</settlementSelectionWeight></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/BiomeDef[@Name="BMT_BorealIslandBase"]/settlementSelectionWeight</xpath>
+          <value><settlementSelectionWeight>0.6</settlementSelectionWeight></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/BiomeDef[defName="BMT_DesertIslandBase"]/settlementSelectionWeight</xpath>
+          <value><settlementSelectionWeight>0.5</settlementSelectionWeight></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/BiomeDef[defName="BMT_TundraIslandBase"]/settlementSelectionWeight</xpath>
+          <value><settlementSelectionWeight>0.4</settlementSelectionWeight></value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>

@@ -12,7 +12,29 @@ namespace RimBoundUniverse.RBUDefs
     public sealed class RBUWeightedDefEntry
     {
         public string def;
+        /// <summary>Legacy fixed weight. Still accepted for old/modded defs.</summary>
         public float weight = 1f;
+        /// <summary>v6.9: "(min,max)" - one seeded roll per star/planet.</summary>
+        public string weightRange;
+
+        public RBUWeightedDef ToWeighted()
+        {
+            float min;
+            float max;
+            if (RBUWeightRange.TryParse(weightRange, out min, out max))
+                return new RBUWeightedDef(def, (min + max) * 0.5f, min, max);
+            return new RBUWeightedDef(def, weight);
+        }
+    }
+
+    /// <summary>
+    /// v6.5: one PlanetLayer's biome pool. An empty biomes list is an explicit
+    /// "no RBU restriction" declaration for that layer.
+    /// </summary>
+    public sealed class RBU_LayerBiomeEntry
+    {
+        public string layer;
+        public List<RBUWeightedDefEntry> biomes = new List<RBUWeightedDefEntry>();
     }
 
     /// <summary>
@@ -35,24 +57,32 @@ namespace RimBoundUniverse.RBUDefs
         public List<string> gameConditionDefs = new List<string>();
         public List<RBUWeightedDefEntry> allowedWorldTypes = new List<RBUWeightedDefEntry>();
 
-        /// <summary>Probability that a world uses a fixed type. 1 = always fixed.</summary>
-        public float fixedWorldTypeChance = 1f;
+        /// <summary>v6.27: fixed-type chance for Planet bodies.</summary>
+        public float fixedPlanetChance = -1f;
+
+        /// <summary>v6.27: fixed-type chance for Moon bodies.</summary>
+        public float fixedMoonChance = -1f;
+
+        /// <summary>Legacy shared chance, used only when the new fields are absent.</summary>
+        public float fixedWorldTypeChance = -1f;
 
         /// <summary>
         /// Optional unambiguous alias. When >= 0 it wins and fixed chance is
-        /// 1 - proceduralWorldTypeChance, matching the original "0 = all fixed"
-        /// wording.
+        /// 1 - proceduralWorldTypeChance for both body kinds.
         /// </summary>
         public float proceduralWorldTypeChance = -1f;
 
-        public float EffectiveFixedChance
+        public float EffectiveFixedChance(RBUWorldKind kind)
         {
-            get
-            {
-                if (proceduralWorldTypeChance >= 0f)
-                    return RBUTypeCatalog.Clamp01(1f - proceduralWorldTypeChance);
-                return RBUTypeCatalog.Clamp01(fixedWorldTypeChance);
-            }
+            if (proceduralWorldTypeChance >= 0f)
+                return RBUTypeCatalog.Clamp01(1f - proceduralWorldTypeChance);
+
+            float value = fixedWorldTypeChance >= 0f ? fixedWorldTypeChance : 1f;
+            if (kind == RBUWorldKind.Moon && fixedMoonChance >= 0f)
+                value = fixedMoonChance;
+            else if (kind != RBUWorldKind.Moon && fixedPlanetChance >= 0f)
+                value = fixedPlanetChance;
+            return RBUTypeCatalog.Clamp01(value);
         }
 
         public RBUStarTypeData ToData()
@@ -73,7 +103,8 @@ namespace RimBoundUniverse.RBUDefs
                 Pollution = pollution,
                 LightGlow = lightGlow,
                 Dark = dark,
-                FixedWorldTypeChance = EffectiveFixedChance
+                FixedPlanetChance = EffectiveFixedChance(RBUWorldKind.Planet),
+                FixedMoonChance = EffectiveFixedChance(RBUWorldKind.Moon)
             };
             if (gameConditionDefs != null) data.GameConditionDefs.AddRange(gameConditionDefs);
             if (allowedWorldTypes != null)
@@ -81,7 +112,7 @@ namespace RimBoundUniverse.RBUDefs
                 foreach (RBUWeightedDefEntry entry in allowedWorldTypes)
                 {
                     if (entry == null || string.IsNullOrEmpty(entry.def)) continue;
-                    data.AllowedWorldTypes.Add(new RBUWeightedDef(entry.def, entry.weight));
+                    data.AllowedWorldTypes.Add(entry.ToWeighted());
                 }
             }
             return data;
@@ -96,6 +127,8 @@ namespace RimBoundUniverse.RBUDefs
         public bool habitable;
         public string iconPath;
         public List<RBUWeightedDefEntry> allowedBiomes = new List<RBUWeightedDefEntry>();
+        /// <summary>v6.5: per-layer biome pools. Per-layer wins over allowedBiomes.</summary>
+        public List<RBU_LayerBiomeEntry> allowedBiomesByLayer = new List<RBU_LayerBiomeEntry>();
         public List<string> bannedBiomes = new List<string>();
         public int temperatureOffsetMin;
         public int temperatureOffsetMax;
@@ -141,7 +174,26 @@ namespace RimBoundUniverse.RBUDefs
                 foreach (RBUWeightedDefEntry entry in allowedBiomes)
                 {
                     if (entry == null || string.IsNullOrEmpty(entry.def)) continue;
-                    data.AllowedBiomes.Add(new RBUWeightedDef(entry.def, entry.weight));
+                    data.AllowedBiomes.Add(entry.ToWeighted());
+                }
+            }
+            if (allowedBiomesByLayer != null)
+            {
+                foreach (RBU_LayerBiomeEntry entry in allowedBiomesByLayer)
+                {
+                    if (entry == null || string.IsNullOrEmpty(entry.layer)) continue;
+                    List<RBUWeightedDef> pool = new List<RBUWeightedDef>();
+                    if (entry.biomes != null)
+                    {
+                        foreach (RBUWeightedDefEntry biome in entry.biomes)
+                        {
+                            if (biome == null || string.IsNullOrEmpty(biome.def)) continue;
+                            pool.Add(biome.ToWeighted());
+                        }
+                    }
+                    // Assign even when pool is empty: an explicit empty layer
+                    // means "vanilla default", not "fall back to global list".
+                    data.AllowedBiomesByLayer[entry.layer] = pool;
                 }
             }
             if (bannedBiomes != null) data.BannedBiomes.AddRange(bannedBiomes);
@@ -183,10 +235,24 @@ namespace RimBoundUniverse.RBUDefs
             if (DefDatabase<RBU_WorldTypeDef>.AllDefs != null)
                 foreach (RBU_WorldTypeDef def in DefDatabase<RBU_WorldTypeDef>.AllDefs)
                     worlds.Add(def.ToData());
-            if (stars.Count == 0 && worlds.Count == 0)
+            // v7.33: the hard-coded fallback catalog is GONE. It was a second
+            // source of truth (a ~100-line duplicate of the XML) that silently
+            // drifted: RBU_World_Radioactive was renamed RBU_World_Desert in the
+            // defs and only the XML was updated. Because the fallback also
+            // required BOTH lists to be empty, it could never be noticed - XML
+            // loading worked, so the stale copy never ran.
+            //
+            // Now the defs are the single source of truth. If they are missing
+            // the catalog stays empty and the mod refuses to invent a universe;
+            // an explicit error is far safer than silently building a world from
+            // data that no longer matches the shipped XML.
+            if (stars.Count == 0 || worlds.Count == 0)
             {
-                RBULog.Warning("RBU type Defs missing; using code defaults.");
-                RBUTypeCatalog.RegisterDefaults();
+                RBULog.Error("RBU type Defs missing (stars=" + stars.Count +
+                             ", worlds=" + worlds.Count +
+                             "); the type catalog is EMPTY. RBU_StarTypeDef / " +
+                             "RBU_WorldTypeDef failed to load - check the mod's " +
+                             "Defs and your load order. No fallback data is used.");
                 return;
             }
             RBUTypeCatalog.Replace(stars, worlds);

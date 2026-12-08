@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RimBoundUniverse.RBUDefs.RBU_BiomeScatterDef>
+    <defName>RBU_Scatter_Islands</defName>
+    <label>island scatter</label>
+    <layerTag>Surface</layerTag>
+    <worldTypes>
+      <li>RBU_World_Islands</li>
+    </worldTypes>
+    <sourceBiomes>
+      <li>Ocean</li>
+    </sourceBiomes>
+    <!-- v6.22: scattered mode spreads individual islands instead of using
+         Perlin clusters, which produced one large blob in playtesting. -->
+    <targetFraction>0.14</targetFraction>
+    <scattered>true</scattered>
+    <minSeparationTiles>2</minSeparationTiles>
+    <clusterNoiseFrequency>0.045</clusterNoiseFrequency>
+    <elevationMin>-240</elevationMin>
+    <elevationMax>-110</elevationMax>
+    <biomes>
+      <li><def>BMT_Atoll</def><weightRange>(3,5)</weightRange></li>
+      <li><def>BMT_TropicalIsland</def><weightRange>(4,6)</weightRange></li>
+      <li><def>BMT_TemperateIsland</def><weightRange>(3,5)</weightRange></li>
+      <li><def>BMT_BorealIsland</def><weightRange>(2,3)</weightRange></li>
+      <li><def>BMT_DesertIsland</def><weightRange>(2,3)</weightRange></li>
+      <li><def>BMT_TundraIsland</def><weightRange>(2,3)</weightRange></li>
+      <li><def>BMT_TropicalArchipelago</def><weightRange>(2,3)</weightRange></li>
+      <li><def>BMT_TemperateArchipelago</def><weightRange>(2,3)</weightRange></li>
+      <li><def>BMT_BorealArchipelago</def><weightRange>(1,2)</weightRange></li>
+      <li><def>BMT_DesertArchipelago</def><weightRange>(1,2)</weightRange></li>
+    </biomes>
+  </RimBoundUniverse.RBUDefs.RBU_BiomeScatterDef>
+</Defs>

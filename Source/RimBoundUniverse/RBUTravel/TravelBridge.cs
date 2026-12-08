@@ -32,6 +32,15 @@ namespace RimBoundUniverse.RBUTravel
         public static string PendingMoonId;
         /// <summary>POCO profile; survives the Play-scene reload and is written to .moon once.</summary>
         public static MoonProfile PendingMoonProfile;
+        /// <summary>v7.0: (int)RBUJumpMode for the in-flight gravship jump.</summary>
+        public static int PendingJumpMode = -1;
+        /// <summary>v7.0: disk path of the migration manifest carrying the gravship snapshot.</summary>
+        public static string PendingGravshipManifestPath;
+        /// <summary>
+        /// v7.3: true when Pending came from disk recovery, not a live trip.
+        /// The destination save is then authoritative for coordinates/index.
+        /// </summary>
+        public static bool PendingRecovered;
 
         public static string MigrationDirectory(string universeId)
         {
@@ -115,6 +124,74 @@ namespace RimBoundUniverse.RBUTravel
             PendingMoonIndex = -1;
             PendingMoonId = null;
             PendingMoonProfile = null;
+            PendingJumpMode = -1;
+            PendingGravshipManifestPath = null;
+            PendingRecovered = false;
+        }
+
+        /// <summary>
+        /// v7.3: static fields die with the process. If the game exited during a
+        /// trip, the marker plus the on-disk manifest are the only recovery
+        /// record. Rebuild Pending from them so cargo/pawns are not lost and the
+        /// destination save is not left half-migrated.
+        /// Returns the recovered manifest, or null when there is nothing to do.
+        /// </summary>
+        public static MigrationManifest TryRecoverPending(string universeId, string activePlanetId)
+        {
+            if (Pending != null) return Pending;
+            if (string.IsNullOrEmpty(universeId) || string.IsNullOrEmpty(activePlanetId)) return null;
+
+            string[] marker = ReadMarker(universeId);
+            if (marker == null || marker.Length < 2) return null;
+            string markerTarget = marker[0];
+            string stage = marker[1];
+            if (!string.Equals(markerTarget, activePlanetId, StringComparison.Ordinal))
+            {
+                // Stale marker from an abandoned trip; nothing on this map to restore.
+                return null;
+            }
+            if (string.Equals(stage, "generation-failed", StringComparison.Ordinal) ||
+                string.Equals(stage, "restore-complete", StringComparison.Ordinal) ||
+                string.Equals(stage, "restore-started", StringComparison.Ordinal))
+            {
+                ClearMarker(universeId);
+                return null;
+            }
+
+            string dir = MigrationDirectory(universeId);
+            if (!Directory.Exists(dir)) return null;
+            MigrationManifest best = null;
+            try
+            {
+                foreach (string path in Directory.GetFiles(dir, "*.migration"))
+                {
+                    MigrationManifest candidate = MigrationManifest.FromXml(AtomicXmlFile.Read(path));
+                    if (candidate == null) continue;
+                    if (!string.Equals(candidate.ToPlanetId, activePlanetId, StringComparison.Ordinal)) continue;
+                    if (best == null || candidate.CreatedTick > best.CreatedTick) best = candidate;
+                }
+            }
+            catch (Exception ex)
+            {
+                RBULog.Warning("RBU could not scan migration manifests: " + ex.Message);
+                return null;
+            }
+            if (best == null) return null;
+
+            Pending = best;
+            Migrating = true;
+            PendingRecovered = true;
+            PendingSeedString = null;
+            PendingSystemX = 0;
+            PendingSystemY = 0;
+            // The manifest has no planet index/screen coords; the saved anchor
+            // already carries the authoritative values for this destination.
+            PendingMoonIndex = best.ToMoonIndex;
+            PendingMoonId = best.ToMoonIndex >= 0 ? best.ToPlanetId : null;
+            RBULog.Warning("RBU recovered interrupted travel manifest " + best.FromPlanetId +
+                           " -> " + best.ToPlanetId + " (stage " + stage + ", " +
+                           best.Pawns.Count + " pawns, " + best.Items.Count + " items).");
+            return best;
         }
     }
 }

@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using RimBoundUniverse.RBUCore;
+using RimBoundUniverse.RBUFaction;
 using RimBoundUniverse.RBUTravel;
 using RimWorld;
 using RimWorld.Planet;
@@ -37,6 +38,8 @@ namespace RimBoundUniverse.RBUUI
         // brand-new universe). Existing universes keep their stored value.
         private int coordinateLimit = UniverseSettings.DefaultCoordinateLimit;
         private float starDensity = UniverseSettings.DefaultStarDensity;
+        // v6.0: zoom tier for the universe map (index into UniverseSettings.MapScales).
+        private int mapScaleIndex = 1;
         // v4.6/v4.7: universe-level navigation state.
         private bool universeView;
         private Vector2 universePan;
@@ -52,8 +55,17 @@ namespace RimBoundUniverse.RBUUI
         private string jumpXBuffer = string.Empty;
         private string jumpYBuffer = string.Empty;
         private Vector2 universeInfoScroll;
+        private Vector2 planetInfoScroll;
+        private Vector2 factionPreviewScroll;
+        /// <summary>v6.13: hidden factions are opt-in in the preview too.</summary>
+        private bool showHiddenFactions;
+        /// <summary>v7.4: rebuilt only when universe/world type/visibility changes.</summary>
+        private List<FactionDef> factionPreviewCache;
+        private string factionPreviewKey;
+        /// <summary>v7.8: instances that did not settle here, shown greyed out.</summary>
+        private List<RBUPlanetFactions.Slot> absentPreview;
 
-        public override string PageTitle => "Create World (RBU)";
+        public override string PageTitle => RBUText.T("Create_Title");
 
         // v4.6: taller window so the star map can use a 4:3 aspect ratio.
         public override Vector2 InitialSize => new Vector2(1100f, 1000f);
@@ -68,6 +80,9 @@ namespace RimBoundUniverse.RBUUI
             {
                 coordinateLimit = doc.CoordinateLimit;
                 starDensity = doc.StarDensity;
+                mapScaleIndex = System.Array.IndexOf(UniverseSettings.MapScales,
+                    UniverseSettings.MapScaleAt(doc.MapScale));
+                if (mapScaleIndex < 0) mapScaleIndex = 0;
             }
             PickRandomSystem();
             PickPlanet(0);
@@ -88,8 +103,10 @@ namespace RimBoundUniverse.RBUUI
             ulong seed = UniverseIds.Hash64("RBU:PICK:" + (universeId ?? string.Empty) + ":" + rerollCounter + ":" + DateTime.UtcNow.Ticks);
             // v4.9: random systems span the universe's configured size.
             ulong span = (ulong)((long)coordinateLimit * 2L + 1L);
-            systemX = (int)(seed % span) - coordinateLimit;
-            systemY = (int)((seed >> 16) % span) - coordinateLimit;
+            // v6.0: do the subtraction in long before narrowing; with a very
+            // large radius the modulo can exceed int.MaxValue.
+            systemX = (int)((long)(seed % span) - coordinateLimit);
+            systemY = (int)((long)((seed >> 16) % span) - coordinateLimit);
             systemId = UniverseIds.SystemId(universeId, systemX, systemY);
             RefreshPlanets();
             planetIndex = 0;
@@ -174,18 +191,23 @@ namespace RimBoundUniverse.RBUUI
             Rect main = GetMainRect(rect);
 
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(main.x, main.y, main.width - 360f, 28f),
+            Widgets.Label(new Rect(main.x, main.y, main.width - (universeView ? 560f : 380f), 28f),
                 universeView
                     ? "Universe map  -  focused: " + RBUNames.SystemName(
                         UniverseIds.SystemId(universeId, universeFocusX, universeFocusY)) +
                       "  (" + universeFocusX + ", " + universeFocusY + ")"
-                    : "Star system: " + RBUNames.SystemName(systemId) +
+                    : RBUText.T("Create_StarSystem") + RBUNames.SystemName(systemId) +
                       "  (" + systemX + ", " + systemY + ")" + "   star=" + StarLabel());
             Text.Font = GameFont.Small;
-            // v4.7: Zoom out from a star system; Zoom in (or double-click) into
-            // the focused star on the universe map.
+            if (universeView)
+            {
+                if (Widgets.ButtonText(new Rect(main.xMax - 530f, main.y, 80f, 30f), "Map -"))
+                    mapScaleIndex = Mathf.Max(0, mapScaleIndex - 1);
+                if (Widgets.ButtonText(new Rect(main.xMax - 450f, main.y, 80f, 30f), "Map +"))
+                    mapScaleIndex = Mathf.Min(UniverseSettings.MapScales.Length - 1, mapScaleIndex + 1);
+            }
             if (Widgets.ButtonText(new Rect(main.xMax - 350f, main.y, 170f, 30f),
-                    universeView ? "Zoom in to system" : "Zoom out to universe"))
+                    universeView ? RBUText.T("Create_ZoomIn") : RBUText.T("Create_ZoomOut")))
             {
                 if (universeView)
                 {
@@ -203,7 +225,7 @@ namespace RimBoundUniverse.RBUUI
                     status = string.Empty;
                 }
             }
-            if (Widgets.ButtonText(new Rect(main.xMax - 170f, main.y, 170f, 30f), "Random system"))
+            if (Widgets.ButtonText(new Rect(main.xMax - 170f, main.y, 170f, 30f), RBUText.T("Create_Random")))
             {
                 rerollCounter++;
                 PickRandomSystem();
@@ -211,11 +233,11 @@ namespace RimBoundUniverse.RBUUI
             }
 
             float y = main.y + 38f;
-            // v4.6: star map uses a 4:3 aspect ratio (was a wide 1.9:1 strip).
-            // Height is derived from the map width so the ratio holds at any
-            // window size; the taller InitialSize keeps the summary/buttons in view.
+            // v6.26: wider, taller star map. Keep the vertical footprint close
+            // to v6.12 so the faction preview still fits, but give bodies and
+            // stars more screen area (and therefore larger hit targets).
             float mapWidth = main.width * 0.62f;
-            float mapHeight = mapWidth * 0.75f;
+            float mapHeight = Mathf.Min(mapWidth * 0.72f, main.height * 0.68f);
             Rect mapRect = new Rect(main.x, y, mapWidth, mapHeight);
             Rect infoRect = new Rect(main.x + main.width * 0.64f, y, main.width * 0.36f, mapHeight);
 
@@ -228,7 +250,8 @@ namespace RimBoundUniverse.RBUUI
                         if (universeDragged) return;
                         FocusUniverseStar(x, y);
                     }, universeFocusX, universeFocusY, coordinateLimit,
-                    UniverseSettings.OccupancyFromDensity(starDensity));
+                    starDensity, UniverseSettings.MapScales[mapScaleIndex], true,
+                    showCurrentSystemMarker: false);
                 DrawUniverseInfo(infoRect);
             }
             else
@@ -244,65 +267,26 @@ namespace RimBoundUniverse.RBUUI
                 DrawPlanetInfo(infoRect);
             }
 
-            y += mapHeight + 12f;
-            Widgets.Label(new Rect(main.x, y, main.width, 24f),
-                "Selected: " + (moonProfile != null ? moonProfile.DisplayName :
-                                profile != null ? profile.DisplayName : "-") +
-                "   class=" + (moonProfile != null ? moonProfile.PlanetClass :
-                              profile != null ? profile.PlanetClass : "-") +
-                "   moons=" + (profile != null ? profile.MoonCount.ToString() : "-") +
-                (moonProfile != null ? "   [click a moon dot to select; click its planet to return]" : ""));
-            y += 30f;
-
-            Rect summaryRect = new Rect(main.x, y, main.width, 150f);
-            Widgets.BeginScrollView(summaryRect, ref scroll, new Rect(0f, 0f, main.width - 20f, 150f));
-            Listing_Standard listing = new Listing_Standard();
-            listing.Begin(new Rect(0f, 0f, main.width - 20f, 150f));
-            if (profile != null)
-            {
-                listing.Label("Rainfall: " + EnumLabel<OverallRainfall>(profile.Rainfall));
-                listing.Label("Biome distribution: " + (string.IsNullOrEmpty(profile.BiomeDistribution) ? profile.BiomePreference : profile.BiomeDistribution));
-                listing.Label("Temperature: " + EnumLabel<OverallTemperature>(profile.TemperatureSetting) + " (offset " + profile.TemperatureOffset + "C)");
-                listing.Label("Population density: " + EnumLabel<OverallPopulation>(profile.Population));
-                listing.Label("Landmarks: " + EnumLabel<LandmarkDensity>(profile.LandmarkDensity));
-                listing.Label("Pollution: " + ShownPollution().ToStringPercent());
-                listing.Label("Planet size: " + profile.PlanetSizeClass + " (radius " +
-                    profile.PlanetRadius.ToString("0") + ", subdivisions " + profile.PlanetSubdivisions + ")");
-                listing.Label("Coverage: " + profile.PlanetCoverage.ToStringPercent() +
-                    " (full sphere); sea level " + profile.SeaLevelShift.ToString("0") +
-                    " m, terrain variation " + profile.TerrainVariation.ToString("0") + " m");
-                listing.Label("Map size: " + Find.GameInitData.mapSize + " x " + Find.GameInitData.mapSize + " (planet default " + profile.MapSize + ")");
-                if (moonProfile != null)
-                {
-                    listing.Label("Moon size: " + moonProfile.SizeClass + " (radius " +
-                        moonProfile.Radius.ToString("0") + ", subdivisions " + moonProfile.Subdivisions + ")");
-                    listing.Label("Moon atmosphere: " + (moonProfile.Habitable ? "single breathable shell" : "single vacuum shell") +
-                        "   biome: " + moonProfile.BiomePreference);
-                }
-            }
-            listing.End();
-            Widgets.EndScrollView();
-            y += 160f;
-
-            if (Widgets.ButtonText(new Rect(main.x, y, 280f, 32f), "Advanced settings (map size / season)"))
-            {
-                Find.WindowStack.Add(new Dialog_AdvancedGameConfig());
-            }
-            if (!string.IsNullOrEmpty(status))
-            {
-                Widgets.Label(new Rect(main.x + 300f, y, main.width - 300f, 32f), status);
-            }
-
             float bottomY = rect.yMax - 38f;
-            float center = rect.center.x;
-            if (Widgets.ButtonText(new Rect(center - 308f, bottomY, 150f, 38f), "Back"))
-            {
+            y += mapHeight + 12f;
+            Rect factionRect = new Rect(main.x, y, main.width, Mathf.Max(100f, bottomY - y - 92f));
+            DrawFactionPreview(factionRect);
+
+            const float advancedWidth = 280f;
+            Rect advancedRect = new Rect(rect.center.x - advancedWidth * 0.5f,
+                bottomY - 42f, advancedWidth, 32f);
+            if (Widgets.ButtonText(advancedRect, RBUText.T("Create_Advanced")))
+                Find.WindowStack.Add(new Dialog_AdvancedGameConfig());
+            if (!string.IsNullOrEmpty(status))
+                Widgets.Label(new Rect(advancedRect.xMax + 12f, advancedRect.y, main.xMax - advancedRect.xMax - 12f, 32f), status);
+
+            const float buttonWidth = 150f;
+            const float buttonGap = 16f;
+            float pairX = rect.center.x - buttonWidth - buttonGap * 0.5f;
+            if (Widgets.ButtonText(new Rect(pairX, bottomY, buttonWidth, 38f), RBUText.T("Create_Back")))
                 DoBack();
-            }
-            if (Widgets.ButtonText(new Rect(center + 8f, bottomY, 150f, 38f), "Generate"))
-            {
+            if (Widgets.ButtonText(new Rect(pairX + buttonWidth + buttonGap, bottomY, buttonWidth, 38f), RBUText.T("Create_Generate")))
                 GenerateWorld();
-            }
         }
 
         /// <summary>v4.6: drag the universe map to pan. Pan is measured in grid
@@ -318,7 +302,11 @@ namespace RimBoundUniverse.RBUUI
             }
             if (e.type == EventType.MouseDrag && universeDragging)
             {
-                universePan += e.delta / RBUStarSystemView.UniverseCell;
+                // v6.1: content must follow the mouse. After the Y-axis flip,
+                // screen-down means decreasing world Y, so X and Y pan signs
+                // are opposite.
+                universePan -= new Vector2(e.delta.x, -e.delta.y) /
+                               RBUStarSystemView.UniverseCell;
                 universeDragged = true;
                 e.Use();
             }
@@ -367,9 +355,9 @@ namespace RimBoundUniverse.RBUUI
         }
 
         /// <summary>
-        /// v4.8: right-hand card modelled on Starbound's navigation console.
-        /// Shows the focused star's name/type and its system's planets, plus a
-        /// coordinate jump field. The list scrolls when a system has many worlds.
+        /// v6.12: the universe-view detail card now describes the FOCUSED STAR
+        /// (its climate shifts, fixed-type chance and allowed worlds), not the
+        /// planet list. Coordinate jump stays at the bottom.
         /// </summary>
         private void DrawUniverseInfo(Rect rect)
         {
@@ -387,53 +375,55 @@ namespace RimBoundUniverse.RBUUI
             Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
                 (focusStar != null && !string.IsNullOrEmpty(focusStar.Label) ? focusStar.Label : "star") +
                 "  (" + universeFocusX + ", " + universeFocusY + ")");
-            y += 22f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
-                "Home system: " + RBUNames.SystemName(systemId) + "  (" + systemX + ", " + systemY + ")");
-            y += 28f;
+            y += 26f;
 
-            // Scrollable planet list for the focused system.
-            int planetCount = UniverseIds.PlanetCount(focusSystemId);
             float viewHeight = Mathf.Max(60f, inner.yMax - y - 92f);
-            Rect listRect = new Rect(inner.x, y, inner.width, viewHeight);
-            float contentHeight = planetCount * 24f + 22f;
-            Widgets.BeginScrollView(listRect, ref universeInfoScroll,
+            Rect view = new Rect(inner.x, y, inner.width, viewHeight);
+            float contentHeight = 260f + (focusStar != null ? focusStar.AllowedWorldTypes.Count * 24f : 0f);
+            Widgets.BeginScrollView(view, ref universeInfoScroll,
                 new Rect(0f, 0f, inner.width - 16f, contentHeight));
-            float row = 0f;
-            Text.Font = GameFont.Tiny;
-            Widgets.Label(new Rect(0f, row, inner.width - 16f, 18f), "Planets in this system:");
-            row += 20f;
-            for (int i = 0; i < planetCount; i++)
+            Listing_Standard listing = new Listing_Standard();
+            listing.Begin(new Rect(0f, 0f, inner.width - 16f, contentHeight));
+            if (focusStar == null)
             {
-                PlanetProfile p = StellarCatalog.DerivePlanet(
-                    universeId, focusSystemId, i, universeFocusX, universeFocusY);
-                RBUWorldTypeData wt = RBUTypeCatalog.ResolveWorld(p.WorldTypeDefName);
-                string className = wt != null && !string.IsNullOrEmpty(wt.Label) ? wt.Label : p.PlanetClass;
-                Widgets.Label(new Rect(0f, row, inner.width - 16f, 22f),
-                    "  " + RBUNames.ToRoman(i + 1) + "  " + p.DisplayName + "  [" + className + "]" +
-                    (p.MoonCount > 0 ? "  m" + p.MoonCount : string.Empty));
-                row += 24f;
+                listing.Label(RBUText.T("Create_StarUndefined"));
             }
-            Text.Font = GameFont.Small;
+            else
+            {
+                listing.Label(RBUText.T("Create_StarType") + (string.IsNullOrEmpty(focusStar.Label) ? RBUText.T("Create_Unknown") : focusStar.Label));
+                listing.Label(RBUText.T("Create_TempShift") + focusStar.TemperatureShift);
+                listing.Label(RBUText.T("Create_RainShift") + focusStar.RainfallShift);
+                listing.Label(RBUText.T("Create_Pollution") + focusStar.Pollution.ToStringPercent());
+                listing.Label(RBUText.T("Create_Light") + focusStar.LightGlow.ToString("0.##") + (focusStar.Dark ? RBUText.T("Create_Dark") : string.Empty));
+                listing.Label(RBUText.T("Create_FixedPlanet") + focusStar.EffectiveFixedChance(RBUWorldKind.Planet).ToStringPercent());
+                listing.Label(RBUText.T("Create_FixedMoon") + focusStar.EffectiveFixedChance(RBUWorldKind.Moon).ToStringPercent());
+                if (focusStar.GameConditionDefs.Count > 0)
+                    listing.Label(RBUText.T("Create_Conditions") + string.Join(", ", focusStar.GameConditionDefs.ToArray()));
+                listing.Gap();
+                listing.Label(RBUText.T("Create_AllowedWorldTypes"));
+                foreach (RBUWeightedDef entry in focusStar.AllowedWorldTypes)
+                {
+                    RBUWorldTypeData wt = RBUTypeCatalog.ResolveWorld(entry.DefName);
+                    listing.Label("  " + (wt != null && !string.IsNullOrEmpty(wt.Label) ? wt.Label : entry.DefName));
+                }
+            }
+            listing.End();
             Widgets.EndScrollView();
             y += viewHeight + 6f;
 
-            // Coordinate jump (Starbound-style): target becomes map centre.
-            Widgets.Label(new Rect(inner.x, y, inner.width, 20f), "Jump to coordinate (x, y):");
+            Widgets.Label(new Rect(inner.x, y, inner.width, 20f), RBUText.T("Create_JumpHint"));
             y += 22f;
             Rect xRect = new Rect(inner.x, y, inner.width * 0.32f - 4f, 26f);
             Rect yRect = new Rect(inner.x + inner.width * 0.34f, y, inner.width * 0.32f - 4f, 26f);
             Rect goRect = new Rect(inner.x + inner.width * 0.68f, y, inner.width * 0.32f, 26f);
             jumpXBuffer = Widgets.TextField(xRect, jumpXBuffer);
             jumpYBuffer = Widgets.TextField(yRect, jumpYBuffer);
-            if (Widgets.ButtonText(goRect, "Jump"))
-            {
+            if (Widgets.ButtonText(goRect, RBUText.T("Create_Jump")))
                 JumpToCoordinate();
-            }
             y += 30f;
             Text.Font = GameFont.Tiny;
             Widgets.Label(new Rect(inner.x, y, inner.width, 18f),
-                "Enter a coordinate to centre the map; areas past the edge stay blank.");
+                RBUText.T("Setup_SeedHint"));
             Text.Font = GameFont.Small;
         }
 
@@ -447,7 +437,7 @@ namespace RimBoundUniverse.RBUUI
             int x, y;
             if (!int.TryParse(jumpXBuffer, out x) || !int.TryParse(jumpYBuffer, out y))
             {
-                status = "Invalid coordinate. Enter integer x and y.";
+                status = RBUText.T("Create_InvalidCoord");
                 return;
             }
             int limit = coordinateLimit;
@@ -455,70 +445,219 @@ namespace RimBoundUniverse.RBUUI
             y = Mathf.Clamp(y, -limit, limit);
             universeFocusX = x;
             universeFocusY = y;
-            // baseX/baseY in DrawUniverse = system + pan, so this centres (x, y).
-            universePan = new Vector2(x - systemX, y - systemY);
+            // v6.0: pan is measured in screen cells, each covering mapScale
+            // coordinates; divide so this centres (x, y) at any zoom tier.
+            int scale = UniverseSettings.MapScales[mapScaleIndex];
+            universePan = new Vector2((float)(x - systemX) / scale, (float)(y - systemY) / scale);
             universeLastClickTime = -1f;
             jumpXBuffer = x.ToString(System.Globalization.CultureInfo.InvariantCulture);
             jumpYBuffer = y.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            status = "Centred on (" + x + ", " + y + ")";
+            status = RBUText.T("Create_Centred") + x + ", " + y + ")";
         }
 
         private void DrawPlanetInfo(Rect rect)
         {
             Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.075f, 0.065f, 0.96f));
             Rect inner = rect.ContractedBy(12f);
-            float y = inner.y;
 
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 28f), profile != null ? profile.DisplayName : "No planet");
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 28f),
+                profile != null ? profile.DisplayName : RBUText.T("Create_NoPlanet"));
             Text.Font = GameFont.Small;
-            y += 34f;
-
             if (profile == null) return;
 
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "[" + profile.PlanetClass + "]  " +
-                EnumLabel<OverallTemperature>(profile.TemperatureSetting) + " / " +
-                EnumLabel<OverallRainfall>(profile.Rainfall));
-            y += 28f;
+            float y = inner.y + 34f;
+            Rect view = new Rect(inner.x, y, inner.width, inner.yMax - y - 76f);
+            // v7.5: a planet/moon without an RBU_WorldTypeDef is generated by
+            // vanilla logic, so the rolled biome share does not describe it and
+            // the row is omitted entirely (and not counted in the height).
             RBUWorldTypeData shownWorldType = RBUTypeCatalog.ResolveWorld(
                 moonProfile != null ? moonProfile.WorldTypeDefName : profile.WorldTypeDefName);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "World class: " +
-                (shownWorldType != null ? shownWorldType.Label : "undefined class"));
-            y += 28f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "Biome: " +
-                (string.IsNullOrEmpty(profile.BiomeDistribution) ? profile.BiomePreference : profile.BiomeDistribution));
-            y += 28f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "Moons: " + profile.MoonCount +
-                "   Size: " + profile.PlanetSizeClass + " (r=" + profile.PlanetRadius.ToString("0") + ")");
-            y += 28f;
+            // v7.4: measure from the actual row count/localized line height
+            // instead of the old 450/500 magic numbers, so long translations
+            // and moon-only fields cannot clip.
+            int infoRows = 11 + (moonProfile != null ? 2 : 0) - (shownWorldType != null ? 0 : 1);
+            float contentHeight = Mathf.Max(view.height,
+                infoRows * (Text.LineHeight + 4f) + Text.LineHeight * 2f + 40f);
+            Widgets.BeginScrollView(view, ref planetInfoScroll,
+                new Rect(0f, 0f, inner.width - 16f, contentHeight));
+            Listing_Standard listing = new Listing_Standard();
+            listing.Begin(new Rect(0f, 0f, inner.width - 16f, contentHeight));
+
+            listing.Label(RBUText.T("Create_Selected") + (moonProfile != null ? moonProfile.DisplayName : profile.DisplayName) +
+                "   class=" + (moonProfile != null ? moonProfile.PlanetClass : profile.PlanetClass) +
+                "   moons=" + profile.MoonCount);
+            listing.Label(RBUText.T("Create_WorldClass") + (shownWorldType != null ? shownWorldType.Label : RBUText.T("Create_UndefinedClass")));
+            listing.Label(RBUText.T("Create_Rainfall") + EnumLabel<OverallRainfall>(profile.Rainfall));
+            if (shownWorldType != null)
+                listing.Label(RBUText.T("Create_Biome") +
+                    (string.IsNullOrEmpty(profile.BiomeDistribution) ? profile.BiomePreference : profile.BiomeDistribution));
+            listing.Label(RBUText.T("Create_Temperature") + EnumLabel<OverallTemperature>(profile.TemperatureSetting) +
+                " (offset " + profile.TemperatureOffset + "C)");
+            listing.Label(RBUText.T("Create_Population") + EnumLabel<OverallPopulation>(profile.Population));
+            listing.Label(RBUText.T("Create_Landmarks") + EnumLabel<LandmarkDensity>(profile.LandmarkDensity));
+            listing.Label(RBUText.T("Create_Pollution") + ShownPollution().ToStringPercent());
+            listing.Label(RBUText.T("Create_PlanetSize") + profile.PlanetSizeClass + RBUText.T("Create_Radius") +
+                profile.PlanetRadius.ToString("0") + RBUText.T("Setting_VanillaSubs") + profile.PlanetSubdivisions + ")");
+            listing.Label(RBUText.T("Create_Coverage") + profile.PlanetCoverage.ToStringPercent() +
+                RBUText.T("Create_FullSphere") + profile.SeaLevelShift.ToString("0") +
+                " m, terrain variation " + profile.TerrainVariation.ToString("0") + " m");
+            listing.Label(RBUText.T("Create_MapSize") + Find.GameInitData.mapSize + " x " + Find.GameInitData.mapSize +
+                " (planet default " + profile.MapSize + ")");
             if (moonProfile != null)
             {
-                Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "Moon: " + moonProfile.SizeClass +
-                    " (r=" + moonProfile.Radius.ToString("0") + ")  " +
-                    (moonProfile.Habitable ? "habitable" : "vacuum"));
-                y += 28f;
+                listing.Label(RBUText.T("Create_MoonSize") + moonProfile.SizeClass + RBUText.T("Create_Radius") +
+                    moonProfile.Radius.ToString("0") + RBUText.T("Setting_VanillaSubs") + moonProfile.Subdivisions + ")");
+                listing.Label(RBUText.T("Create_MoonAtmosphere") + (moonProfile.Habitable ? RBUText.T("Create_Breathable") : RBUText.T("Create_VacuumShell")) +
+                    "   biome: " + moonProfile.BiomePreference);
             }
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "Population: " +
-                EnumLabel<OverallPopulation>(profile.Population) + "   Landmarks: " +
-                EnumLabel<LandmarkDensity>(profile.LandmarkDensity));
-            y += 28f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "Pollution: " + ShownPollution().ToStringPercent());
-
-            y += 38f;
-            if (Widgets.ButtonText(new Rect(inner.x, y, inner.width * 0.48f - 4f, 32f), "Previous"))
-            {
-                PickPlanet(-1);
-            }
-            if (Widgets.ButtonText(new Rect(inner.x + inner.width * 0.52f + 4f, y, inner.width * 0.48f - 4f, 32f), "Next"))
-            {
-                PickPlanet(1);
-            }
-
-            y += 42f;
+            listing.Gap();
             Text.Font = GameFont.Tiny;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 40f),
-                "Click a planet on the map to inspect it. Generate creates the full world only for the selected planet.");
+            listing.Label(RBUText.T("Create_Hint"));
             Text.Font = GameFont.Small;
+            listing.End();
+            Widgets.EndScrollView();
+
+            float buttonY = inner.yMax - 62f;
+            if (Widgets.ButtonText(new Rect(inner.x, buttonY, inner.width * 0.48f - 4f, 32f), "Previous"))
+                PickPlanet(-1);
+            if (Widgets.ButtonText(new Rect(inner.x + inner.width * 0.52f + 4f, buttonY,
+                    inner.width * 0.48f - 4f, 32f), RBUText.T("Create_Next")))
+                PickPlanet(1);
+        }
+
+        /// <summary>
+        /// v6.12: preview the factions the selected world type will actually
+        /// generate. Uses the universe's configured faction list (or the setup
+        /// page's pending list) and applies the same world-type forced /
+        /// disallowed / min-tech rules as the real generator.
+        /// </summary>
+        private List<FactionDef> BuildFactionPreview()
+        {
+            string worldDefName = moonProfile != null ? moonProfile.WorldTypeDefName
+                : profile != null ? profile.WorldTypeDefName : string.Empty;
+            string key = (universeId ?? string.Empty) + "|" + PendingPlanetId() + "|" + worldDefName +
+                         "|" + showHiddenFactions + "|" + UniverseStore.SaveStamp;
+            if (factionPreviewCache != null &&
+                string.Equals(factionPreviewKey, key, StringComparison.Ordinal))
+                return factionPreviewCache;
+
+            List<FactionDef> result = new List<FactionDef>();
+            RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(worldDefName);
+            // v7.4: read-only cache; this runs every OnGUI frame.
+            UniverseDocument doc = UniverseStore.LoadCached(universeId);
+            List<string> names = doc != null && doc.FactionDefNames.Count > 0
+                ? doc.FactionDefNames
+                : RBUUniverseSetupState.FactionDefNames;
+
+            IEnumerable<FactionDef> source;
+            if (names.Count > 0 || (doc != null && doc.FactionRecords.Count > 0))
+            {
+                // v7.8: preview exactly what this planet will spawn; factions
+                // whose seed slot did not settle are listed separately below.
+                List<RBUPlanetFactions.Slot> slots =
+                    RBUPlanetFactionRoster.SlotsFor(doc, RBUUniverseSetupState.FactionDefNames);
+                RBUPlanetFactions.Selection selection =
+                    RBUPlanetFactionRoster.Resolve(PendingPlanetId(), slots);
+                absentPreview = selection.Absent;
+                source = RBUPlanetFactionRoster.PresentDefs(selection, true);
+            }
+            else
+            {
+                absentPreview = null;
+                source = FactionGenerator.ConfigurableFactions;
+            }
+
+            foreach (FactionDef def in source)
+            {
+                if (def == null || result.Contains(def)) continue;
+                if (def.hidden && !showHiddenFactions) continue;
+                if (world != null)
+                {
+                    if (world.DisallowedFactions.Contains(def.defName) &&
+                        !world.ForcedFactions.Contains(def.defName)) continue;
+                    if (!world.ForcedFactions.Contains(def.defName))
+                    {
+                        RBUTechLevel level = (RBUTechLevel)(byte)def.techLevel;
+                        if (level == RBUTechLevel.Undefined) level = RBUTechLevel.Animal;
+                        if ((byte)level < (byte)world.EffectiveMinTechLevel) continue;
+                    }
+                }
+                result.Add(def);
+            }
+            factionPreviewCache = result;
+            factionPreviewKey = key;
+            return result;
+        }
+
+        private void DrawFactionPreview(Rect rect)
+        {
+            Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.055f, 0.05f, 0.96f));
+            Rect inner = rect.ContractedBy(10f);
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width - 230f, 28f),
+                "Factions on " + (moonProfile != null ? moonProfile.DisplayName :
+                                  profile != null ? profile.DisplayName : "this world"));
+            Widgets.CheckboxLabeled(new Rect(inner.xMax - 220f, inner.y, 220f, 28f),
+                RBUText.T("Setup_ShowHidden"), ref showHiddenFactions);
+            Text.Font = GameFont.Small;
+
+            List<FactionDef> defs = BuildFactionPreview();
+            List<RBUPlanetFactions.Slot> absent = absentPreview;
+            Rect view = new Rect(inner.x, inner.y + 34f, inner.width, inner.height - 34f);
+            if (defs.Count == 0 && (absent == null || absent.Count == 0))
+            {
+                Widgets.Label(view, RBUText.T("Create_NoFactions"));
+                return;
+            }
+
+            const float rowHeight = 42f;
+            float columnWidth = Mathf.Max(240f, inner.width / Mathf.Max(1, Mathf.FloorToInt(inner.width / 280f)));
+            int columns = Mathf.Max(1, Mathf.FloorToInt(inner.width / columnWidth));
+            int totalRows = defs.Count + (absent != null ? absent.Count : 0);
+            float rows = Mathf.CeilToInt(totalRows / (float)columns);
+            Widgets.BeginScrollView(view, ref factionPreviewScroll,
+                new Rect(0f, 0f, inner.width - 16f, rows * rowHeight + 8f));
+            for (int i = 0; i < defs.Count; i++)
+            {
+                int column = i % columns;
+                int row = i / columns;
+                Rect cell = new Rect(column * columnWidth, row * rowHeight, columnWidth - 8f, rowHeight - 2f);
+                Color previous = GUI.color;
+                GUI.color = defs[i].DefaultColor;
+                Widgets.DrawTextureFitted(new Rect(cell.x, cell.y, 28f, 28f), defs[i].FactionIcon, 1f);
+                GUI.color = previous;
+                string instance = FactionInstanceNameIndex.NameFor(universeId, defs[i].defName);
+                string label = string.IsNullOrEmpty(instance)
+                    ? defs[i].LabelCap
+                    : instance + "（" + defs[i].LabelCap + "）";
+                Widgets.Label(new Rect(cell.x + 36f, cell.y, cell.width - 40f, rowHeight - 2f), label);
+            }
+
+            // v7.8: instances whose seed slot did not settle here.
+            if (absent != null)
+            {
+                for (int i = 0; i < absent.Count; i++)
+                {
+                    FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(absent[i].DefName);
+                    int flat = defs.Count + i;
+                    int column = flat % columns;
+                    int row = flat / columns;
+                    Rect cell = new Rect(column * columnWidth, row * rowHeight, columnWidth - 8f, rowHeight - 2f);
+                    if (def != null)
+                    {
+                        Color previous = GUI.color;
+                        GUI.color = new Color(0.35f, 0.35f, 0.35f, 1f);
+                        Widgets.DrawTextureFitted(new Rect(cell.x, cell.y, 28f, 28f), def.FactionIcon, 1f);
+                        GUI.color = previous;
+                    }
+                    string label = def != null ? def.LabelCap : absent[i].DefName;
+                    Widgets.Label(new Rect(cell.x + 36f, cell.y, cell.width - 40f, rowHeight - 2f),
+                        label + " " + RBUText.T("Create_FactionAbsent"));
+                    GUI.color = Color.white;
+                }
+            }
+            Widgets.EndScrollView();
         }
 
         private float ShownPollution()
@@ -545,7 +684,7 @@ namespace RimBoundUniverse.RBUUI
         {
             if (profile == null)
             {
-                status = "No planet selected.";
+                status = RBUText.T("Create_NoPlanetSelected");
                 return;
             }
             if (moonProfile != null)
@@ -572,7 +711,7 @@ namespace RimBoundUniverse.RBUUI
             GameComponent_UniverseAnchor.PendingNewSeedText =
                 moonProfile != null ? moonProfile.SeedString : profile.SeedString;
 
-            List<FactionDef> universeFactions = BuildUniverseFactions();
+            List<FactionDef> universeFactions = BuildUniverseFactions(PendingPlanetId());
             LongEventHandler.QueueLongEvent(delegate
             {
                 Find.GameInitData.ResetWorldRelatedMapInitData();
@@ -594,19 +733,31 @@ namespace RimBoundUniverse.RBUUI
             }, "GeneratingWorld", true, null);
         }
 
-        /// <summary>One instance per FactionDef selected on the universe setup page.</summary>
-        private List<FactionDef> BuildUniverseFactions()
+        /// <summary>
+        /// v7.8: one entry per roster instance that actually settled on THIS
+        /// planet. Factions the planet's seed marks as absent are simply not
+        /// passed to WorldGenerator, so vanilla never creates them (no leftover
+        /// settlement, relation or quest).
+        /// </summary>
+        private List<FactionDef> BuildUniverseFactions(string planetId)
         {
-            List<FactionDef> result = new List<FactionDef>();
             UniverseDocument doc = UniverseStore.LoadOrCreate(universeId, string.Empty);
-            if (doc == null || doc.FactionDefNames.Count == 0) return result;
-            foreach (string defName in doc.FactionDefNames)
-            {
-                FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(defName);
-                if (def != null) result.Add(def);
-            }
-            RBULog.Message("RBU worldgen: " + result.Count + " faction def(s) from universe " + universeId);
+            if (doc == null) return new List<FactionDef>();
+
+            List<RBUPlanetFactions.Slot> slots = RBUPlanetFactionRoster.SlotsFor(doc,
+                RBUUniverseSetupState.FactionDefNames);
+            RBUPlanetFactions.Selection selection = RBUPlanetFactionRoster.Resolve(planetId, slots);
+            List<FactionDef> result = RBUPlanetFactionRoster.PresentDefs(selection, true);
+
+            RBULog.Message("RBU worldgen: " + result.Count + " faction def(s) for " + planetId +
+                           " (pool " + selection.PoolSize + ", absent " + selection.AbsentCount + ")");
             return result;
+        }
+
+        /// <summary>Planet id this page is about to generate (moon ids included).</summary>
+        private string PendingPlanetId()
+        {
+            return moonProfile != null ? moonProfile.MoonId : profile != null ? profile.PlanetId : string.Empty;
         }
 
         private static int Clamp(int value, int count)
@@ -630,6 +781,5 @@ namespace RimBoundUniverse.RBUUI
             Close();
         }
 
-        private Vector2 scroll;
     }
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <RBU_Moon_Arid.label>干旱卫星</RBU_Moon_Arid.label>
+    <RBU_Moon_Cold.label>寒冷卫星</RBU_Moon_Cold.label>
+    <RBU_Moon_Gelatinous.label>胶质卫星</RBU_Moon_Gelatinous.label>
+    <RBU_Moon_Mechaoid.label>机械卫星</RBU_Moon_Mechaoid.label>
+    <RBU_Moon_Temperate.label>温带卫星</RBU_Moon_Temperate.label>
+    <RBU_Moon_Tropical.label>热带卫星</RBU_Moon_Tropical.label>
+    <RBU_Moon_Vacuum.label>真空卫星</RBU_Moon_Vacuum.label>
+    <RBU_World_Arid.label>干旱陆地</RBU_World_Arid.label>
+    <RBU_World_Barren.label>荒芜陆地</RBU_World_Barren.label>
+    <RBU_World_Carrotopia.label>胡萝卜乐园</RBU_World_Carrotopia.label>
+    <RBU_World_Forest.label>森林陆地</RBU_World_Forest.label>
+    <RBU_World_Forsaken.label>被遗弃之地</RBU_World_Forsaken.label>
+    <RBU_World_Frozen.label>冰封陆地</RBU_World_Frozen.label>
+    <RBU_World_FrozenOcean.label>冰封海洋</RBU_World_FrozenOcean.label>
+    <RBU_World_Glowforest.label>发光森林陆地</RBU_World_Glowforest.label>
+    <RBU_World_Grassland.label>草原陆地</RBU_World_Grassland.label>
+    <RBU_World_Islands.label>群岛</RBU_World_Islands.label>
+    <RBU_World_LavaHell.label>熔岩地狱</RBU_World_LavaHell.label>
+    <RBU_World_Marshy.label>沼泽陆地</RBU_World_Marshy.label>
+    <RBU_World_Ocular.label>眼状陆地</RBU_World_Ocular.label>
+    <RBU_World_Overgrown.label>蔓生球体</RBU_World_Overgrown.label>
+    <RBU_World_Propane.label>丙烷球体</RBU_World_Propane.label>
+    <RBU_World_Radioactive.label>放射性陆地</RBU_World_Radioactive.label>
+    <RBU_World_Scarlands.label>荒原</RBU_World_Scarlands.label>
+    <RBU_World_Temperate.label>温带陆地</RBU_World_Temperate.label>
+    <RBU_World_Volcanic.label>火山陆地</RBU_World_Volcanic.label>
+    <RBU_World_WarmOcean.label>温暖海洋</RBU_World_WarmOcean.label>
+    <RBU_World_Wayward.label>异变世界</RBU_World_Wayward.label>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</LanguageData>

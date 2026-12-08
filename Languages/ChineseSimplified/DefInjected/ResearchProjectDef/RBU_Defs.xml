@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <ResearchProjectDef>
+    <RBU_AdvancedGravJump.description>将多台重力引擎连接为一个驱动阵列，并在同一恒星系内的行星之间跃迁。每次跃迁消耗全部燃料。</RBU_AdvancedGravJump.description>
+    <RBU_AdvancedGravJump.label>高级重力跃迁</RBU_AdvancedGravJump.label>
+    <RBU_ImpassableHabitat.description>预制浮空与崖壁住所。掌握卓越通行能力后，可在水面与不可通行的山地格子上建立殖民地和建筑。</RBU_ImpassableHabitat.description>
+    <RBU_ImpassableHabitat.label>不可通行地带居住设施</RBU_ImpassableHabitat.label>
+    <RBU_InterstellarGravJump.description>为四引擎重力船蓄力数日，以跨越恒星之间的空间。每次跃迁消耗全部燃料。</RBU_InterstellarGravJump.description>
+    <RBU_InterstellarGravJump.label>恒星际重力跃迁</RBU_InterstellarGravJump.label>
+    <RBU_SuperiorPassibility.description>制造两栖通行与攀崖装备。殖民者与商队可在世界地图上穿越开放水域与不可通行的山地格子。</RBU_SuperiorPassibility.description>
+    <RBU_SuperiorPassibility.label>卓越通行能力</RBU_SuperiorPassibility.label>
+  </ResearchProjectDef>
+</LanguageData>

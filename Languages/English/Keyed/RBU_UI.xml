@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <RBU_Cavern_Down>The drill broke through. A shaft now leads down into the caves.</RBU_Cavern_Down>
+  <RBU_Cavern_NoDrop>Nothing can be dropped that deep. Dig a shaft instead.</RBU_Cavern_NoDrop>
+  <RBU_Cavern_NoPod>Transport pods cannot launch from under the rock. Use the shaft.</RBU_Cavern_NoPod>
+  <RBU_Cavern_NoRock>The drill found no rock to break into - the underground layer is missing.</RBU_Cavern_NoRock>
+  <RBU_Cavern_Up>The drill broke through. A shaft now leads up to the surface.</RBU_Cavern_Up>
+  <RBU_Charge_AbortFew>Interstellar charge aborted: fewer than </RBU_Charge_AbortFew>
+  <RBU_Charge_AbortPower>Interstellar charge aborted: grav engine lost power.</RBU_Charge_AbortPower>
+  <RBU_Charge_Charging>RBU interstellar drive charging (</RBU_Charge_Charging>
+  <RBU_Charge_Cooling>RBU interstellar drive cooling down</RBU_Charge_Cooling>
+  <RBU_Charge_Days> days).</RBU_Charge_Days>
+  <RBU_Charge_Failed>RBU interstellar charge failed: </RBU_Charge_Failed>
+  <RBU_Charge_Few> grav engines remain.</RBU_Charge_Few>
+  <RBU_Charge_Idle>RBU interstellar drive idle</RBU_Charge_Idle>
+  <RBU_Charge_Left> day(s) left</RBU_Charge_Left>
+  <RBU_Charge_NoMap>No map while starting interstellar charge.</RBU_Charge_NoMap>
+  <RBU_Charge_Ready>RBU interstellar drive ready. Start the launch ritual to jump.</RBU_Charge_Ready>
+  <RBU_Charge_ReadyShort>RBU interstellar drive ready</RBU_Charge_ReadyShort>
+  <RBU_Charge_Recover> Engines need </RBU_Charge_Recover>
+  <RBU_Charge_Recover2> days to recover.</RBU_Charge_Recover2>
+  <RBU_Charge_Require>Interstellar charge requires at least </RBU_Charge_Require>
+  <RBU_Charge_Status>RBU interstellar charge: </RBU_Charge_Status>
+  <RBU_Charge_Unload>Interstellar charge was interrupted by a map unload.</RBU_Charge_Unload>
+  <RBU_Create_Advanced>Advanced settings (map size / season)</RBU_Create_Advanced>
+  <RBU_Create_AllowedWorldTypes>Allowed world types:</RBU_Create_AllowedWorldTypes>
+  <RBU_Create_Back>Back</RBU_Create_Back>
+  <RBU_Create_Biome>Biome distribution: </RBU_Create_Biome>
+  <RBU_Create_Breathable>single breathable shell</RBU_Create_Breathable>
+  <RBU_Create_Centred>Centred on (</RBU_Create_Centred>
+  <RBU_Create_Conditions>Conditions: </RBU_Create_Conditions>
+  <RBU_Create_Coverage>Coverage: </RBU_Create_Coverage>
+  <RBU_Create_Dark> (dark)</RBU_Create_Dark>
+  <RBU_Create_FixedMoon>Fixed moon chance: </RBU_Create_FixedMoon>
+  <RBU_Create_FixedPlanet>Fixed planet chance: </RBU_Create_FixedPlanet>
+  <RBU_Create_FullSphere> (full sphere); sea level </RBU_Create_FullSphere>
+  <RBU_Create_Generate>Generate</RBU_Create_Generate>
+  <RBU_Create_Hint>Click a planet/moon on the star map to inspect it. The globe behind this window is the previously loaded world, not a preview of the selected planet.</RBU_Create_Hint>
+  <RBU_Create_InvalidCoord>Invalid coordinate. Enter integer x and y.</RBU_Create_InvalidCoord>
+  <RBU_Create_Jump>Jump</RBU_Create_Jump>
+  <RBU_Create_JumpHint>Jump to coordinate (x, y):</RBU_Create_JumpHint>
+  <RBU_Create_Landmarks>Landmarks: </RBU_Create_Landmarks>
+  <RBU_Create_Light>Light: </RBU_Create_Light>
+  <RBU_Create_MapSize>Map size: </RBU_Create_MapSize>
+  <RBU_Create_MoonAtmosphere>Moon atmosphere: </RBU_Create_MoonAtmosphere>
+  <RBU_Create_MoonSize>Moon size: </RBU_Create_MoonSize>
+  <RBU_Create_Next>Next</RBU_Create_Next>
+  <RBU_Create_NoFactions>  (no factions configured)</RBU_Create_NoFactions>
+  <RBU_Create_NoPlanet>No planet</RBU_Create_NoPlanet>
+  <RBU_Create_NoPlanetSelected>No planet selected.</RBU_Create_NoPlanetSelected>
+  <RBU_Create_PlanetSize>Planet size: </RBU_Create_PlanetSize>
+  <RBU_Create_Pollution>Pollution: </RBU_Create_Pollution>
+  <RBU_Create_Population>Population density: </RBU_Create_Population>
+  <RBU_Create_Radius> (radius </RBU_Create_Radius>
+  <RBU_Create_RainShift>Rainfall shift: </RBU_Create_RainShift>
+  <RBU_Create_Rainfall>Rainfall: </RBU_Create_Rainfall>
+  <RBU_Create_Random>Random system</RBU_Create_Random>
+  <RBU_Create_Selected>Selected: </RBU_Create_Selected>
+  <RBU_Create_StarSystem>Star system: </RBU_Create_StarSystem>
+  <RBU_Create_StarType>Star type: </RBU_Create_StarType>
+  <RBU_Create_StarUndefined>Star type: undefined class</RBU_Create_StarUndefined>
+  <RBU_Create_TempShift>Temperature shift: </RBU_Create_TempShift>
+  <RBU_Create_Temperature>Temperature: </RBU_Create_Temperature>
+  <RBU_Create_Title>Create World</RBU_Create_Title>
+  <RBU_Create_UndefinedClass>undefined class</RBU_Create_UndefinedClass>
+  <RBU_Create_Unknown>unknown</RBU_Create_Unknown>
+  <RBU_Create_VacuumShell>single vacuum shell</RBU_Create_VacuumShell>
+  <RBU_Create_WorldClass>World class: </RBU_Create_WorldClass>
+  <RBU_Create_ZoomIn>Zoom in to system</RBU_Create_ZoomIn>
+  <RBU_Create_ZoomOut>Zoom out to universe</RBU_Create_ZoomOut>
+  <RBU_Dlg_IS1>Charging requires at least 4 grav engines and </RBU_Dlg_IS1>
+  <RBU_Dlg_IS2> in-game days. Interruption causes a </RBU_Dlg_IS2>
+  <RBU_Dlg_IS3>-day cooldown. ALL fuel will be consumed on launch. Continue?</RBU_Dlg_IS3>
+  <RBU_Dlg_Interstellar>Confirm interstellar jump</RBU_Dlg_Interstellar>
+  <RBU_Dlg_Planetary>Confirm planetary jump</RBU_Dlg_Planetary>
+  <RBU_Dlg_Planetary1>This jump needs at least 2 grav engines. ALL fuel will be consumed and every engine will enter a </RBU_Dlg_Planetary1>
+  <RBU_Dlg_Planetary2>-day cooldown (before heatsink reduction). Continue?</RBU_Dlg_Planetary2>
+  <RBU_Gizmo_Charging>Grav engine charging</RBU_Gizmo_Charging>
+  <RBU_Gizmo_Cooling>Grav engines are cooling down.</RBU_Gizmo_Cooling>
+  <RBU_Gizmo_Engines> grav engines.</RBU_Gizmo_Engines>
+  <RBU_Gizmo_InterstellarDesc>Charge the drive, then jump to another star system. All fuel is consumed.</RBU_Gizmo_InterstellarDesc>
+  <RBU_Gizmo_InterstellarLabel>RBU interstellar jump</RBU_Gizmo_InterstellarLabel>
+  <RBU_Gizmo_Locked>Grav engine is locked remotely.</RBU_Gizmo_Locked>
+  <RBU_Gizmo_NeedAdvanced>RBU_AdvancedGravJump is not researched.</RBU_Gizmo_NeedAdvanced>
+  <RBU_Gizmo_NeedInterstellar>RBU_InterstellarGravJump is not researched.</RBU_Gizmo_NeedInterstellar>
+  <RBU_Gizmo_PlanetaryDesc>Jump to another planet or moon in this star system. All fuel is consumed.</RBU_Gizmo_PlanetaryDesc>
+  <RBU_Gizmo_PlanetaryLabel>RBU planetary jump</RBU_Gizmo_PlanetaryLabel>
+  <RBU_Gizmo_Require>Requires </RBU_Gizmo_Require>
+  <RBU_Layer_Colon>: </RBU_Layer_Colon>
+  <RBU_Layer_Suffix> layer (</RBU_Layer_Suffix>
+  <RBU_Layer_Switch>Switch to the </RBU_Layer_Switch>
+  <RBU_Layer_View>View </RBU_Layer_View>
+  <RBU_Map_Begin>Begin jump ritual</RBU_Map_Begin>
+  <RBU_Map_CoordHint>x / y / planet / moon (-1=planet)</RBU_Map_CoordHint>
+  <RBU_Map_Current>  current system: </RBU_Map_Current>
+  <RBU_Map_Fail>Jump could not be started - see the message log.</RBU_Map_Fail>
+  <RBU_Map_InterstellarMismatch>Interstellar jumps require a destination in another star system.</RBU_Map_InterstellarMismatch>
+  <RBU_Map_Invalid>Choose a different, valid destination.</RBU_Map_Invalid>
+  <RBU_Map_Moon>moon: </RBU_Map_Moon>
+  <RBU_Map_NoAnchor>No active RBU universe anchor.</RBU_Map_NoAnchor>
+  <RBU_Map_NoneYet>(none yet)</RBU_Map_NoneYet>
+  <RBU_Map_Opening>Opening launch ritual...</RBU_Map_Opening>
+  <RBU_Map_Planet>  planet: </RBU_Map_Planet>
+  <RBU_Map_PlanetLabel>planet: </RBU_Map_PlanetLabel>
+  <RBU_Map_PlanetaryMismatch>Planetary jumps require a destination in the current star system.</RBU_Map_PlanetaryMismatch>
+  <RBU_Map_TargetSystem>Target system: </RBU_Map_TargetSystem>
+  <RBU_Map_TitleInterstellar>Select interstellar jump destination</RBU_Map_TitleInterstellar>
+  <RBU_Map_TitlePlanetary>Select planetary jump destination</RBU_Map_TitlePlanetary>
+  <RBU_Map_Universe>Universe: </RBU_Map_Universe>
+  <RBU_Map_Visited>Visited planets:</RBU_Map_Visited>
+  <RBU_Map_Warning>Warning: the jump consumes ALL fuel and applies a long engine cooldown.</RBU_Map_Warning>
+  <RBU_Msg_Abort>RBU jump aborted: </RBU_Msg_Abort>
+  <RBU_Msg_FailedStart>RBU jump failed to start. See Player.log.</RBU_Msg_FailedStart>
+  <RBU_Msg_NoConsole>No connected pilot console found.</RBU_Msg_NoConsole>
+  <RBU_Msg_NoRitual>Gravship launch ritual is unavailable.</RBU_Msg_NoRitual>
+  <RBU_Msg_SelectEngine>Select a grav engine on a map first.</RBU_Msg_SelectEngine>
+  <RBU_Rule_AllFull>All grav engines must be fully fueled.</RBU_Rule_AllFull>
+  <RBU_Rule_NoAdvanced>RBU_AdvancedGravJump not researched.</RBU_Rule_NoAdvanced>
+  <RBU_Rule_NoEngine>No grav engine on this map.</RBU_Rule_NoEngine>
+  <RBU_Rule_NoInterstellar>RBU_InterstellarGravJump not researched.</RBU_Rule_NoInterstellar>
+  <RBU_Rule_NotCharged>Interstellar drive is not charged.</RBU_Rule_NotCharged>
+  <RBU_Rule_OtherSystem>Destination must be in another star system.</RBU_Rule_OtherSystem>
+  <RBU_Rule_Require>Requires at least </RBU_Rule_Require>
+  <RBU_Rule_SameSystem>Destination must be in the current star system.</RBU_Rule_SameSystem>
+  <RBU_Rule_TooMuch>Total fuel must exceed the gravship cell count (</RBU_Rule_TooMuch>
+  <RBU_Rule_TooMuchShort>Total fuel must exceed the gravship cell count.</RBU_Rule_TooMuchShort>
+  <RBU_Setting_About>, about </RBU_Setting_About>
+  <RBU_Setting_Days1560> days  (15-60)</RBU_Setting_Days1560>
+  <RBU_Setting_Days30120> days  (30-120)</RBU_Setting_Days30120>
+  <RBU_Setting_Days530> days  (5-30)</RBU_Setting_Days530>
+  <RBU_Setting_FailureCooldown>Charge interruption cooldown: </RBU_Setting_FailureCooldown>
+  <RBU_Setting_GravshipJumps>Gravship jumps</RBU_Setting_GravshipJumps>
+  <RBU_Setting_HeatsinkNote>Vanilla Gravship Expanded heatsinks reduce these cooldowns after RBU sets the base value.</RBU_Setting_HeatsinkNote>
+  <RBU_Setting_IPCooldown>Interplanetary cooldown: </RBU_Setting_IPCooldown>
+  <RBU_Setting_ISCharge>Interstellar charge: </RBU_Setting_ISCharge>
+  <RBU_Setting_ISCooldown>Interstellar cooldown: </RBU_Setting_ISCooldown>
+  <RBU_Setting_JumpIntro>Base durations in days. Jump fuel rule: every engine full and total fuel greater than ship cells; every jump consumes all fuel.</RBU_Setting_JumpIntro>
+  <RBU_Setting_MapScaleLabel>Star map scale (coordinates per map cell):</RBU_Setting_MapScaleLabel>
+  <RBU_Setting_Max>, max </RBU_Setting_Max>
+  <RBU_Setting_Min>Min </RBU_Setting_Min>
+  <RBU_Setting_MoonHint>Small / Medium / Large moon tiers. Habitability rules are unchanged.</RBU_Setting_MoonHint>
+  <RBU_Setting_MoonSize>Moon size</RBU_Setting_MoonSize>
+  <RBU_Setting_PlanetApply>Changes apply only to planets catalogued from now on. Existing planets keep </RBU_Setting_PlanetApply>
+  <RBU_Setting_PlanetBaseline>(about 590,490 tiles at 100% coverage); Orbit layer radius 130 / subdivisions 5.</RBU_Setting_PlanetBaseline>
+  <RBU_Setting_PlanetKeep>the size stored in their catalog file and in the save.</RBU_Setting_PlanetKeep>
+  <RBU_Setting_PlanetSize>Planet size</RBU_Setting_PlanetSize>
+  <RBU_Setting_RandomByWeight>Random by weight (default)</RBU_Setting_RandomByWeight>
+  <RBU_Setting_RestoreSizes>Restore default planet and moon sizes</RBU_Setting_RestoreSizes>
+  <RBU_Setting_StarDensity>Star density: </RBU_Setting_StarDensity>
+  <RBU_Create_FactionAbsent>(not settled here)</RBU_Create_FactionAbsent>
+  <RBU_Setting_FactionAbsence>Faction absence steepness: </RBU_Setting_FactionAbsence>
+  <RBU_Setting_StarDensitySuffix>%  (probability per underlying coordinate, Starbound-style; new universes only).</RBU_Setting_StarDensitySuffix>
+  <RBU_Setting_TierHeaderMoon>Tier              Radius(40-250)   Sub   Weight</RBU_Setting_TierHeaderMoon>
+  <RBU_Setting_TierHeaderPlanet>Tier              Radius(40-500)   Sub   Weight</RBU_Setting_TierHeaderPlanet>
+  <RBU_Setting_UniverseSize>Universe size (radius on each axis):</RBU_Setting_UniverseSize>
+  <RBU_Setting_UniverseSizeHint>. Applies to newly created universes only; existing ones keep their stored size.</RBU_Setting_UniverseSizeHint>
+  <RBU_Setting_UniverseStarMap>Universe star map</RBU_Setting_UniverseStarMap>
+  <RBU_Setting_VanillaHint>Unmodified RimWorld 1.7 surface size.</RBU_Setting_VanillaHint>
+  <RBU_Setting_VanillaPrefix>Vanilla - radius </RBU_Setting_VanillaPrefix>
+  <RBU_Setting_VanillaSubs>, subdivisions </RBU_Setting_VanillaSubs>
+  <RBU_Setup_CoordLimit>Coordinate limit: </RBU_Setup_CoordLimit>
+  <RBU_Setup_CreateFail>Could not create universe files.</RBU_Setup_CreateFail>
+  <RBU_Setup_CreateNew>Create New Universe</RBU_Setup_CreateNew>
+  <RBU_Setup_Created>Created: </RBU_Setup_Created>
+  <RBU_Setup_Detail>Universe Detail</RBU_Setup_Detail>
+  <RBU_Setup_Empty>(empty)</RBU_Setup_Empty>
+  <RBU_Setup_Existing>Existing universes:</RBU_Setup_Existing>
+  <RBU_Setup_PlayerActivity>Player faction activity</RBU_Setup_PlayerActivity>
+  <RBU_Setup_PlayerActivityNone>No saves exist in this universe yet.</RBU_Setup_PlayerActivityNone>
+  <RBU_Setup_PlayerActivityRow>{0}</RBU_Setup_PlayerActivityRow>
+  <RBU_Setup_PlayerActivityCurrent>(current)</RBU_Setup_PlayerActivityCurrent>
+  <RBU_Setup_FactionCount>Factions: </RBU_Setup_FactionCount>
+  <RBU_Setup_Factions>Faction Inspection</RBU_Setup_Factions>
+  <RBU_Setup_Hidden>Hidden factions (read-only):</RBU_Setup_Hidden>
+  <RBU_Setup_Id>Id: </RBU_Setup_Id>
+  <RBU_Setup_Known>Known systems: </RBU_Setup_Known>
+  <RBU_Setup_Legacy>  (legacy/unset)</RBU_Setup_Legacy>
+  <RBU_Setup_MapScale>Map scale: </RBU_Setup_MapScale>
+  <RBU_Setup_NewHint>New universe settings are captured when you continue: coordinate limit, star density and map scale are read from the current Advanced settings; factions are configured on the right.</RBU_Setup_NewHint>
+  <RBU_Setup_None>  (none)</RBU_Setup_None>
+  <RBU_Setup_Seed>Universe seed</RBU_Setup_Seed>
+  <RBU_Setup_SeedHint>Enter a coordinate to centre the map; only areas past the radius stay blank.</RBU_Setup_SeedHint>
+  <RBU_Setup_SeedHint2>Leave empty for the vanilla-style fixed empty-seed hash.</RBU_Setup_SeedHint2>
+  <RBU_Setup_SeedLabel>Seed: </RBU_Setup_SeedLabel>
+  <RBU_Setup_SelectFirst>Select an existing universe first.</RBU_Setup_SelectFirst>
+  <RBU_Setup_SelectOrCreate>Select an existing universe, or create a new one above.</RBU_Setup_SelectOrCreate>
+  <RBU_Setup_Selection>Universe Selection</RBU_Setup_Selection>
+  <RBU_Setup_ShowHidden>Show hidden factions</RBU_Setup_ShowHidden>
+  <RBU_Setup_StarDensity>Star density: </RBU_Setup_StarDensity>
+  <RBU_Setup_Title>RBU Universe Setup</RBU_Setup_Title>
+  <RBU_Setup_Visited>Visited planets: </RBU_Setup_Visited>
+  <RBU_Tab_CannotSwitch>Cannot switch: </RBU_Tab_CannotSwitch>
+  <RBU_Tab_Current>[current] </RBU_Tab_Current>
+  <RBU_Tab_Layers>Planet layers (</RBU_Tab_Layers>
+  <RBU_Tab_NoAnchor>No RBU universe anchor in this game.</RBU_Tab_NoAnchor>
+  <RBU_Tab_NoLayers>No planet layers registered in this world.</RBU_Tab_NoLayers>
+  <RBU_Tab_NotSelectable>not selectable</RBU_Tab_NotSelectable>
+  <RBU_Tab_Planet>   Planet: </RBU_Tab_Planet>
+  <RBU_Tab_Switched>Switched to </RBU_Tab_Switched>
+  <RBU_Tab_System>System: </RBU_Tab_System>
+  <RBU_Tab_Tiles> tiles</RBU_Tab_Tiles>
+  <RBU_Tab_Tip>Tip: outer layers also switch by zooming (Options &gt; Zoom switch layer). The caverns have no zoom link - build a drill, then a shaft, and walk in.</RBU_Tab_Tip>
+  <RBU_Tab_Title>RimBound Universe</RBU_Tab_Title>
+  <RBU_Tab_Universe>Universe: </RBU_Tab_Universe>
+  <RBU_Primary_IsPrimary>Primary grav engine</RBU_Primary_IsPrimary>
+  <RBU_Primary_SetPrimary>Set as primary grav engine</RBU_Primary_SetPrimary>
+  <RBU_Primary_CurrentDesc>This engine is the primary grav engine for the current map.</RBU_Primary_CurrentDesc>
+  <RBU_Primary_SetDesc>Promote this engine to primary. Facilities will reconnect and the VGE tracker will be synced.</RBU_Primary_SetDesc>
+  <RBU_Primary_CurrentReason>Already the primary grav engine</RBU_Primary_CurrentReason>
+  <RBU_Primary_Inspect>Primary grav engine:</RBU_Primary_Inspect>
+  <RBU_Primary_Yes>Yes</RBU_Primary_Yes>
+  <RBU_Primary_No>No</RBU_Primary_No>
+  <RBU_Primary_SetMessage>Primary grav engine set to</RBU_Primary_SetMessage>
+  <RBU_Dev_MultiEngineHintTitle>RBU multi-engine restriction</RBU_Dev_MultiEngineHintTitle>
+  <RBU_Dev_MultiEngineHintText>VGE blocks placing a second GravEngine until RBU_AdvancedGravJump is finished. RBU compatibility patches intentionally stay inactive until then; this is expected behavior, not a failed patch.</RBU_Dev_MultiEngineHintText>
+  <RBU_Dev_AdvancedResearch>Advanced grav jump research</RBU_Dev_AdvancedResearch>
+  <RBU_Dev_InterstellarResearch>Interstellar grav jump research</RBU_Dev_InterstellarResearch>
+  <RBU_Dev_MultiEngineHintFooter>Finish the research in developer mode to test multi-engine placement and jump flows.</RBU_Dev_MultiEngineHintFooter>
+  <RBU_Map_SelectedTarget>Selected target:</RBU_Map_SelectedTarget>
+  <RBU_Map_PickStar>Click a star to choose a system</RBU_Map_PickStar>
+  <RBU_Map_PickStarHint>Click a star on the universe map first.</RBU_Map_PickStarHint>
+  <RBU_Map_BackToUniverse>Back to universe</RBU_Map_BackToUniverse>
+  <RBU_Map_Cancel>Cancel</RBU_Map_Cancel>
+  <RBU_Transition_SkipHint>Click or press Esc to skip</RBU_Transition_SkipHint>
+  <RBU_Transition_Planetary>Jumping to target planet</RBU_Transition_Planetary>
+  <RBU_Transition_InterstellarUniverse>Leaving the home star system</RBU_Transition_InterstellarUniverse>
+  <RBU_Transition_InterstellarSystem>Approaching the target planet</RBU_Transition_InterstellarSystem>
+  <RBU_Landing_Title>Choose landing site</RBU_Landing_Title>
+  <RBU_Landing_Hint>Select a tile on the Surface or a higher layer. A random valid tile will be used if you continue without choosing.</RBU_Landing_Hint>
+  <RBU_Landing_Confirm>Land here</RBU_Landing_Confirm>
+  <RBU_Landing_Retry>Refresh candidates</RBU_Landing_Retry>
+  <RBU_Landing_NoSelection>No landing tile selected. You can go back and choose one, or continue on a random valid tile.</RBU_Landing_NoSelection>
+  <RBU_Landing_Back>Back</RBU_Landing_Back>
+  <RBU_Landing_ContinueRandom>Continue anyway</RBU_Landing_ContinueRandom>
+  <RBU_StarMap_CurrentSystem>Current system</RBU_StarMap_CurrentSystem>
+  <RBU_StarMap_CurrentPlanet>Current world</RBU_StarMap_CurrentPlanet>
+</LanguageData>

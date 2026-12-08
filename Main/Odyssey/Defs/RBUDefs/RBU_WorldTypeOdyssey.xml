@@ -1,16 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- =================================================================== -->
-  <!-- v4.3: Odyssey-gated world types. These live under Main/Odyssey so       -->
-  <!-- their biome references (LavaField, Grasslands, Glowforest, Scarlands,   -->
-  <!-- RBU_Lava* and RBU_Toxic*) only resolve when the DLC is active.          -->
-  <!-- Star affinity by biome climate:                                         -->
-  <!--   LavaHell  -> Fiery   (volcanic heat)                                   -->
-  <!--   Grassland -> Gentle / Temperate (temperate arable plains)              -->
-  <!--   Clouded   -> Dark    (permanent sulfur-cloud darkness)                 -->
-  <!--   Scarlands -> Radioactive (anomaly-scarred, poisoned ground)             -->
-  <!-- =================================================================== -->
-
   <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
     <defName>RBU_World_LavaHell</defName>
     <label>lava hell</label>
@@ -18,23 +7,40 @@
     <tier>4</tier>
     <habitable>false</habitable>
     <allowedBiomes>
-      <li><def>LavaField</def><weight>6</weight></li>
-      <li><def>RBU_LavaOcean</def><weight>4</weight></li>
+      <li><def>LavaField</def><weightRange>(3,9)</weightRange></li>
+      <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
     </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>LavaField</def><weightRange>(3,9)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>RBU_VacuumAtmosphere</layer></li>
+      <li><layer>Orbit</layer></li>
+      <li>
+        <layer>RBU_Caverns</layer>
+        <biomes>
+          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+        </biomes>
+      </li>
+    </allowedBiomesByLayer>
     <temperatureOffsetMin>50</temperatureOffsetMin>
     <temperatureOffsetMax>90</temperatureOffsetMax>
     <rainfallShift>-2</rainfallShift>
-    <minTechLevelHabitat>Spacer</minTechLevelHabitat>
+    <minTechLevelHabitat IsNull="true" />
     <requiredPlanetLayers>
       <li>Surface</li>
+      <li>RBU_Caverns</li>
       <li>RBU_VacuumAtmosphere</li>
       <li>Orbit</li>
     </requiredPlanetLayers>
   </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
-
-  <!-- v4.3: Grasslands and Glowforest are temperate, living biomes. The old
-       tier-1 / 50-90 C / vacuum-shell envelope made them permanently
-       uncolonisable and thermally incompatible with their own terrain. -->
+  
   <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
     <defName>RBU_World_Grassland</defName>
     <label>grassland terrestrial</label>
@@ -42,39 +48,74 @@
     <tier>2</tier>
     <habitable>true</habitable>
     <allowedBiomes>
-      <li><def>Grasslands</def><weight>6</weight></li>
-      <li><def>Ocean</def><weight>3</weight></li>
-      <li><def>Lake</def><weight>1</weight></li>
+      <li><def>Grasslands</def><weightRange>(6,9)</weightRange></li>
+      <li><def>Lake</def><weightRange>(3,4.5)</weightRange></li>
     </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>Grasslands</def><weightRange>(6,9)</weightRange></li>
+          <li><def>Lake</def><weightRange>(3,4.5)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>RBU_Atmosphere</layer></li>
+      <li><layer>Orbit</layer></li>
+      <li>
+        <layer>RBU_Caverns</layer>
+        <biomes>
+          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+        </biomes>
+      </li>
+    </allowedBiomesByLayer>
     <temperatureOffsetMin>-10</temperatureOffsetMin>
     <temperatureOffsetMax>10</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
+      <li>RBU_Caverns</li>
       <li>RBU_Atmosphere</li>
       <li>Orbit</li>
     </requiredPlanetLayers>
   </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
-
-  <!-- v4.3: Glowforest is a permanent sulfur-cloud darkness biome; keep it
-       habitable with a mild envelope and normal atmosphere, but dry-adjacent
-       toxic water stays as a minority biome. -->
+  
   <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
-    <defName>RBU_World_Clouded</defName>
-    <label>clouded terrestrial</label>
+    <defName>RBU_World_Glowforest</defName>
+    <label>glowing terrestrial</label>
     <worldKind>Planet</worldKind>
     <tier>3</tier>
     <habitable>true</habitable>
     <allowedBiomes>
-      <li><def>Glowforest</def><weight>6</weight></li>
-      <li><def>RBU_ToxicOcean</def><weight>3</weight></li>
-      <li><def>RBU_ToxicLake</def><weight>1</weight></li>
+      <li><def>Glowforest</def><weightRange>(3,9)</weightRange></li>
+      <li><def>RBU_ToxicOcean</def><weightRange>(1.5,4.5)</weightRange></li>
     </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>Glowforest</def><weightRange>(3,9)</weightRange></li>
+          <li><def>RBU_ToxicOcean</def><weightRange>(1.5,4.5)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>RBU_Atmosphere</layer></li>
+      <li><layer>Orbit</layer></li>
+      <li>
+        <layer>RBU_Caverns</layer>
+        <biomes>
+          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+        </biomes>
+      </li>
+    </allowedBiomesByLayer>
     <temperatureOffsetMin>-5</temperatureOffsetMin>
     <temperatureOffsetMax>15</temperatureOffsetMax>
     <rainfallShift>1</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
+      <li>RBU_Caverns</li>
       <li>RBU_Atmosphere</li>
       <li>Orbit</li>
     </requiredPlanetLayers>
@@ -87,15 +128,34 @@
     <tier>1</tier>
     <habitable>false</habitable>
     <allowedBiomes>
-      <li><def>Scarlands</def><weight>6</weight></li>
-      <li><def>RBU_ToxicOcean</def><weight>3</weight></li>
-      <li><def>RBU_ToxicLake</def><weight>1</weight></li>
+      <li><def>Scarlands</def><weightRange>(3,9)</weightRange></li>
+      <li><def>RBU_ToxicOcean</def><weightRange>(1.5,4.5)</weightRange></li>
     </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>Scarlands</def><weightRange>(3,9)</weightRange></li>
+          <li><def>RBU_ToxicOcean</def><weightRange>(1.5,4.5)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>RBU_VacuumAtmosphere</layer></li>
+      <li><layer>Orbit</layer></li>
+      <li>
+        <layer>RBU_Caverns</layer>
+        <biomes>
+          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+        </biomes>
+      </li>
+    </allowedBiomesByLayer>
     <temperatureOffsetMin>-30</temperatureOffsetMin>
     <temperatureOffsetMax>40</temperatureOffsetMax>
-    <minTechLevelHabitat IsNull="True" />
+    <minTechLevelHabitat>Spacer</minTechLevelHabitat>
     <requiredPlanetLayers>
       <li>Surface</li>
+      <li>RBU_Caverns</li>
       <li>RBU_VacuumAtmosphere</li>
       <li>Orbit</li>
     </requiredPlanetLayers>

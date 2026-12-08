@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimBoundUniverse.RBUCore;
+using RimBoundUniverse.RBUFaction;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -28,10 +29,13 @@ namespace RimBoundUniverse.RBUUI
         private List<UniverseDocument> universes = new List<UniverseDocument>();
         private UniverseDocument selectedUniverse;
         private Vector2 scroll;
+        private Vector2 factionScroll;
+        /// <summary>v6.13: hidden factions (Ancients, etc.) stay out by default.</summary>
+        private bool showHiddenFactions;
         private string status = string.Empty;
         private readonly Game previousGame;
 
-        public override string PageTitle => "RBU Universe Setup";
+        public override string PageTitle => RBUText.T("Setup_Title");
 
         public Page_RBUUniverseSetup()
         {
@@ -56,7 +60,7 @@ namespace RimBoundUniverse.RBUUI
             ResetFactionCounts();
         }
 
-        public override Vector2 InitialSize => new Vector2(1020f, 764f);
+        public override Vector2 InitialSize => new Vector2(1200f, 820f);
 
         public override void PreClose()
         {
@@ -117,32 +121,27 @@ namespace RimBoundUniverse.RBUUI
         {
             DrawPageTitle(inRect);
             Rect main = GetMainRect(inRect);
-            float y = main.y;
+            float gap = 24f;
+            float leftWidth = main.width * 0.34f;
+            Rect left = new Rect(main.x, main.y, leftWidth, main.height);
+            Rect right = new Rect(main.x + leftWidth + gap, main.y,
+                main.width - leftWidth - gap, main.height);
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(main.x, y, main.width, 28f), "1. " + (mode == Mode.CreateNew ? "Create a new universe" : "Choose a universe"));
-            Text.Font = GameFont.Small;
-            y += 34f;
+            DrawSectionHeader(left.x, left.y, left.width, RBUText.T("Setup_Selection"));
+            float y = left.y + 34f;
+            y = DrawUniverseList(left, y);
+            if (Widgets.ButtonText(new Rect(left.x, y, left.width, 32f), RBUText.T("Setup_CreateNew")))
+            {
+                mode = Mode.CreateNew;
+                status = string.Empty;
+            }
+            y += 42f;
 
-            if (universes.Count > 0)
-            {
-                Rect toggle = new Rect(main.x, y, main.width, 30f);
-                if (Widgets.ButtonText(toggle, mode == Mode.CreateNew ? "Mode: Create new (click to choose existing)" : "Mode: Use existing (click to create new)"))
-                {
-                    mode = mode == Mode.CreateNew ? Mode.ChooseExisting : Mode.CreateNew;
-                    if (mode == Mode.ChooseExisting && selectedUniverse == null && universes.Count > 0) selectedUniverse = universes[0];
-                }
-                y += 38f;
-            }
+            DrawSectionHeader(left.x, y, left.width, RBUText.T("Setup_Detail"));
+            DrawUniverseDetail(left, y + 34f);
 
-            if (mode == Mode.ChooseExisting)
-            {
-                y = DrawExistingList(main, y);
-            }
-            else
-            {
-                DrawCreateForm(main, y);
-            }
+            DrawSectionHeader(right.x, right.y, right.width, RBUText.T("Setup_Factions"));
+            DrawFactionPanel(new Rect(right.x, right.y + 34f, right.width, right.height - 34f));
 
             float bottomY = inRect.yMax - 38f;
             if (Widgets.ButtonText(new Rect(inRect.x, bottomY, 150f, 38f), "Cancel"))
@@ -159,60 +158,176 @@ namespace RimBoundUniverse.RBUUI
             }
         }
 
-        private float DrawExistingList(Rect main, float y)
+        private static void DrawSectionHeader(float x, float y, float width, string title)
         {
-            Widgets.Label(new Rect(main.x, y, main.width, 22f), "Existing universes:");
-            y += 26f;
-            Rect listRect = new Rect(main.x, y, main.width, 200f);
-            Widgets.BeginScrollView(listRect, ref scroll, new Rect(0f, 0f, main.width - 20f, Math.Max(24f, universes.Count * 28f)));
-            float row = 0f;
-            foreach (UniverseDocument u in universes)
-            {
-                Rect rowRect = new Rect(0f, row, main.width - 20f, 26f);
-                if (Widgets.ButtonText(rowRect, (selectedUniverse == u ? "[x] " : "[ ] ") + u.Id + "  seed=" + (string.IsNullOrEmpty(u.SeedText) ? "(empty)" : u.SeedText) + "  saved=" + u.CreatedUtc))
-                {
-                    selectedUniverse = u;
-                }
-                row += 28f;
-            }
-            Widgets.EndScrollView();
-            y += 210f;
-            if (selectedUniverse != null)
-            {
-                Widgets.Label(new Rect(main.x, y, main.width, 22f),
-                    "Factions in universe: " + (selectedUniverse.FactionDefNames.Count == 0 ? "(legacy/unset)" : string.Join(", ", selectedUniverse.FactionDefNames.ToArray())));
-                y += 26f;
-            }
-            return y;
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(x, y, width, 28f), title);
+            Text.Font = GameFont.Small;
         }
 
-        private void DrawCreateForm(Rect main, float y)
+        private float DrawUniverseList(Rect column, float y)
         {
-            Rect left = new Rect(main.x, y, main.width * 0.46f, main.height - (y - main.y) - 8f);
-            Rect right = new Rect(main.x + main.width * 0.48f, y, main.width * 0.52f, left.height);
-
-            Widgets.Label(new Rect(left.x, left.y, 150f, 30f), "Universe seed");
-            seedBuffer = Widgets.TextField(new Rect(left.x + 155f, left.y, left.width - 320f, 30f), seedBuffer);
-            if (Widgets.ButtonText(new Rect(left.xMax - 155f, left.y, 150f, 30f), "Randomize"))
+            Widgets.Label(new Rect(column.x, y, column.width, 22f), RBUText.T("Setup_Existing"));
+            y += 26f;
+            Rect viewport = new Rect(column.x, y, column.width, 216f);
+            float rowHeight = 28f;
+            float contentHeight = Math.Max(28f, universes.Count * rowHeight);
+            Widgets.BeginScrollView(viewport, ref scroll, new Rect(0f, 0f, column.width - 20f, contentHeight));
+            if (universes.Count == 0)
             {
-                seedBuffer = GenText.RandomSeedString();
+                Widgets.Label(new Rect(0f, 0f, column.width - 20f, 24f), RBUText.T("Setup_None"));
             }
-            float tipY = left.y + 34f;
-            Widgets.Label(new Rect(left.x, tipY, left.width, 44f),
-                "Leave empty for the vanilla-style fixed empty-seed hash.");
+            for (int i = 0; i < universes.Count; i++)
+            {
+                UniverseDocument u = universes[i];
+                Rect row = new Rect(0f, i * rowHeight, column.width - 20f, rowHeight - 2f);
+                if (Widgets.ButtonText(row, (selectedUniverse == u ? "[x] " : "[ ] ") + u.Id))
+                {
+                    selectedUniverse = u;
+                    mode = Mode.ChooseExisting;
+                    status = string.Empty;
+                }
+            }
+            Widgets.EndScrollView();
+            return y + 224f;
+        }
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(left.x, tipY + 48f, left.width, 26f), "2. Universe settings");
-            Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(left.x, tipY + 80f, left.width, 44f),
-                "Factions are configured on the right using RimWorld's own world-faction selector. Each configurable faction starts with one instance; use Add/Delete to change counts.");
-
+        private void DrawUniverseDetail(Rect column, float y)
+        {
+            float width = column.width;
+            if (mode == Mode.CreateNew)
+            {
+                Widgets.Label(new Rect(column.x, y, 120f, 30f), RBUText.T("Setup_Seed"));
+                seedBuffer = Widgets.TextField(new Rect(column.x + 126f, y, width - 266f, 30f), seedBuffer);
+                if (Widgets.ButtonText(new Rect(column.xMax - 132f, y, 132f, 30f), "Randomize"))
+                    seedBuffer = GenText.RandomSeedString();
+                y += 38f;
+                Widgets.Label(new Rect(column.x, y, width, 44f),
+                    RBUText.T("Setup_SeedHint2"));
+                y += 50f;
+                Widgets.Label(new Rect(column.x, y, width, 120f),
+                    RBUText.T("Setup_NewHint"));
+            }
+            else if (selectedUniverse != null)
+            {
+                Listing_Standard listing = new Listing_Standard();
+                listing.Begin(new Rect(column.x, y, width, 240f));
+                listing.Label(RBUText.T("Setup_Id") + selectedUniverse.Id);
+                listing.Label(RBUText.T("Setup_SeedLabel") + (string.IsNullOrEmpty(selectedUniverse.SeedText) ? RBUText.T("Setup_Empty") : selectedUniverse.SeedText));
+                listing.Label(RBUText.T("Setup_Created") + selectedUniverse.CreatedUtc);
+                listing.Label(RBUText.T("Setup_CoordLimit") + selectedUniverse.CoordinateLimit);
+                listing.Label(RBUText.T("Setting_StarDensity") + selectedUniverse.StarDensity.ToString("0.##"));
+                listing.Label(RBUText.T("Setup_MapScale") + selectedUniverse.MapScale);
+                listing.Label(RBUText.T("Setup_Known") + selectedUniverse.KnownSystems.Count);
+                listing.Label(RBUText.T("Setup_Visited") + selectedUniverse.VisitedPlanets.Count);
+                listing.Label(RBUText.T("Setup_FactionCount") + selectedUniverse.FactionDefNames.Count);
+                listing.End();
+            }
+            else
+            {
+                Widgets.Label(new Rect(column.x, y, width, 60f),
+                    RBUText.T("Setup_SelectOrCreate"));
+            }
             if (!string.IsNullOrEmpty(status))
+                Widgets.Label(new Rect(column.x, column.yMax - 60f, width, 56f), status);
+        }
+
+        private void DrawFactionPanel(Rect rect)
+        {
+            Rect toggle = new Rect(rect.x, rect.y, rect.width, 26f);
+            Widgets.CheckboxLabeled(toggle, RBUText.T("Setup_ShowHidden"), ref showHiddenFactions);
+            Rect body = new Rect(rect.x, rect.y + 30f, rect.width, rect.height - 30f);
+
+            if (mode == Mode.CreateNew)
             {
-                Widgets.Label(new Rect(left.x, tipY + 132f, left.width, 44f), status);
+                // Vanilla's selector skips !displayInFactionSelection defs. Draw a
+                // read-only strip below it when the player opts in to hidden ones.
+                Rect selector = body;
+                if (showHiddenFactions) selector.height -= 120f;
+                WorldFactionsUIUtility.DoWindowContents(selector, factions,
+                    factions.SetsEqual(initialFactions));
+                if (showHiddenFactions)
+                {
+                    Rect hiddenRect = new Rect(body.x, selector.yMax + 4f, body.width, 116f);
+                    DrawHiddenFactionStrip(hiddenRect, factions, null);
+                }
+                return;
             }
 
-            WorldFactionsUIUtility.DoWindowContents(right, factions, factions.SetsEqual(initialFactions));
+            List<string> names = new List<string>();
+            List<FactionDef> defs = new List<FactionDef>();
+            List<string> raw = selectedUniverse != null ? selectedUniverse.FactionDefNames : new List<string>();
+            foreach (string name in raw)
+            {
+                FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(name);
+                if (def != null && def.hidden && !showHiddenFactions) continue;
+                names.Add(name);
+                defs.Add(def);
+            }
+
+            Rect viewport = body.ContractedBy(4f);
+            float contentHeight = Math.Max(30f, names.Count * 42f + 4f);
+            Widgets.BeginScrollView(viewport, ref factionScroll,
+                new Rect(0f, 0f, viewport.width - 20f, contentHeight));
+            if (names.Count == 0)
+            {
+                Widgets.Label(new Rect(0f, 0f, viewport.width - 20f, 24f), RBUText.T("Setup_Legacy"));
+            }
+            string universeIdForNames = selectedUniverse != null ? selectedUniverse.Id : null;
+            for (int i = 0; i < names.Count; i++)
+            {
+                Rect row = new Rect(0f, i * 42f, viewport.width - 20f, 40f);
+                Widgets.DrawBoxSolid(row, new Color(0.09f, 0.09f, 0.09f, 0.6f));
+                DrawFactionRow(row, defs[i], names[i], universeIdForNames);
+            }
+            Widgets.EndScrollView();
+        }
+
+        private static string FactionDisplay(FactionDef def, string fallbackName, string universeId)
+        {
+            if (def == null) return fallbackName;
+            string instance = FactionInstanceNameIndex.NameFor(universeId, def.defName);
+            return string.IsNullOrEmpty(instance)
+                ? def.LabelCap
+                : instance + "（" + def.LabelCap + "）";
+        }
+
+        private static void DrawFactionRow(Rect row, FactionDef def, string fallbackName, string universeId)
+        {
+            if (def == null)
+            {
+                Widgets.Label(new Rect(row.x + 4f, row.y, row.width - 8f, row.height), fallbackName);
+                return;
+            }
+            Color previous = GUI.color;
+            GUI.color = def.DefaultColor;
+            Widgets.DrawTextureFitted(new Rect(row.x + 2f, row.y + 2f, 28f, 28f), def.FactionIcon, 1f);
+            GUI.color = previous;
+            Text.Font = GameFont.Small;
+            Widgets.Label(new Rect(row.x + 36f, row.y, row.width - 40f, row.height),
+                FactionDisplay(def, fallbackName, universeId));
+        }
+
+        private static void DrawHiddenFactionStrip(Rect rect, List<FactionDef> source, string universeId)
+        {
+            Widgets.DrawBoxSolid(rect, new Color(0.04f, 0.04f, 0.04f, 0.8f));
+            Widgets.Label(new Rect(rect.x + 6f, rect.y, rect.width - 12f, 20f),
+                RBUText.T("Setup_Hidden"));
+            float y = rect.y + 22f;
+            float x = rect.x + 6f;
+            float columnWidth = Mathf.Max(200f, (rect.width - 12f) * 0.5f);
+            int drawn = 0;
+            foreach (FactionDef def in source)
+            {
+                if (def == null || (!def.hidden && def.displayInFactionSelection)) continue;
+                float cx = x + (drawn % 2) * columnWidth;
+                float cy = y + (drawn / 2) * 30f;
+                if (cy + 28f > rect.yMax) break;
+                DrawFactionRow(new Rect(cx, cy, columnWidth - 8f, 28f), def, string.Empty, universeId);
+                drawn++;
+            }
+            if (drawn == 0)
+                Widgets.Label(new Rect(rect.x + 6f, y, rect.width - 12f, 20f), RBUText.T("Setup_None"));
         }
 
         private bool TryApply()
@@ -221,7 +336,7 @@ namespace RimBoundUniverse.RBUUI
             {
                 if (selectedUniverse == null)
                 {
-                    status = "Select an existing universe first.";
+                    status = RBUText.T("Setup_SelectFirst");
                     return false;
                 }
                 RBUUniverseSetupState.ChooseExisting(selectedUniverse.Id);
@@ -235,13 +350,16 @@ namespace RimBoundUniverse.RBUUI
             UniverseDocument doc = UniverseStore.LoadOrCreate(id, string.Empty);
             if (doc == null)
             {
-                status = "Could not create universe files.";
+                status = RBUText.T("Setup_CreateFail");
                 return false;
             }
             doc.SeedText = seedText;
             doc.Seed = UniverseIds.Hash64("RBU:USERSEED:" + seedText);
-            // v4.9: capture the configured universe size at creation time.
+            // v4.9/v6.0: capture the configured universe size, density and
+            // star-map scale at creation time.
             doc.CoordinateLimit = UniverseSettings.CoordinateLimit;
+            doc.StarDensity = UniverseSettings.StarDensity;
+            doc.MapScale = UniverseSettings.MapScale;
             doc.FactionDefNames.Clear();
             foreach (FactionDef def in factions)
             {

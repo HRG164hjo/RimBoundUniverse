@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>RBU_CavernCamp</defName>
+    <label>RBU drill camp</label>
+    <description>A permanent camp around a drilled shaft between the surface and the caverns.</description>
+    <worldObjectClass>RimBoundUniverse.RBUCavern.RBU_CavernCamp</worldObjectClass>
+    <texture>World/WorldObjects/Camp</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/Camp</expandingIconTexture>
+    <expandingIconPriority>80</expandingIconPriority>
+    <expandMore>true</expandMore>
+    <canHaveFaction>true</canHaveFaction>
+    <allowCaravanIncidentsWhichGenerateMap>false</allowCaravanIncidentsWhichGenerateMap>
+    <comps Inherit="False">
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_Abandon" />
+    </comps>
+  </WorldObjectDef>
+</Defs>

@@ -19,36 +19,80 @@ namespace RimBoundUniverse.RBUCore
         private const ulong C2 = 0x4cf5ad432745937fUL;
         private const ulong DefaultSeed = 0x5242554e49565631UL; // "RBUNIV1"
 
+        // v7.4: per-thread scratch buffer. Hash64 runs per tile during worldgen;
+        // allocating a UTF-8 byte[] each call was a major GC source.
+        [ThreadStatic] private static byte[] utf8Scratch;
+
         public static ulong Hash64(string text)
         {
             if (text == null) text = string.Empty;
-            return Hash64(Encoding.UTF8.GetBytes(text), text.Length);
+            int needed = Encoding.UTF8.GetMaxByteCount(text.Length);
+            byte[] buffer = utf8Scratch;
+            if (buffer == null || buffer.Length < needed)
+            {
+                buffer = new byte[Math.Max(needed, 256)];
+                utf8Scratch = buffer;
+            }
+            int byteCount = Encoding.UTF8.GetBytes(text, 0, text.Length, buffer, 0);
+            // The historical implementation mixed with the CHARACTER count,
+            // not the byte count. Keep it so every existing seed is unchanged.
+            return Hash64(buffer, byteCount, text.Length);
         }
+
+        public static ulong Hash64(long a, long b)
+        {
+            byte[] buffer = longScratch ?? (longScratch = new byte[8 * 4]);
+            WriteUInt64LE(buffer, 0, unchecked((ulong)a));
+            WriteUInt64LE(buffer, 8, unchecked((ulong)b));
+            return Hash64(buffer, 16, 16);
+        }
+
+        public static ulong Hash64(long a, long b, long c)
+        {
+            byte[] buffer = longScratch ?? (longScratch = new byte[8 * 4]);
+            WriteUInt64LE(buffer, 0, unchecked((ulong)a));
+            WriteUInt64LE(buffer, 8, unchecked((ulong)b));
+            WriteUInt64LE(buffer, 16, unchecked((ulong)c));
+            return Hash64(buffer, 24, 24);
+        }
+
+        public static ulong Hash64(long a, long b, long c, long d)
+        {
+            byte[] buffer = longScratch ?? (longScratch = new byte[8 * 4]);
+            WriteUInt64LE(buffer, 0, unchecked((ulong)a));
+            WriteUInt64LE(buffer, 8, unchecked((ulong)b));
+            WriteUInt64LE(buffer, 16, unchecked((ulong)c));
+            WriteUInt64LE(buffer, 24, unchecked((ulong)d));
+            return Hash64(buffer, 32, 32);
+        }
+
+        [ThreadStatic] private static byte[] longScratch;
 
         public static ulong Hash64(params long[] values)
         {
-            if (values == null || values.Length == 0) return Hash64(Array.Empty<byte>(), 0L);
-            byte[] bytes = new byte[checked(values.Length * 8)];
+            if (values == null || values.Length == 0) return Hash64(new byte[0], 0, 0L);
+            int byteCount = checked(values.Length * 8);
+            byte[] bytes = new byte[byteCount];
             for (int i = 0; i < values.Length; i++)
             {
                 WriteUInt64LE(bytes, i * 8, unchecked((ulong)values[i]));
             }
-            return Hash64(bytes, bytes.Length);
+            return Hash64(bytes, byteCount, byteCount);
         }
 
         public static ulong Hash64(ulong value)
         {
-            byte[] bytes = new byte[8];
-            WriteUInt64LE(bytes, 0, value);
-            return Hash64(bytes, bytes.Length);
+            byte[] buffer = longScratch ?? (longScratch = new byte[8 * 4]);
+            WriteUInt64LE(buffer, 0, value);
+            return Hash64(buffer, 8, 8);
         }
 
         /// <summary>Hash of a byte buffer with an explicit byte count (UTF-8 char count for strings).</summary>
-        private static ulong Hash64(byte[] data, long length)
+        private static ulong Hash64(byte[] data, int byteCount, long length)
         {
             ulong h1 = DefaultSeed;
             ulong h2 = DefaultSeed;
-            int nblocks = data.Length / 16;
+            int nblocks = byteCount / 16;
 
             for (int i = 0; i < nblocks; i++)
             {
@@ -78,7 +122,7 @@ namespace RimBoundUniverse.RBUCore
             int tailOff = nblocks * 16;
             ulong t1 = 0UL;
             ulong t2 = 0UL;
-            int tailLen = data.Length - tailOff;
+            int tailLen = byteCount - tailOff;
             if (tailLen == 15) t2 ^= (ulong)data[tailOff + 14] << 48;
             if (tailLen >= 14) t2 ^= (ulong)data[tailOff + 13] << 40;
             if (tailLen >= 13) t2 ^= (ulong)data[tailOff + 12] << 32;

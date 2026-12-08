@@ -10,7 +10,12 @@ namespace RimBoundUniverse.RBUCore
     /// <summary>In-memory representation of &lt;universeId&gt;.universe.</summary>
     public sealed class UniverseDocument
     {
+        /// <summary>v7.7: 2 = faction registry + player continuity present.</summary>
+        public const int CurrentSchemaVersion = 2;
+
         public string Id;
+        /// <summary>Schema of the file this document was read from (1 = pre-v7.7).</summary>
+        public int Schema = 1;
         public ulong Seed;
         public long Revision;
         public string OwnerSaveId;
@@ -20,18 +25,51 @@ namespace RimBoundUniverse.RBUCore
         public string SeedText;
         /// <summary>
         /// v4.9: star-map coordinate boundary captured at creation time. Old
-        /// documents without the attribute fall back to the v3.5 default of
+        /// documents without the attribute fall back to the legacy default of
         /// 1000, so changing the setting never resizes an existing universe.
         /// </summary>
-        public int CoordinateLimit = UniverseSettings.DefaultCoordinateLimit;
+        public int CoordinateLimit = UniverseSettings.LegacyDefaultCoordinateLimit;
         /// <summary>
-        /// v5.0: star density captured at creation time (Starbound-style small
-        /// value). Old documents without the attribute keep the default 6%,
-        /// which reproduces the legacy ~72% visual occupancy.
+        /// v5.0/v6.0: star density captured at creation time. Old documents
+        /// without the attribute keep 6%; v6.0 documents store a per-coordinate
+        /// Starbound-style probability (default 0.3%).
         /// </summary>
-        public float StarDensity = UniverseSettings.DefaultStarDensity;
+        public float StarDensity = UniverseSettings.LegacyDefaultStarDensity;
+        /// <summary>
+        /// v6.0: coordinates per screen cell captured at creation time. Old
+        /// documents without the attribute use 1 (one coordinate per cell).
+        /// </summary>
+        public int MapScale = UniverseSettings.LegacyMapScale;
         /// <summary>FactionDef names enabled for this universe (one instance per def by default).</summary>
         public readonly List<string> FactionDefNames = new List<string>();
+        /// <summary>
+        /// v7.7: stable per-instance faction identity. Keyed by guid so two
+        /// factions of the same def (two pirate bands) keep separate names.
+        /// </summary>
+        public readonly List<UniverseFactionRecord> FactionRecords = new List<UniverseFactionRecord>();
+        public string PlayerFactionGuid;
+        /// <summary>
+        /// v7.7: once a universe has started, its ideoligion mode is frozen.
+        /// A classic/no-culture universe can never switch to full ideoligion
+        /// (and vice versa), no matter which new-colony flow is used later.
+        /// </summary>
+        public bool IdeologyLocked;
+        public bool ClassicIdeology;
+
+        // --- v7.7 player faction continuity across worlds ---------------------------
+        public readonly List<string> FinishedResearch = new List<string>();
+        public string CurrentResearchDef;
+        public float CurrentResearchProgress;
+        public readonly List<ResearchTechprintRecord> Techprints = new List<ResearchTechprintRecord>();
+        public readonly List<HistoryStatRecord> HistoryStats = new List<HistoryStatRecord>();
+        /// <summary>
+        /// v7.19: once-per-playthrough world flags that live on ResearchManager
+        /// and are therefore lost when RBU builds a destination Game from
+        /// scratch. <c>gravEngineInspected</c> is the visible one: without it
+        /// every grav engine asks to be inspected again after each jump.
+        /// </summary>
+        public bool GravEngineInspected;
+
         public readonly List<RelationRecord> GlobalRelations = new List<RelationRecord>();
         public readonly HashSet<string> KnownSystems = new HashSet<string>(StringComparer.Ordinal);
         public readonly HashSet<string> VisitedPlanets = new HashSet<string>(StringComparer.Ordinal);
@@ -47,11 +85,51 @@ namespace RimBoundUniverse.RBUCore
                 new XAttribute("createdUtc", CreatedUtc ?? string.Empty),
                 new XAttribute("seedText", SeedText ?? string.Empty),
                 new XAttribute("coordinateLimit", CoordinateLimit.ToString(CultureInfo.InvariantCulture)),
-                new XAttribute("starDensity", StarDensity.ToString("0.####", CultureInfo.InvariantCulture)));
+                new XAttribute("starDensity", StarDensity.ToString("0.#####", CultureInfo.InvariantCulture)),
+                new XAttribute("mapScale", MapScale.ToString(CultureInfo.InvariantCulture)),
+                new XAttribute("schema", CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture)),
+                new XAttribute("ideologyLocked", IdeologyLocked ? "true" : "false"),
+                new XAttribute("classicIdeology", ClassicIdeology ? "true" : "false"));
 
-            XElement factions = new XElement("factions");
-            foreach (string defName in FactionDefNames) factions.Add(new XElement("faction", new XAttribute("defName", defName)));
+            XElement factions = new XElement("factions", new XAttribute("scope", "universe"));
+            HashSet<string> recordedDefs = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < FactionRecords.Count; i++)
+            {
+                UniverseFactionRecord record = FactionRecords[i];
+                if (record == null || string.IsNullOrEmpty(record.DefName)) continue;
+                factions.Add(record.ToXml());
+                recordedDefs.Add(record.DefName);
+            }
+            // Keep the plain def list for readers that only need the roster
+            // (world generation) and for defs whose instance was never captured.
+            for (int i = 0; i < FactionDefNames.Count; i++)
+            {
+                string defName = FactionDefNames[i];
+                if (string.IsNullOrEmpty(defName) || recordedDefs.Contains(defName)) continue;
+                factions.Add(new XElement("faction", new XAttribute("defName", defName)));
+            }
+            if (!string.IsNullOrEmpty(PlayerFactionGuid))
+                factions.Add(new XAttribute("player", PlayerFactionGuid));
             root.Add(factions);
+
+            XElement research = new XElement("research",
+                new XAttribute("current", CurrentResearchDef ?? string.Empty),
+                new XAttribute("progress", CurrentResearchProgress.ToString("0.###", CultureInfo.InvariantCulture)),
+                new XAttribute("gravEngineInspected", GravEngineInspected));
+            XElement finished = new XElement("finished");
+            for (int i = 0; i < FinishedResearch.Count; i++)
+                finished.Add(new XElement("li", FinishedResearch[i]));
+            research.Add(finished);
+            XElement techprints = new XElement("techprints");
+            for (int i = 0; i < Techprints.Count; i++)
+                if (Techprints[i] != null) techprints.Add(Techprints[i].ToXml());
+            research.Add(techprints);
+            root.Add(research);
+
+            XElement history = new XElement("history");
+            for (int i = 0; i < HistoryStats.Count; i++)
+                if (HistoryStats[i] != null) history.Add(HistoryStats[i].ToXml());
+            root.Add(history);
 
             XElement relations = new XElement("relations", new XAttribute("scope", "global"));
             for (int i = 0; i < GlobalRelations.Count; i++) relations.Add(GlobalRelations[i].ToXml());
@@ -79,32 +157,92 @@ namespace RimBoundUniverse.RBUCore
                 OwnerSaveId = (string)root.Attribute("ownerSaveId") ?? string.Empty,
                 DefFingerprint = (string)root.Attribute("defFingerprint") ?? string.Empty,
                 CreatedUtc = (string)root.Attribute("createdUtc") ?? string.Empty,
-                SeedText = (string)root.Attribute("seedText") ?? string.Empty
+                SeedText = (string)root.Attribute("seedText") ?? string.Empty,
+                IdeologyLocked = string.Equals((string)root.Attribute("ideologyLocked"), "true", StringComparison.OrdinalIgnoreCase),
+                ClassicIdeology = string.Equals((string)root.Attribute("classicIdeology"), "true", StringComparison.OrdinalIgnoreCase)
             };
+            int schema;
+            if (int.TryParse((string)root.Attribute("schema"), NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out schema)) result.Schema = schema;
+            if (result.Schema > CurrentSchemaVersion)
+            {
+                RBULog.Warning("[RBU] Universe " + result.Id + " uses schema " + result.Schema +
+                               " but this build understands " + CurrentSchemaVersion + "; unknown fields are ignored.");
+            }
             ulong seed;
             if (!ulong.TryParse((string)root.Attribute("seed"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out seed)) seed = 0UL;
             result.Seed = seed;
-            // Old universes have no attribute: keep the legacy 1000 boundary.
+            // v6.0: legacy documents are validated with the old bounds so a
+            // stored 1000 / 0.06 is preserved instead of being reset.
             int limit;
             if (int.TryParse((string)root.Attribute("coordinateLimit"), NumberStyles.Integer,
                     CultureInfo.InvariantCulture, out limit) &&
-                limit >= UniverseSettings.MinCoordinateLimit && limit <= UniverseSettings.MaxCoordinateLimit)
+                limit >= UniverseSettings.LegacyMinCoordinateLimit && limit <= UniverseSettings.MaxCoordinateLimit)
                 result.CoordinateLimit = limit;
             float density;
             if (float.TryParse((string)root.Attribute("starDensity"), NumberStyles.Float,
                     CultureInfo.InvariantCulture, out density) &&
-                density >= UniverseSettings.MinStarDensity && density <= UniverseSettings.MaxStarDensity)
+                density >= UniverseSettings.MinStarDensity && density <= UniverseSettings.LegacyMaxStarDensity)
                 result.StarDensity = density;
+            int mapScale;
+            if (int.TryParse((string)root.Attribute("mapScale"), NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out mapScale) &&
+                UniverseSettings.IsValidMapScale(mapScale))
+                result.MapScale = mapScale;
 
             XElement factionElem = root.Element("factions");
             if (factionElem != null)
             {
+                result.PlayerFactionGuid = (string)factionElem.Attribute("player");
+                HashSet<string> seenDefs = new HashSet<string>(StringComparer.Ordinal);
                 foreach (XElement element in factionElem.Elements("faction"))
                 {
                     string defName = (string)element.Attribute("defName");
-                    if (!string.IsNullOrEmpty(defName)) result.FactionDefNames.Add(defName);
+                    if (string.IsNullOrEmpty(defName)) continue;
+                    if (seenDefs.Add(defName)) result.FactionDefNames.Add(defName);
+                    // Instance records carry a guid; bare legacy entries do not.
+                    if (!string.IsNullOrEmpty((string)element.Attribute("guid")))
+                    {
+                        UniverseFactionRecord record = UniverseFactionRecord.FromXml(element);
+                        if (record != null) result.FactionRecords.Add(record);
+                    }
                 }
             }
+
+            XElement research = root.Element("research");
+            if (research != null)
+            {
+                result.CurrentResearchDef = (string)research.Attribute("current");
+                float progress;
+                if (float.TryParse((string)research.Attribute("progress"), NumberStyles.Float,
+                        CultureInfo.InvariantCulture, out progress))
+                    result.CurrentResearchProgress = progress;
+                bool inspected;
+                if (bool.TryParse((string)research.Attribute("gravEngineInspected"), out inspected))
+                    result.GravEngineInspected = inspected;
+                XElement finished = research.Element("finished");
+                if (finished != null)
+                    foreach (XElement li in finished.Elements("li"))
+                    {
+                        string defName = (string)li;
+                        if (!string.IsNullOrEmpty(defName)) result.FinishedResearch.Add(defName);
+                    }
+                XElement techprints = research.Element("techprints");
+                if (techprints != null)
+                    foreach (XElement element in techprints.Elements("techprint"))
+                    {
+                        ResearchTechprintRecord record = ResearchTechprintRecord.FromXml(element);
+                        if (record != null) result.Techprints.Add(record);
+                    }
+            }
+
+            XElement history = root.Element("history");
+            if (history != null)
+                foreach (XElement element in history.Elements("stat"))
+                {
+                    HistoryStatRecord record = HistoryStatRecord.FromXml(element);
+                    if (record != null) result.HistoryStats.Add(record);
+                }
 
             XElement relations = root.Element("relations");
             if (relations != null)
@@ -240,12 +378,29 @@ namespace RimBoundUniverse.RBUCore
         public float Pollution;
         public int MapSize;
         public string BiomeDistribution;
+        /// <summary>v7.3: numeric primary-biome share (percent); -1 = legacy.</summary>
+        public int PrimaryBiomePercent = -1;
 
         // --- v3.9 typed worlds --------------------------------------------------------
         public string StarTypeDefName;
         public string WorldTypeDefName;
 
         public readonly List<RelationRecord> LocalRelations = new List<RelationRecord>();
+
+        /// <summary>
+        /// v7.8: roster instances ("defName#slot") that did not settle here.
+        /// Purely informational (the draw is reproducible from the planet id),
+        /// but it lets the UI explain why a faction is missing.
+        /// </summary>
+        public readonly List<string> AbsentFactions = new List<string>();
+
+        public void SetAbsentFactions(IEnumerable<string> keys)
+        {
+            AbsentFactions.Clear();
+            if (keys == null) return;
+            foreach (string key in keys)
+                if (!string.IsNullOrEmpty(key) && !AbsentFactions.Contains(key)) AbsentFactions.Add(key);
+        }
 
         public XElement ToXml()
         {
@@ -281,11 +436,24 @@ namespace RimBoundUniverse.RBUCore
                 new XAttribute("pollution", Pollution.ToString("0.###", CultureInfo.InvariantCulture)),
                 new XAttribute("mapSize", MapSize),
                 new XAttribute("biomeDist", BiomeDistribution ?? string.Empty),
+                new XAttribute("primaryBiomePct", PrimaryBiomePercent),
                 new XAttribute("starTypeDef", StarTypeDefName ?? string.Empty),
                 new XAttribute("worldTypeDef", WorldTypeDefName ?? string.Empty));
             XElement relations = new XElement("relations", new XAttribute("scope", "local:" + (Id ?? string.Empty)));
             for (int i = 0; i < LocalRelations.Count; i++) relations.Add(LocalRelations[i].ToXml());
             root.Add(relations);
+            XElement absent = new XElement("absentFactions");
+            for (int i = 0; i < AbsentFactions.Count; i++)
+            {
+                string key = AbsentFactions[i];
+                if (string.IsNullOrEmpty(key)) continue;
+                int split = key.LastIndexOf('#');
+                string defName = split > 0 ? key.Substring(0, split) : key;
+                string slotText = split > 0 ? key.Substring(split + 1) : "0";
+                absent.Add(new XElement("faction",
+                    new XAttribute("defName", defName), new XAttribute("slot", slotText)));
+            }
+            root.Add(absent);
             return root;
         }
 
@@ -315,6 +483,7 @@ namespace RimBoundUniverse.RBUCore
             if (int.TryParse((string)root.Attribute("population"), out intValue)) result.Population = intValue;
             if (int.TryParse((string)root.Attribute("landmarks"), out intValue)) result.LandmarkDensity = intValue;
             if (int.TryParse((string)root.Attribute("mapSize"), out intValue)) result.MapSize = intValue;
+            if (int.TryParse((string)root.Attribute("primaryBiomePct"), out intValue)) result.PrimaryBiomePercent = intValue;
             result.PlanetClass = (string)root.Attribute("planetClass") ?? "Terrestrial";
             result.PlanetSizeClass = (string)root.Attribute("sizeClass") ?? "Medium";
             int sizeValue;
@@ -337,6 +506,17 @@ namespace RimBoundUniverse.RBUCore
                 {
                     RelationRecord record = RelationRecord.FromXml(element);
                     if (record != null) result.LocalRelations.Add(record);
+                }
+            }
+            XElement absent = root.Element("absentFactions");
+            if (absent != null)
+            {
+                foreach (XElement element in absent.Elements("faction"))
+                {
+                    string defName = (string)element.Attribute("defName");
+                    if (string.IsNullOrEmpty(defName)) continue;
+                    string slot = (string)element.Attribute("slot") ?? "0";
+                    result.AbsentFactions.Add(defName + "#" + slot);
                 }
             }
             return result;
@@ -403,6 +583,7 @@ namespace RimBoundUniverse.RBUCore
                 WorldTypeDefName = baseDoc.WorldTypeDefName
             };
             foreach (RelationRecord record in baseDoc.LocalRelations) m.LocalRelations.Add(record);
+            m.SetAbsentFactions(baseDoc.AbsentFactions);
 
             int i;
             if (int.TryParse((string)root.Attribute("moonIndex"), out i)) m.MoonIndex = i;
@@ -436,7 +617,9 @@ namespace RimBoundUniverse.RBUCore
                     // v4.9: a freshly minted universe captures the current size.
                     CoordinateLimit = UniverseSettings.CoordinateLimit,
                     // v5.0: and the current star density.
-                    StarDensity = UniverseSettings.StarDensity
+                    StarDensity = UniverseSettings.StarDensity,
+                    // v6.0: plus the star-map scale.
+                    MapScale = UniverseSettings.MapScale
                 };
                 if (!AtomicXmlFile.Write(path, document.ToXml())) return null;
                 RBULog.Message("Created universe file: " + path);
@@ -444,11 +627,67 @@ namespace RimBoundUniverse.RBUCore
             return document;
         }
 
+        /// <summary>
+        /// v7.3: increments on every successful universe write. UI caches that
+        /// read data derived from the universe file (e.g. faction instance
+        /// names from visited saves) compare this to detect staleness without
+        /// the core layer depending on the UI layer.
+        /// </summary>
+        public static int SaveStamp;
+
+        /// <summary>
+        /// v7.4: read-only cache for UI hot paths (faction previews). Parsing the
+        /// universe XML every OnGUI frame was a measurable stall. The cache is
+        /// keyed by file length + write time and also dropped when SaveStamp
+        /// changes, so our own writes are visible immediately.
+        /// </summary>
+        private static readonly Dictionary<string, CachedUniverse> ReadCache =
+            new Dictionary<string, CachedUniverse>(StringComparer.Ordinal);
+
+        private sealed class CachedUniverse
+        {
+            public long Length;
+            public DateTime WriteTimeUtc;
+            public int Stamp;
+            public UniverseDocument Document;
+        }
+
+        public static UniverseDocument LoadCached(string universeId)
+        {
+            if (string.IsNullOrEmpty(universeId)) return null;
+            string path = UniversePaths.UniverseFile(universeId);
+            if (!File.Exists(path)) return LoadOrCreate(universeId, string.Empty);
+
+            FileInfo info = new FileInfo(path);
+            CachedUniverse cached;
+            if (ReadCache.TryGetValue(universeId, out cached) &&
+                cached.Length == info.Length && cached.WriteTimeUtc == info.LastWriteTimeUtc &&
+                cached.Stamp == SaveStamp)
+                return cached.Document;
+
+            UniverseDocument document = UniverseDocument.FromXml(AtomicXmlFile.Read(path));
+            if (document == null) return null;
+            ReadCache[universeId] = new CachedUniverse
+            {
+                Length = info.Length,
+                WriteTimeUtc = info.LastWriteTimeUtc,
+                Stamp = SaveStamp,
+                Document = document
+            };
+            return document;
+        }
+
         public static bool SaveUniverse(string universeId, UniverseDocument document)
         {
             if (document == null || string.IsNullOrEmpty(universeId)) return false;
             UniversePaths.EnsureUniverseDirectory(universeId);
-            return AtomicXmlFile.Write(UniversePaths.UniverseFile(universeId), document.ToXml());
+            bool ok = AtomicXmlFile.Write(UniversePaths.UniverseFile(universeId), document.ToXml());
+            if (ok)
+            {
+                SaveStamp++;
+                ReadCache.Remove(universeId);
+            }
+            return ok;
         }
 
         /// <summary>All universes discoverable on disk, newest first by file time.</summary>
@@ -479,6 +718,45 @@ namespace RimBoundUniverse.RBUCore
             return result;
         }
 
+        /// <summary>
+        /// Load an existing system document without creating one. The anchor's
+        /// SystemX/SystemY can be stale (old saves), but the system document is
+        /// written with the coordinates that actually produced SystemId.
+        /// </summary>
+        public static SystemDocument LoadSystem(string universeId, string systemId)
+        {
+            if (string.IsNullOrEmpty(universeId) || string.IsNullOrEmpty(systemId)) return null;
+            string path = UniversePaths.SystemFile(universeId, systemId);
+            SystemDocument document = SystemDocument.FromXml(AtomicXmlFile.Read(path));
+            NormalizeSystemDocument(document, universeId, systemId, path);
+            return document;
+        }
+
+        /// <summary>
+        /// Old system files can list fewer planets than the deterministic
+        /// PlanetCount(SystemId). That makes the star map show only a subset of
+        /// the system and hides planets already present in saves. Repair in
+        /// place so all consumers see the same planet list.
+        /// </summary>
+        private static void NormalizeSystemDocument(SystemDocument document, string universeId,
+            string systemId, string path)
+        {
+            if (document == null || string.IsNullOrEmpty(systemId)) return;
+            int expected = UniverseIds.PlanetCount(systemId);
+            bool changed = false;
+            for (int i = 0; i < expected; i++)
+            {
+                string id = UniverseIds.PlanetId(systemId, i);
+                if (document.PlanetIds.Contains(id)) continue;
+                document.PlanetIds.Add(id);
+                document.PlanetNames.Add(RBUNames.PlanetName(document.Name, i));
+                changed = true;
+            }
+            if (!changed) return;
+            AtomicXmlFile.Write(path, document.ToXml());
+            RBULog.Message("[RBU] Repaired system " + systemId + " planet list to " + expected + " entries.");
+        }
+
         public static SystemDocument LoadOrCreateSystem(string universeId, string systemId, int x, int y, int planetCount)
         {
             if (string.IsNullOrEmpty(universeId) || string.IsNullOrEmpty(systemId)) return null;
@@ -504,6 +782,10 @@ namespace RimBoundUniverse.RBUCore
                 }
                 if (!AtomicXmlFile.Write(path, document.ToXml())) return null;
                 RBULog.Message("Created system file: " + path);
+            }
+            else
+            {
+                NormalizeSystemDocument(document, universeId, systemId, path);
             }
             return document;
         }
@@ -535,6 +817,24 @@ namespace RimBoundUniverse.RBUCore
                 AtomicXmlFile.Write(path, document.ToXml());
                 RBULog.Message("Upgraded legacy planet catalog " + planetId + " to full-sphere size " +
                                upgrade.PlanetSizeClass + ".");
+            }
+            if (document != null && string.IsNullOrEmpty(document.WorldTypeDefName))
+            {
+                // Destination generation could leave an empty world type, which
+                // makes every star map show "undefined class". Re-derive from
+                // the deterministic catalog and persist the repair.
+                int index = planetIndex >= 0 ? planetIndex : document.PlanetIndex;
+                PlanetProfile profile = StellarCatalog.DerivePlanet(universeId,
+                    systemId ?? document.SystemId, index);
+                if (!string.IsNullOrEmpty(profile.WorldTypeDefName))
+                {
+                    document.WorldTypeDefName = profile.WorldTypeDefName;
+                    if (string.IsNullOrEmpty(document.StarTypeDefName))
+                        document.StarTypeDefName = profile.StarTypeDefName;
+                    AtomicXmlFile.Write(path, document.ToXml());
+                    RBULog.Message("[RBU] Repaired empty world type for " + planetId +
+                                   " -> " + document.WorldTypeDefName);
+                }
             }
             if (document == null)
             {

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+        <value>
+          <li><def>RBU_World_Forest</def><weightRange>(0.5,1)</weightRange></li>
+          <li><def>RBU_World_Marshy</def><weightRange>(1,1.5)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle" or defName="RBU_Star_Radioactive"]/allowedWorldTypes</xpath>
+        <value>
+          <li><def>RBU_World_Forest</def><weightRange>(1,1.5)</weightRange></li>
+          <li><def>RBU_World_Marshy</def><weightRange>(0.5,1)</weightRange></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Grassland"]/allowedBiomes</xpath>
+        <value>
+          <li><def>ZBiome_Grasslands</def><weightRange>(3,5)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Grassland"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>ZBiome_Grasslands</def><weightRange>(3,5)</weightRange></li>
+        </value>
+      </li>
+      
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Arid"]/allowedBiomes</xpath>
+        <value>
+          <li><def>ZBiome_DesertOasis</def><weightRange>(0,0.7)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Arid"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>ZBiome_DesertOasis</def><weightRange>(0,0.7)</weightRange></li>
+        </value>
+      </li>
+      
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Frozen"]/allowedBiomes</xpath>
+        <value>
+          <li><def>ZBiome_GlacialShield</def><weightRange>(0.5,1.5)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Frozen"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>ZBiome_GlacialShield</def><weightRange>(0.5,1.5)</weightRange></li>
+        </value>
+      </li>
+
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_FrozenOcean"]/allowedBiomes</xpath>
+        <value>
+          <li><def>ZBiome_Iceberg_NoBeach</def><weightRange>(1,2)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_FrozenOcean"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>ZBiome_Iceberg_NoBeach</def><weightRange>(1,2)</weightRange></li>
+        </value>
+      </li>
+
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_WarmOcean"]/allowedBiomes</xpath>
+        <value>
+          <li><def>ZBiome_Sandbar_NoBeach</def><weightRange>(0.5,1)</weightRange></li>
+          <li><def>ZBiome_CoastalDunes</def><weightRange>(1.5,2.5)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_WarmOcean"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>ZBiome_Sandbar_NoBeach</def><weightRange>(0.5,1)</weightRange></li>
+          <li><def>ZBiome_CoastalDunes</def><weightRange>(1.5,2.5)</weightRange></li>
+        </value>
+      </li>
+      
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Barren"]/allowedBiomes</xpath>
+        <value>
+          <li><def>ZBiome_Badlands</def><weightRange>(5,7)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Barren"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>ZBiome_Badlands</def><weightRange>(5,7)</weightRange></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+  
+</Patch>

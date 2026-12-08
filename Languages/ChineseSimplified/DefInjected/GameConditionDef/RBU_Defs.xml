@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <GameConditionDef>
+    <RBU_DarkStar.description>这颗行星围绕一颗黑暗恒星运行。除非生物群系或地标明确保留自然光，否则户外自然光照为零。</RBU_DarkStar.description>
+    <RBU_DarkStar.label>黑暗恒星</RBU_DarkStar.label>
+    <RBU_RadioactiveStar.description>这颗行星围绕一颗放射性恒星运行。日照炽烈到有害：暴露在户外的物品风化速度提升至三倍，室外殖民者会被强光灼伤，光照最强烈的区域作物会持续受损，所有生物罹患癌症的风险也显著升高。</RBU_RadioactiveStar.description>
+    <RBU_RadioactiveStar.label>放射性恒星</RBU_RadioactiveStar.label>
+  </GameConditionDef>
+</LanguageData>

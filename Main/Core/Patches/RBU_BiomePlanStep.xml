@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/PlanetLayerDef[defName="Surface"]/worldGenSteps</xpath>
+    <value>
+      <worldGenSteps>
+        <li>Terrain</li>
+        <li>RBU_BiomePlan</li>
+        <li>Lakes</li>
+        <li>Rivers</li>
+        <li>Mutators</li>
+        <li MayRequire="Ludeon.RimWorld.Odyssey">Landmarks</li>
+        <li>AncientSites</li>
+        <li>AncientRoads</li>
+        <li MayRequire="Ludeon.RimWorld.Biotech">Pollution</li>
+        <li>Factions</li>
+        <li>Roads</li>
+        <li>Features</li>
+      </worldGenSteps>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs</xpath>
+    <value>
+      <WorldGenStepDef>
+        <defName>RBU_BiomePlan</defName>
+        <order>1</order>
+        <worldGenStep Class="RimBoundUniverse.RBUCore.WorldGenStep_RBUBiomePlan" />
+      </WorldGenStepDef>
+    </value>
+  </Operation>
+</Patch>

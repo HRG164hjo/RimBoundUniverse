@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Xml.Linq;
+using RimBoundUniverse.RBUCore;
 
 namespace RimBoundUniverse.RBUTravel
 {
@@ -23,6 +24,9 @@ namespace RimBoundUniverse.RBUTravel
         public int HitPoints = -1;
         public string Quality;
         public int Rot;
+        /// <summary>Offset from the primary engine for ship structures; 0 for cargo.</summary>
+        public int OffsetX;
+        public int OffsetZ;
 
         public XElement ToXml()
         {
@@ -32,7 +36,9 @@ namespace RimBoundUniverse.RBUTravel
                 new XAttribute("stack", StackCount),
                 new XAttribute("hp", HitPoints),
                 new XAttribute("quality", Quality ?? string.Empty),
-                new XAttribute("rot", Rot));
+                new XAttribute("rot", Rot),
+                new XAttribute("ox", OffsetX),
+                new XAttribute("oz", OffsetZ));
         }
 
         public static MigratedThing FromXml(XElement e)
@@ -48,6 +54,8 @@ namespace RimBoundUniverse.RBUTravel
             if (int.TryParse((string)e.Attribute("stack"), out i)) t.StackCount = i;
             if (int.TryParse((string)e.Attribute("hp"), out i)) t.HitPoints = i;
             if (int.TryParse((string)e.Attribute("rot"), out i)) t.Rot = i;
+            if (int.TryParse((string)e.Attribute("ox"), out i)) t.OffsetX = i;
+            if (int.TryParse((string)e.Attribute("oz"), out i)) t.OffsetZ = i;
             return t;
         }
     }
@@ -197,6 +205,15 @@ namespace RimBoundUniverse.RBUTravel
 
     public sealed class MigrationManifest
     {
+        /// <summary>
+        /// v7.3: bumped whenever the manifest layout or field meaning changes.
+        /// 1 = pre-schema files (no schema attribute). 2 = current (gravship
+        /// snapshot + structures present, explicit schema).
+        /// </summary>
+        public const int CurrentSchemaVersion = 2;
+
+        public int SchemaVersion = CurrentSchemaVersion;
+
         public string UniverseId;
         public string FromPlanetId;
         public string ToPlanetId;
@@ -211,10 +228,15 @@ namespace RimBoundUniverse.RBUTravel
         public string TargetSaveName;
         public readonly List<MigratedPawn> Pawns = new List<MigratedPawn>();
         public readonly List<MigratedThing> Items = new List<MigratedThing>();
+        /// <summary>v7.0.10: structures inside the union of all engine substructures.</summary>
+        public readonly List<MigratedThing> Structures = new List<MigratedThing>();
+        /// <summary>v7.0: optional multi-engine drive array (old manifests stay valid).</summary>
+        public RBUGravshipSnapshot Gravship;
 
         public XElement ToXml()
         {
             XElement root = new XElement("migration",
+                new XAttribute("schema", SchemaVersion.ToString(CultureInfo.InvariantCulture)),
                 new XAttribute("universe", UniverseId ?? string.Empty),
                 new XAttribute("fromPlanet", FromPlanetId ?? string.Empty),
                 new XAttribute("toPlanet", ToPlanetId ?? string.Empty),
@@ -233,6 +255,10 @@ namespace RimBoundUniverse.RBUTravel
             XElement items = new XElement("items");
             foreach (MigratedThing t in Items) items.Add(t.ToXml());
             root.Add(items);
+            XElement structures = new XElement("structures");
+            foreach (MigratedThing t in Structures) structures.Add(t.ToXml());
+            root.Add(structures);
+            if (Gravship != null) root.Add(Gravship.ToXml());
             return root;
         }
 
@@ -240,8 +266,18 @@ namespace RimBoundUniverse.RBUTravel
         {
             if (document == null || document.Root == null || document.Root.Name != "migration") return null;
             XElement root = document.Root;
+            int schema = 1; // files written before v7.3 carry no schema attribute
+            int parsedSchema;
+            if (int.TryParse((string)root.Attribute("schema"), out parsedSchema)) schema = parsedSchema;
+            if (schema > CurrentSchemaVersion)
+            {
+                RBULog.Error("RBU migration manifest schema " + schema + " is newer than this build (" +
+                             CurrentSchemaVersion + "); refusing to apply it to avoid corrupting the save.");
+                return null;
+            }
             MigrationManifest m = new MigrationManifest
             {
+                SchemaVersion = schema,
                 UniverseId = (string)root.Attribute("universe"),
                 FromPlanetId = (string)root.Attribute("fromPlanet"),
                 ToPlanetId = (string)root.Attribute("toPlanet"),
@@ -261,6 +297,9 @@ namespace RimBoundUniverse.RBUTravel
             if (pawns != null) foreach (XElement p in pawns.Elements("pawn")) m.Pawns.Add(MigratedPawn.FromXml(p));
             XElement items = root.Element("items");
             if (items != null) foreach (XElement t in items.Elements("thing")) m.Items.Add(MigratedThing.FromXml(t));
+            XElement structures = root.Element("structures");
+            if (structures != null) foreach (XElement t in structures.Elements("thing")) m.Structures.Add(MigratedThing.FromXml(t));
+            m.Gravship = RBUGravshipSnapshot.FromXml(root.Element("gravship"));
             return m;
         }
     }

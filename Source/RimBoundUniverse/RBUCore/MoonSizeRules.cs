@@ -24,11 +24,43 @@ namespace RimBoundUniverse.RBUCore
 
         public static readonly int[] Weights = { 3, 4, 3 };
 
-        public const string VacuumBiome = "RBU_RockyMoonZone";
+        // v6.28: runtime-editable mirrors. The static tables above stay
+        // immutable so legacy verification and old universe files keep the
+        // canonical defaults.
+        private static readonly PlanetSize[] runtimeTiers =
+        {
+            new PlanetSize("Small Moon",  40f, 7),
+            new PlanetSize("Medium Moon", 50f, 8),
+            new PlanetSize("Large Moon",  60f, 9)
+        };
+        private static readonly int[] runtimeWeights = { 3, 4, 3 };
+
+        public const string VacuumBiome = RBUDefNames.RockyMoonZone;
+
+        public static PlanetSize Tier(int tierIndex)
+        {
+            return tierIndex >= 0 && tierIndex < runtimeTiers.Length
+                ? runtimeTiers[tierIndex] : runtimeTiers[0];
+        }
 
         public static int Weight(int tierIndex)
         {
-            return tierIndex >= 0 && tierIndex < Weights.Length ? Weights[tierIndex] : 1;
+            return tierIndex >= 0 && tierIndex < runtimeWeights.Length ? runtimeWeights[tierIndex] : 1;
+        }
+
+        /// <summary>v6.28: apply player-edited moon tiers from the settings UI.</summary>
+        public static void ConfigureSizes(float[] radii, int[] subdivisions, int[] weights)
+        {
+            for (int i = 0; i < runtimeTiers.Length; i++)
+            {
+                float radius = radii != null && i < radii.Length && radii[i] >= 10f
+                    ? radii[i] : Tiers[i].Radius;
+                int sub = subdivisions != null && i < subdivisions.Length && subdivisions[i] >= 1
+                    ? subdivisions[i] : Tiers[i].Subdivisions;
+                runtimeTiers[i] = new PlanetSize(Tiers[i].Label, radius, sub);
+                runtimeWeights[i] = weights != null && i < weights.Length && weights[i] >= 1
+                    ? weights[i] : Weights[i];
+            }
         }
 
         /// <summary>Weighted, deterministic tier for a moon id.</summary>
@@ -36,15 +68,15 @@ namespace RimBoundUniverse.RBUCore
         {
             ulong h = UniverseIds.Hash64("RBU:MOON:SIZE:" + (moonId ?? string.Empty));
             int total = 0;
-            for (int i = 0; i < Tiers.Length; i++) total += Weight(i);
+            for (int i = 0; i < runtimeTiers.Length; i++) total += Weight(i);
             int roll = (int)(h % (ulong)total);
-            for (int i = 0; i < Tiers.Length; i++)
+            for (int i = 0; i < runtimeTiers.Length; i++)
             {
                 int w = Weight(i);
-                if (roll < w) return Tiers[i];
+                if (roll < w) return Tier(i);
                 roll -= w;
             }
-            return Tiers[0];
+            return Tier(0);
         }
 
         /// <summary>True when the moon can hold a breathable atmosphere layer.</summary>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef>
+    <defName>RBU_CavernMapParent</defName>
+    <label>cavern</label>
+    <description>A cave system under the planet's crust, reachable only through a drilled shaft.</description>
+    <texture>World/WorldObjects/Camp</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/Camp</expandingIconTexture>
+    <expandingIconPriority>80</expandingIconPriority>
+    <worldObjectClass>RimBoundUniverse.RBUCavern.RBU_CavernMapParent</worldObjectClass>
+    <mapGenerator>RBU_CavernMap</mapGenerator>
+    <canHaveFaction>true</canHaveFaction>
+    <canBePlayerHome>false</canBePlayerHome>
+    <canHaveMap>true</canHaveMap>
+    <selectable>true</selectable>
+    <validLaunchTarget>false</validLaunchTarget>
+    <allowCaravanIncidentsWhichGenerateMap>false</allowCaravanIncidentsWhichGenerateMap>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_Abandon" />
+    </comps>
+    <inspectorTabs>
+      <li>WITab_Terrain</li>
+      <li>WITab_Planet</li>
+    </inspectorTabs>
+  </WorldObjectDef>
+</Defs>

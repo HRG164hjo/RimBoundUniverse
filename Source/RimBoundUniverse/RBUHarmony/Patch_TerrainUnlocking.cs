@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
@@ -63,6 +64,25 @@ namespace RimBoundUniverse.RBUHarmony
             bool gated = GateOf(t.PrimaryBiome) != null;
             return water || hills || gated;
         }
+
+        /// <summary>
+        /// v6.22: pathfinding also reads BiomeDef.impassable directly when
+        /// building its own cost view. Once the passibility research is done,
+        /// clear that flag on water biomes so vanilla Ocean/Lake tiles become
+        /// genuinely passable instead of relying only on patched caches.
+        /// </summary>
+        internal static void ApplyWaterPassibilityState()
+        {
+            if (!PassibilityFinished) return;
+            List<BiomeDef> all = DefDatabase<BiomeDef>.AllDefsListForReading;
+            if (all == null) return;
+            for (int i = 0; i < all.Count; i++)
+            {
+                BiomeDef def = all[i];
+                if (def != null && def.isWaterBiome && def.impassable)
+                    def.impassable = false;
+            }
+        }
     }
 
     [HarmonyPatch(typeof(WorldPathGrid), "CalculatedMovementDifficultyAt")]
@@ -77,6 +97,81 @@ namespace RimBoundUniverse.RBUHarmony
         }
     }
 
+    /// <summary>
+    /// v6.21: caravan/UI checks use the cached Passable flags, not the raw
+    /// movement-difficulty calculator. Recalculate the cache as soon as the
+    /// gate research finishes and flip cached results for gated tiles.
+    /// </summary>
+    [HarmonyPatch(typeof(WorldPathGrid), "Passable")]
+    internal static class Patch_PassableCache
+    {
+        private static void Postfix(PlanetTile tile, ref bool __result)
+        {
+            if (__result) return;
+            if (!RBUResearch.PassibilityFinished) return;
+            if (RBUResearch.IsProblemTile(tile)) __result = true;
+        }
+    }
+
+    [HarmonyPatch(typeof(WorldPathGrid), "PerceivedMovementDifficultyAt")]
+    internal static class Patch_PerceivedDifficultyCache
+    {
+        private static void Postfix(PlanetTile tile, ref float __result)
+        {
+            if (!RBUResearch.PassibilityFinished) return;
+            if (__result < 1000f) return;
+            if (RBUResearch.IsProblemTile(tile)) __result = 4f;
+        }
+    }
+
+    [HarmonyPatch(typeof(WorldPathGrid), "PassableFast")]
+    internal static class Patch_PassableFastCache
+    {
+        private static void Postfix(PlanetTile tile, ref bool __result)
+        {
+            if (__result) return;
+            if (!RBUResearch.PassibilityFinished) return;
+            if (RBUResearch.IsProblemTile(tile)) __result = true;
+        }
+    }
+
+    [HarmonyPatch(typeof(World), "Impassable")]
+    internal static class Patch_WorldImpassable
+    {
+        private static void Postfix(PlanetTile tileID, ref bool __result)
+        {
+            if (!__result) return;
+            if (!RBUResearch.PassibilityFinished) return;
+            if (RBUResearch.IsProblemTile(tileID)) __result = false;
+        }
+    }
+
+    [HarmonyPatch(typeof(ResearchManager), "FinishProject")]
+    internal static class Patch_ResearchFinishedPathRecache
+    {
+        private static void Postfix(ResearchProjectDef proj)
+        {
+            if (proj == null) return;
+            if (!string.Equals(proj.defName, "RBU_SuperiorPassibility", StringComparison.Ordinal) &&
+                !string.Equals(proj.defName, "RBU_ImpassableHabitat", StringComparison.Ordinal)) return;
+            RBUResearch.ApplyWaterPassibilityState();
+            Find.WorldPathGrid?.RecalculateAllLayersPathCosts();
+        }
+    }
+
+    [HarmonyPatch(typeof(Game), "LoadGame")]
+    internal static class Patch_LoadGameWaterPassibility
+    {
+        private static void Postfix()
+        {
+            // A failed world load can leave Find.World null; touching the path
+            // grid in that state produces a second wave of NREs unrelated to RBU.
+            if (Find.World == null) return;
+            RBUResearch.ApplyWaterPassibilityState();
+            Find.WorldPathGrid?.RecalculateAllLayersPathCosts();
+        }
+    }
+
     [HarmonyPatch(typeof(TileFinder), "IsValidTileForNewSettlement")]
     internal static class Patch_SettlementTile
     {
@@ -86,6 +181,7 @@ namespace RimBoundUniverse.RBUHarmony
             if (!RBUResearch.HabitatFinished) return;
             if (!RBUResearch.IsProblemTile(tile)) return;
             // Only override terrain-based rejection: occupied tiles must stay invalid.
+            if (Find.WorldObjects == null) return;
             if (Find.WorldObjects.AnyWorldObjectAt(tile)) return;
             __result = true;
         }

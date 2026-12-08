@@ -1,6 +1,8 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using RimBoundUniverse.RBUCavern;
 using RimBoundUniverse.RBUCore;
 using RimBoundUniverse.RBUDefs;
 using RimWorld;
@@ -72,6 +74,7 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static readonly FieldInfo RadiusField = AccessTools.Field(typeof(PlanetLayer), "radius");
         private static readonly FieldInfo SubdivisionsField = AccessTools.Field(typeof(PlanetLayer), "subdivisions");
+        private static readonly FieldInfo ExtraCameraAltitudeField = AccessTools.Field(typeof(PlanetLayer), "extraCameraAltitude");
 
         private static void Prefix(PlanetLayer __instance)
         {
@@ -90,6 +93,29 @@ namespace RimBoundUniverse.RBUHarmony
             {
                 RadiusField.SetValue(__instance, RBUWorldGenContext.PlanetRadius);
                 SubdivisionsField.SetValue(__instance, RBUWorldGenContext.PlanetSubdivisions);
+                return;
+            }
+
+            // v5.5: the underground layer is a CONCENTRIC SMALLER sphere (LAO
+            // trick). Same subdivisions and therefore the same tile grid and the
+            // same tile directions as the surface, but a smaller radius; the
+            // camera is pulled down by exactly the radius difference so the
+            // framing matches the surface (WorldCameraDriver measures altitude
+            // from the layer origin and adds extraCameraAltitude).
+            if (string.Equals(defName, RBU_CavernUtility.LayerDefName, StringComparison.Ordinal))
+            {
+                float surfaceRadius = RBUWorldGenContext.PlanetRadius;
+                RadiusField.SetValue(__instance, RBU_CavernUtility.CavernRadiusFor(surfaceRadius));
+                SubdivisionsField.SetValue(__instance, RBUWorldGenContext.PlanetSubdivisions);
+                if (ExtraCameraAltitudeField != null)
+                {
+                    ExtraCameraAltitudeField.SetValue(__instance,
+                        RBU_CavernUtility.CameraAltitudeOffsetFor(surfaceRadius));
+                }
+                else
+                {
+                    RBULog.Warning("RBU could not find PlanetLayer.extraCameraAltitude; the cavern layer keeps the default camera altitude.");
+                }
                 return;
             }
 
@@ -135,6 +161,31 @@ namespace RimBoundUniverse.RBUHarmony
     }
 
     /// <summary>
+    /// v6.10: the rainfall noise chain (Perlin -> Power -> CurveSimple) can
+    /// produce NaN on some seeds, after which vanilla logs "NaN rain bad" and
+    /// the tile keeps an invalid rainfall forever. Sanitise the FINAL module,
+    /// after the climate curve, so this is a no-op on normal worlds.
+    /// </summary>
+    [HarmonyPatch(typeof(WorldGenStep_Terrain), "SetupRainfallNoise")]
+    internal static class Patch_RainfallNaNGuard
+    {
+        private static readonly FieldInfo RainfallField =
+            AccessTools.Field(typeof(WorldGenStep_Terrain), "noiseRainfall");
+
+        private static void Postfix(WorldGenStep_Terrain __instance)
+        {
+            if (RainfallField == null) return;
+            ModuleBase original = RainfallField.GetValue(__instance) as ModuleBase;
+            if (original == null) return;
+            ModuleBase guarded = new Arbitrary(original, delegate(double value)
+            {
+                return double.IsNaN(value) ? 0.0 : value;
+            });
+            RainfallField.SetValue(__instance, guarded);
+        }
+    }
+
+    /// <summary>
     /// v3.5 terrain variety. With coverage 1f RimWorld skips ConvertToIsland and
     /// generates normal Perlin continents; this postfix adds a deterministic
     /// sea-level offset plus a low-frequency regional swing so different planets
@@ -174,91 +225,111 @@ namespace RimBoundUniverse.RBUHarmony
     internal static class Patch_BiomeOverride
     {
         /// <summary>
-        /// Bias the biome toward the catalog's preferred biome, but only where
-        /// the vanilla scorer says it can actually exist. The old hard override
-        /// produced a single biome on every tile and was the cause of the
-        /// "only tropical rainforest" world observed in Testfaction.
+        /// v6.5: the WorldType now declares a biome pool per PlanetLayer. A
+        /// declared pool restricts that layer; an empty pool or no declaration
+        /// means vanilla's own BiomeFrom result is kept. Within a pool the
+        /// seed-chosen mode decides whether the layout is vanilla argmax,
+        /// climate argmax (v6.4), per-tile hash or a low-amplitude hybrid.
         /// </summary>
         private static void Postfix(ref BiomeDef __result, Tile ws, PlanetTile tile, PlanetLayer layer)
         {
             if (!RBUWorldGenContext.Active) return;
 
-            // v4.4 isolation first: a managed RBU biome may never win on a
-            // WorldType that does not declare it, regardless of bias settings.
-            // Replace an out-of-scope winner with the world's preferred biome
-            // (which is always picked from allowedBiomes) when possible.
-            if (RBU_BiomeIsolationUtility.IsManaged(__result) &&
-                !RBU_BiomeIsolationUtility.IsAllowedNow(__result))
-            {
-                BiomeDef inScope = DefDatabase<BiomeDef>.GetNamedSilentFail(RBUWorldGenContext.BiomePreference);
-                if (inScope != null && inScope != __result && RBU_BiomeIsolationUtility.IsAllowedNow(inScope))
-                    __result = inScope;
-                // No valid in-scope replacement: leave the vanilla winner. The
-                // worker-level gate already returns -100f for managed biomes so
-                // this path is only a defensive backstop.
-            }
-
             if (RBUWorldGenContext.Vacuum && string.IsNullOrEmpty(RBUWorldGenContext.BiomePreference))
                 RBUWorldGenContext.BiomePreference = MoonSizeRules.VacuumBiome;
-            if (RBUWorldGenContext.BiomeBias <= 0.0) return;
-            if (string.IsNullOrEmpty(RBUWorldGenContext.BiomePreference)) return;
+
+            string layerTag = RBU_BiomeDistribution.LayerTag(layer);
             RBUWorldTypeData worldType = RBUTypeCatalog.ResolveWorld(RBUWorldGenContext.WorldTypeDefName);
-            if (worldType != null && worldType.BannedBiomes.Contains(RBUWorldGenContext.BiomePreference)) return;
 
-            BiomeDef preferred = DefDatabase<BiomeDef>.GetNamedSilentFail(RBUWorldGenContext.BiomePreference);
-            if (preferred == null)
+            // v6.7: the decision now lives in RBU_BiomePlanner, shared with the
+            // dedicated WorldGenStep so Surface and non-Surface layers cannot
+            // drift into two implementations.
+            BiomeDef chosen = RBU_BiomePlanner.Choose(__result, ws, tile, layer, worldType, layerTag);
+            if (chosen != null) __result = chosen;
+        }
+
+    }
+
+    /// <summary>
+    /// v6.6: WorldGenStep_Lakes runs AFTER BiomeFrom and silently rewrites
+    /// small Ocean patches to vanilla Lake. Lake is absent from most RBU
+    /// world-type pools, so the rewrite was another source of out-of-pool
+    /// biomes. Keep the vanilla morphology but swap in the pool's water
+    /// biome (Ocean / ToxicOcean / ToxicLake / LavaOcean) when one exists.
+    /// </summary>
+    [HarmonyPatch(typeof(WorldGenStep_Lakes), "GenerateFresh")]
+    internal static class Patch_LakesInPool
+    {
+        private static void Postfix(string seed, PlanetLayer layer)
+        {
+            if (!RBUWorldGenContext.Active || layer == null) return;
+            RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(RBUWorldGenContext.WorldTypeDefName);
+            if (world == null) return;
+            string layerTag = RBU_BiomeDistribution.LayerTag(layer);
+            List<RBUWeightedDef> pool = RBUTypeCatalog.AllowedBiomesForLayer(world, layerTag);
+            if (pool == null || pool.Count == 0) return;
+
+            BiomeDef lake = BiomeDefOf.Lake;
+            bool lakeAllowed = false;
+            BiomeDef water = null;
+            float waterWeight = -1f;
+            BiomeDef fallback = null;
+            float fallbackWeight = -1f;
+            string preferredName = RBUWorldGenContext.BiomePreference;
+            string weightScope = "BIOME:" + (world.DefName ?? string.Empty) + ":" + layerTag;
+
+            for (int i = 0; i < pool.Count; i++)
             {
-                RBULog.Warning("RBU biome preference not found: " + RBUWorldGenContext.BiomePreference);
-                return;
-            }
-            if (!preferred.implemented || !preferred.generatesNaturally ||
-                !preferred.Worker.CanPlaceOnLayer(preferred, layer)) return;
-            if (preferred.Worker.GetScore(preferred, ws, tile) <= 0f) return;
+                RBUWeightedDef entry = pool[i];
+                if (entry == null || string.IsNullOrEmpty(entry.DefName) || !entry.CanHaveWeight) continue;
+                if (world.BannedBiomes.Contains(entry.DefName)) continue;
+                BiomeDef def = DefDatabase<BiomeDef>.GetNamedSilentFail(entry.DefName);
+                if (def == null || !def.implemented || !def.generatesNaturally) continue;
+                if (!def.Worker.CanPlaceOnLayer(def, layer)) continue;
+                if (RBU_BiomeIsolationUtility.IsManaged(def) &&
+                    !RBU_BiomeIsolationUtility.IsAllowedNow(def, layerTag)) continue;
+                float weight = RBUTypeCatalog.WeightFor(entry, RBUWorldGenContext.TargetPlanetId, weightScope);
 
-            // v4.4: never let a managed RBU biome leak into a WorldType that
-            // does not declare it. The moon-zone worker already gates itself,
-            // but RBU_Garden (and any future RBU biome) uses a vanilla worker
-            // and would otherwise score normally on every temperate planet.
-            // If the vanilla winner is out of scope, fall back to the world's
-            // preferred biome when that is in scope; otherwise leave the
-            // vanilla result untouched.
-            if (RBU_BiomeIsolationUtility.IsManaged(__result) &&
-                !RBU_BiomeIsolationUtility.IsAllowedNow(__result))
-            {
-                if (RBU_BiomeIsolationUtility.IsAllowedNow(preferred)) __result = preferred;
-                return;
-            }
-
-            ulong rollSeed = UniverseIds.Hash64("RBU:BIOME:" + (RBUWorldGenContext.TargetPlanetId ?? string.Empty) +
-                                               ":" + RBUWorldGenContext.BiomePreference + ":" + tile.tileId);
-            double roll = (rollSeed % 10000UL) / 10000.0;
-            if (roll < RBUWorldGenContext.BiomeBias) __result = preferred;
-
-            // v5.0: final guard - a tile's biome must belong to the WorldType's
-            // allowed list. The vanilla scorer ignores allowedBiomes entirely,
-            // so without this an RBU world could grow Desert/Tundra/etc. even
-            // when only Grasslands/Ocean/Lake are permitted. Replace an
-            // out-of-list winner with a deterministic weighted pick from the
-            // allowed set, but only if that pick can actually exist on this
-            // layer/climate; otherwise keep the vanilla winner to avoid an
-            // uninhabitable or misplaced biome.
-            if (worldType != null && worldType.AllowedBiomes.Count > 0)
-            {
-                bool inList = RBUTypeCatalog.IsAllowedBiome(worldType, __result != null ? __result.defName : null);
-                if (!inList && !RBU_BiomeIsolationUtility.IsManaged(__result))
+                if (def == lake) lakeAllowed = true;
+                if (def.isWaterBiome && weight > waterWeight)
                 {
-                    ulong pickHash = UniverseIds.Hash64("RBU:ALLOWEDBIOME:" +
-                        (RBUWorldGenContext.TargetPlanetId ?? string.Empty) + ":" + tile.tileId);
-                    string pickName = RBUTypeCatalog.PickAllowedBiomeByHash(worldType, pickHash, 0);
-                    BiomeDef pick = !string.IsNullOrEmpty(pickName)
-                        ? DefDatabase<BiomeDef>.GetNamedSilentFail(pickName) : null;
-                    if (pick != null && pick.implemented && pick.generatesNaturally &&
-                        pick.Worker.CanPlaceOnLayer(pick, layer) &&
-                        pick.Worker.GetScore(pick, ws, tile) > 0f &&
-                        RBU_BiomeIsolationUtility.IsAllowedNow(pick))
-                        __result = pick;
+                    water = def;
+                    waterWeight = weight;
+                }
+                if (weight > fallbackWeight)
+                {
+                    fallback = def;
+                    fallbackWeight = weight;
                 }
             }
+            if (lakeAllowed) return;
+
+            BiomeDef replacement = water;
+            if (replacement == null && !string.IsNullOrEmpty(preferredName))
+            {
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    if (pool[i] != null && string.Equals(pool[i].DefName, preferredName, StringComparison.Ordinal))
+                    {
+                        BiomeDef def = DefDatabase<BiomeDef>.GetNamedSilentFail(preferredName);
+                        if (def != null && def.Worker.CanPlaceOnLayer(def, layer)) replacement = def;
+                        break;
+                    }
+                }
+            }
+            if (replacement == null) replacement = fallback;
+            if (replacement == null || replacement == lake) return;
+
+            int replaced = 0;
+            foreach (Tile tile in layer.Tiles)
+            {
+                if (tile.PrimaryBiome != lake) continue;
+                tile.PrimaryBiome = replacement;
+                replaced++;
+            }
+            if (replaced > 0)
+                RBULog.Dev("RBU worldgen: remapped " + replaced + " lake tiles to " +
+                           replacement.defName + " on " + layerTag + ".");
         }
     }
 }

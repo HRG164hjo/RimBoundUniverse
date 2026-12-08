@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MapGeneratorDef>
+    <defName>RBU_CavernMap</defName>
+    <label>cavern</label>
+    <isUnderground>true</isUnderground>
+    <forceCaves>true</forceCaves>
+    <disableCallAid>true</disableCallAid>
+    <ignoreAreaRevealedLetter>true</ignoreAreaRevealedLetter>
+    <genSteps>
+      <li>RBU_CavernMapShape</li>
+      <li>Underground_RocksFromGrid</li>
+      <li>Terrain</li>
+      <li>RBU_CavernFloors</li>
+      <li>RockChunks</li>
+      <li>RBU_CavernEntrance</li>
+      <li>Fog</li>
+    </genSteps>
+  </MapGeneratorDef>
+
+  <GenStepDef>
+    <defName>RBU_CavernMapShape</defName>
+    <order>12</order>
+    <genStep Class="RimBoundUniverse.RBUCavern.GenStep_RBUCavernMapShape" />
+  </GenStepDef>
+
+  <GenStepDef>
+    <defName>RBU_CavernFloors</defName>
+    <order>215</order>
+    <genStep Class="RimBoundUniverse.RBUCavern.GenStep_RBUCavernFloors" />
+  </GenStepDef>
+
+  <GenStepDef>
+    <defName>RBU_CavernEntrance</defName>
+    <order>980</order>
+    <genStep Class="RimBoundUniverse.RBUCavern.GenStep_RBUCavernEntrance" />
+  </GenStepDef>
+</Defs>

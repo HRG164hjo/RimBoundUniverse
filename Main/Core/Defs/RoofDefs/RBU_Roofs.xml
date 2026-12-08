@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RoofDef>
+    <defName>RBU_CrustalRoof</defName>
+    <label>crustal roof</label>
+    <isThickRoof>true</isThickRoof>
+    <isNatural>true</isNatural>
+    <canCollapse>false</canCollapse>
+    <soundPunchThrough>Roof_Collapse</soundPunchThrough>
+  </RoofDef>
+</Defs>

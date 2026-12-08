@@ -41,7 +41,7 @@ namespace RimBoundUniverse.RBUFaction
             if (universe == null || planet == null) return;
             if (Current.Game == null || Find.FactionManager == null) return;
 
-            FactionGuidRegistry.Rebuild();
+            FactionGuidRegistry.Rebuild(universe);
             applying = true;
             try
             {
@@ -65,7 +65,7 @@ namespace RimBoundUniverse.RBUFaction
             if (universe == null || planet == null) return;
             if (Current.Game == null || Find.FactionManager == null) return;
 
-            FactionGuidRegistry.Rebuild();
+            FactionGuidRegistry.Rebuild(universe);
             List<Faction> factions = new List<Faction>(Find.FactionManager.AllFactionsListForReading);
             factions.Sort((a, b) => a.loadID.CompareTo(b.loadID));
 

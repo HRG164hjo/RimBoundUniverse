@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <WorldObjectDef>
+    <RBU_Atmosphere.label>大气</RBU_Atmosphere.label>
+    <RBU_CavernCamp.description>地表与洞穴之间竖井周围的永久营地。</RBU_CavernCamp.description>
+    <RBU_CavernCamp.label>RBU 钻探营地</RBU_CavernCamp.label>
+    <RBU_CavernMapParent.description>位于行星地壳之下的洞穴系统，只能通过钻出的竖井抵达。</RBU_CavernMapParent.description>
+    <RBU_CavernMapParent.label>洞穴地图</RBU_CavernMapParent.label>
+  </WorldObjectDef>
+</LanguageData>

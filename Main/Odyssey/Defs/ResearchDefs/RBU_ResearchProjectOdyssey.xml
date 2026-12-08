@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchProjectDef>
+    <defName>RBU_AdvancedGravJump</defName>
+    <label>advanced grav jump</label>
+    <description>Link multiple grav engines into one drive array and jump between planets of the same star system. Every jump consumes all fuel.</description>
+    <tab>RBU_Universe</tab>
+    <techLevel>Spacer</techLevel>
+    <baseCost>20000</baseCost>
+    <prerequisites>
+      <li>AdvancedGravtech</li>
+      <li>OrbitalTech</li>
+    </prerequisites>
+    <researchViewX>2</researchViewX>
+    <researchViewY>0</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef>
+    <defName>RBU_InterstellarGravJump</defName>
+    <label>interstellar grav jump</label>
+    <description>Charge a four-engine gravship for days to cross the space between stars. Every jump consumes all fuel.</description>
+    <tab>RBU_Universe</tab>
+    <techLevel>Ultra</techLevel>
+    <baseCost>50000</baseCost>
+    <prerequisites>
+      <li>RBU_AdvancedGravJump</li>
+    </prerequisites>
+    <researchViewX>3</researchViewX>
+    <researchViewY>0</researchViewY>
+  </ResearchProjectDef>
+</Defs>

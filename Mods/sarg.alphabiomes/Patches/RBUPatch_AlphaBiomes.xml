@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Frozen"]/allowedWorldTypes</xpath>
+        <value>
+          <li><def>RBU_World_Propane</def><weightRange>(1.5,2.5)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Dark"]/allowedWorldTypes</xpath>
+        <value>
+          <li><def>RBU_World_Forsaken</def><weightRange>(1,2)</weightRange></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Volcanic"]/allowedBiomes</xpath>
+        <value>
+          <li><def>AB_PyroclasticConflagration</def><weightRange>(2,3)</weightRange></li>
+          <li><def>AB_TarPits</def><weightRange>(2,3)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_Volcanic"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>AB_PyroclasticConflagration</def><weightRange>(2,3)</weightRange></li>
+          <li><def>AB_TarPits</def><weightRange>(2,3)</weightRange></li>
+        </value>
+      </li>
+      
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_LavaHell"]/allowedBiomes</xpath>
+        <value>
+          <li><def>AB_PyroclasticConflagration</def><weightRange>(5,7)</weightRange></li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_WorldTypeDef[defName="RBU_World_LavaHell"]/allowedBiomesByLayer/li[layer="Surface"]/biomes</xpath>
+        <value>
+          <li><def>AB_PyroclasticConflagration</def><weightRange>(5,7)</weightRange></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+  
+</Patch>

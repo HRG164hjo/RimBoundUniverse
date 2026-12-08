@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <TerrainDef ParentName="LavaBase">
+    <defName>RBU_LavaShallow</defName>
+    <label>lasting shallow lava</label>
+    <texturePath>Terrain/Surfaces/ShallowLava</texturePath>
+    <customShader>ShallowLava</customShader>
+    <customShaderParameters>
+      <_NoiseTex>/Other/Perlin</_NoiseTex>
+      <_MaskTex>/Terrain/Surfaces/ShallowLavaMask</_MaskTex>
+    </customShaderParameters>
+    <pollutedTexturePath>Terrain/Surfaces/PollutedShallowLava</pollutedTexturePath>
+    <pathCost>300</pathCost>
+    <extraDraftedPerceivedPathCost>400</extraDraftedPerceivedPathCost>
+    <extraNonDraftedPerceivedPathCost>400</extraNonDraftedPerceivedPathCost>
+  </TerrainDef>
+</Defs>

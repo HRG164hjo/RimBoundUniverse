@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <PlanetLayerSettingsDef>
+    <defName>RBU_CavernsSettings</defName>
+    <label>cavern shell settings</label>
+    <settings>
+      <radius>75</radius>
+      <subdivisions>10</subdivisions>
+      <extraCameraAltitude>-25</extraCameraAltitude>
+      <backgroundWorldCameraOffset>0</backgroundWorldCameraOffset>
+      <backgroundWorldCameraParallaxDistancePer100Cells>0</backgroundWorldCameraParallaxDistancePer100Cells>
+      <useSurfaceViewAngle>true</useSurfaceViewAngle>
+    </settings>
+  </PlanetLayerSettingsDef>
+</Defs>

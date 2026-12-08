@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <RBU_Star_Dark.label>黑暗恒星</RBU_Star_Dark.label>
+    <RBU_Star_Fiery.label>炽热恒星</RBU_Star_Fiery.label>
+    <RBU_Star_Frozen.label>冰封恒星</RBU_Star_Frozen.label>
+    <RBU_Star_Gentle.label>温和恒星</RBU_Star_Gentle.label>
+    <RBU_Star_Ocular.label>眼状恒星</RBU_Star_Ocular.label>
+    <RBU_Star_Radioactive.label>放射性恒星</RBU_Star_Radioactive.label>
+    <RBU_Star_Temperate.label>温带恒星</RBU_Star_Temperate.label>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+</LanguageData>

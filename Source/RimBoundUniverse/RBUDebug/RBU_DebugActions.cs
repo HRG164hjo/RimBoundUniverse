@@ -1,10 +1,13 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Xml.Linq;
 using LudeonTK;
+using RimBoundUniverse.RBUCavern;
 using RimBoundUniverse.RBUCore;
 using RimBoundUniverse.RBUFaction;
 using RimBoundUniverse.RBUTravel;
+using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace RimBoundUniverse.RBUDebug
@@ -129,12 +132,6 @@ namespace RimBoundUniverse.RBUDebug
                            " wnaGuard=" + RBUWorldContext.AllowWnaMaintenance);
         }
 
-        [DebugAction("RBU", "P1: Open star map", allowedGameStates = AllowedGameStates.Playing)]
-        private static void OpenStarMap()
-        {
-            Find.WindowStack.Add(new UniverseMapWindow());
-        }
-
         [DebugAction("RBU", "P1: Verify star catalog determinism", allowedGameStates = AllowedGameStates.Playing)]
         private static void VerifyCatalog()
         {
@@ -181,7 +178,9 @@ namespace RimBoundUniverse.RBUDebug
         private static void VerifyAtmosphereDefs()
         {
             bool ok = true;
-            string[] layerNames = { "RBU_LowAtmosphere", "RBU_MidAtmosphere", "RBU_HighAtmosphere" };
+            // v6.2: the retired three-tone atmosphere (Low/Mid/High) is gone; a
+            // planet now gets exactly one shell, either breathable or vacuum.
+            string[] layerNames = { "RBU_Atmosphere", "RBU_VacuumAtmosphere" };
             foreach (string name in layerNames)
             {
                 if (DefDatabase<RimWorld.PlanetLayerDef>.GetNamedSilentFail(name) == null)
@@ -190,6 +189,8 @@ namespace RimBoundUniverse.RBUDebug
                     ok = false;
                 }
             }
+            if (DefDatabase<PlanetLayerSettingsDef>.GetNamedSilentFail("RBU_AtmosphereSettings") == null) ok = false;
+            if (DefDatabase<PlanetLayerSettingsDef>.GetNamedSilentFail("RBU_VacuumShellSettings") == null) ok = false;
             if (DefDatabase<ResearchProjectDef>.GetNamedSilentFail("RBU_SuperiorPassibility") == null) ok = false;
             if (DefDatabase<ResearchProjectDef>.GetNamedSilentFail("RBU_ImpassableHabitat") == null) ok = false;
             if (DefDatabase<TerrainDef>.GetNamedSilentFail("RBU_Air") == null) ok = false;
@@ -200,25 +201,37 @@ namespace RimBoundUniverse.RBUDebug
         [DebugAction("RBU", "P1: Verify atmosphere layers", allowedGameStates = AllowedGameStates.Playing)]
         private static void VerifyAtmosphereLayers()
         {
-            string[] tags = { "RBU_LowAtmosphere", "RBU_MidAtmosphere", "RBU_HighAtmosphere" };
             if (Find.WorldGrid == null)
             {
                 ReportP1("Atmosphere layers", false, "No WorldGrid.");
                 return;
             }
+            // v6.2: walk the layers this world actually registered instead of a
+            // fixed tag list, otherwise every planet reports "missing" for tags
+            // it was never supposed to have.
             bool ok = true;
             string detail = string.Empty;
-            foreach (string tag in tags)
+            int shells = 0;
+            foreach (PlanetLayer layer in Find.WorldGrid.PlanetLayers.Values)
             {
-                RimWorld.Planet.PlanetLayer layer;
-                if (!Find.WorldGrid.TryGetLayerByTag(tag, out layer) || layer == null)
-                {
-                    RBULog.Error("Missing registered PlanetLayer for tag " + tag);
-                    ok = false;
-                    continue;
-                }
-                detail += tag + ":tiles=" + layer.TilesCount + ",links=" + layer.Connections.Count + "  ";
-                if (layer.TilesCount <= 0 || layer.Connections.Count == 0) ok = false;
+                if (layer == null) continue;
+                string tag = layer.ScenarioTag;
+                int links = layer.Connections.Count;
+                detail += tag + ":tiles=" + layer.TilesCount + ",links=" + links + "  ";
+                if (layer.TilesCount <= 0) ok = false;
+
+                bool isCavern = string.Equals(tag, RBU_CavernUtility.LayerDefName, StringComparison.Ordinal);
+                bool isSurface = string.Equals(tag, "Surface", StringComparison.Ordinal);
+                if (isCavern || isSurface) continue;
+                shells++;
+                // Outward shells live in the zoom chain, so they need at least one
+                // link. The cavern layer is deliberately unlinked (drill-only).
+                if (links == 0) ok = false;
+            }
+            if (shells == 0)
+            {
+                ok = false;
+                detail += "no atmosphere shell registered. ";
             }
             ReportP1("Atmosphere layers", ok, ok ? detail : "Layer registration/connection incomplete. " + detail);
         }
@@ -269,6 +282,123 @@ namespace RimBoundUniverse.RBUDebug
         {
             string message = "P1 " + (ok ? "PASS" : "FAIL") + " - " + name + ": " + detail;
             if (ok) RBULog.Message(message); else RBULog.Error(message);
+        }
+
+        /// <summary>
+        /// v5.5: verifies the underground layer. It is an inner shell, so it
+        /// must be smaller than the surface (<see cref="RBU_CavernUtility.RadiusFactor"/>)
+        /// while keeping the same tile count (tile ids stay 1:1 because
+        /// subdivisions and viewAngle are inherited), and it must be drill-only:
+        /// no LayerConnection at all and CanReachLayer disabled.
+        /// </summary>
+        [DebugAction("RBU", "P2: Verify cavern layer", allowedGameStates = AllowedGameStates.Playing)]
+        private static void VerifyCavernLayer()
+        {
+            bool ok = true;
+            if (DefDatabase<PlanetLayerDef>.GetNamedSilentFail(RBU_CavernUtility.LayerDefName) == null)
+            {
+                RBULog.Error("Missing PlanetLayerDef: " + RBU_CavernUtility.LayerDefName);
+                ok = false;
+            }
+            if (DefDatabase<PlanetLayerSettingsDef>.GetNamedSilentFail(RBU_CavernUtility.SettingsDefName) == null)
+            {
+                RBULog.Error("Missing PlanetLayerSettingsDef: " + RBU_CavernUtility.SettingsDefName);
+                ok = false;
+            }
+            if (DefDatabase<WorldGenStepDef>.GetNamedSilentFail(RBU_CavernUtility.GenStepDefName) == null)
+            {
+                RBULog.Error("Missing WorldGenStepDef: " + RBU_CavernUtility.GenStepDefName);
+                ok = false;
+            }
+            string[] biomes = { RBU_CavernUtility.RockBiomeName, RBU_CavernUtility.MossBiomeName, RBU_CavernUtility.LakeBiomeName };
+            foreach (string biome in biomes)
+            {
+                if (DefDatabase<BiomeDef>.GetNamedSilentFail(biome) == null)
+                {
+                    RBULog.Error("Missing cavern BiomeDef: " + biome);
+                    ok = false;
+                }
+            }
+
+            string detail;
+            PlanetLayer layer;
+            if (Find.WorldGrid != null &&
+                Find.WorldGrid.TryGetLayerByTag(RBU_CavernUtility.SetupTag, out layer) && layer != null)
+            {
+                PlanetLayer surface = Find.WorldGrid.Surface;
+                int surfaceTiles = surface != null ? surface.TilesCount : -1;
+                float surfaceRadius = surface != null ? surface.Radius : -1f;
+                detail = "registered; tiles=" + layer.TilesCount + " surface=" + surfaceTiles +
+                         " radius=" + layer.Radius.ToString("F2") + " surfaceRadius=" + surfaceRadius.ToString("F2") +
+                         " links=" + layer.Connections.Count +
+                         " canReach=" + layer.CanReachLayer;
+                if (surfaceTiles > 0 && layer.TilesCount != surfaceTiles)
+                {
+                    RBULog.Error("RBU caverns: tile count differs from surface; tile ids are not 1:1.");
+                    ok = false;
+                }
+                if (surfaceRadius > 0f)
+                {
+                    float expected = RBU_CavernUtility.CavernRadiusFor(surfaceRadius);
+                    if (Math.Abs(layer.Radius - expected) > expected * 0.02f)
+                    {
+                        RBULog.Error("RBU caverns: radius " + layer.Radius.ToString("F2") +
+                                     " is not the inner shell radius " + expected.ToString("F2") + ".");
+                        ok = false;
+                    }
+                }
+                if (layer.Connections.Count > 0)
+                {
+                    RBULog.Error("RBU caverns: found " + layer.Connections.Count +
+                                 " LayerConnection(s); the underground must be drill-only.");
+                    ok = false;
+                }
+                if (layer.CanReachLayer)
+                {
+                    RBULog.Error("RBU caverns: CanReachLayer is true; gravships could enter the underground.");
+                    ok = false;
+                }
+                if (!RBU_CavernUtility.IsDrillOnlyLayer(layer))
+                {
+                    RBULog.Error("RBU caverns: IsDrillOnlyLayer returned false.");
+                    ok = false;
+                }
+                // The drills and both shafts must exist once the layer is alive.
+                string[] things = { RBU_CavernUtility.ShaftDownDefName, RBU_CavernUtility.ShaftUpDefName };
+                foreach (string thing in things)
+                {
+                    if (DefDatabase<ThingDef>.GetNamedSilentFail(thing) == null)
+                    {
+                        RBULog.Error("Missing cavern shaft ThingDef: " + thing);
+                        ok = false;
+                    }
+                }
+            }
+            else
+            {
+                detail = "not registered in this world (pre-5.2 save, or a world type without RBU_Caverns)";
+            }
+
+            string message = "P2 " + (ok ? "PASS" : "FAIL") + " - Cavern layer: " + detail;
+            if (ok) RBULog.Message(message); else RBULog.Error(message);
+        }
+
+        /// <summary>
+        /// v7.0.4: dev-only reminder of the research gate behind the multi-engine
+        /// VGE compatibility patches. Debug actions are only visible in dev mode.
+        /// </summary>
+        [DebugAction("RBU", "Explain multi-engine restriction", allowedGameStates = AllowedGameStates.Playing)]
+        private static void ExplainMultiEngineRestriction()
+        {
+            string text = RBUText.T("Dev_MultiEngineHintText") + "\n\n" +
+                          RBUText.T("Dev_AdvancedResearch") + ": " +
+                          (RBUGravEngineSet.AdvancedDone ? "OK" : "0 / not finished") + "\n" +
+                          RBUText.T("Dev_InterstellarResearch") + ": " +
+                          (RBUGravEngineSet.InterstellarDone ? "OK" : "0 / not finished") + "\n\n" +
+                          RBUText.T("Dev_MultiEngineHintFooter");
+            Find.WindowStack.Add(new Dialog_MessageBox(text,
+                null, null, "Close".Translate(), null,
+                RBUText.T("Dev_MultiEngineHintTitle"), true));
         }
 
         private static void Report(string name, bool ok, string detail)

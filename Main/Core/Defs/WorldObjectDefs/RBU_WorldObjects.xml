@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Default map world object for RBU atmosphere layers. -->
   <WorldObjectDef ParentName="SpaceBase">
     <defName>RBU_Atmosphere</defName>
     <label>atmosphere</label>

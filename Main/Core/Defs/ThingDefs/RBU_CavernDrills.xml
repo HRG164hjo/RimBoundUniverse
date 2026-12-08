@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="PocketMapExit">
+    <defName>RBU_CavernShaftDown</defName>
+    <label>cavern shaft (downwards)</label>
+    <description>A lined shaft bored through the crust. A rope ladder descends into the dark.</description>
+    <thingClass>RimBoundUniverse.RBUCavern.Building_RBUCavernShaft</thingClass>
+    <size>(3,3)</size>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Things/Building/Misc/CaveExit/CaveExit</texPath>
+      <drawSize>3</drawSize>
+    </graphicData>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isTargetable>true</isTargetable>
+    </building>
+    <portal>
+      <pocketMapGenerator>RBU_CavernMap</pocketMapGenerator>
+      <pocketMapSize>100</pocketMapSize>
+    </portal>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>10</glowRadius>
+        <glowColor>(140,160,184,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="PocketMapExit">
+    <defName>RBU_CavernShaftUp</defName>
+    <label>cavern shaft (upwards)</label>
+    <description>A shaft climbing back towards the day. Cold air falls down the walls.</description>
+    <thingClass>RimBoundUniverse.RBUCavern.Building_RBUCavernShaft</thingClass>
+    <size>(3,3)</size>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Things/Building/Misc/CaveExit/CaveExit</texPath>
+      <drawSize>3</drawSize>
+    </graphicData>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isTargetable>true</isTargetable>
+    </building>
+    <portal>
+      <pocketMapGenerator>RBU_CavernMap</pocketMapGenerator>
+      <pocketMapSize>100</pocketMapSize>
+    </portal>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>10</glowRadius>
+        <glowColor>(140,160,184,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RBU_CavernDrillDown</defName>
+    <label>cavern drill (downwards)</label>
+    <description>A heavy rig built to bore a shaft through the crust into the cave systems below. Once the drill breaks through it is replaced by a permanent shaft.</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Things/Building/Production/DeepDrill</texPath>
+      <drawSize>6</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <size>(3,3)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <designationCategory>Production</designationCategory>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <constructionSkillPrerequisite>4</constructionSkillPrerequisite>
+    <costList>
+      <Steel>150</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+      <WorkToBuild>6000</WorkToBuild>
+      <Flammability>0.5</Flammability>
+      <Beauty>-25</Beauty>
+      <Mass>35</Mass>
+    </statBases>
+    <comps>
+      <li Class="RimBoundUniverse.RBUCavern.CompProperties_CavernDrill">
+        <useJob>RBU_DrillCavern</useJob>
+        <useLabel>Drill down</useLabel>
+        <useMessage>Drilling down towards the caves.</useMessage>
+        <useDuration>5000</useDuration>
+        <shaftDef>RBU_CavernShaftDown</shaftDef>
+        <leadsDown>true</leadsDown>
+        <layerWhitelist>
+          <li>Surface</li>
+        </layerWhitelist>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RBU_CavernDrillUp</defName>
+    <label>cavern drill (upwards)</label>
+    <description>A rig braced against the cave roof, boring upwards towards the surface. Once it breaks through it is replaced by a permanent shaft.</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Things/Building/Production/DeepDrill</texPath>
+      <drawSize>6</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <size>(3,3)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <designationCategory>Production</designationCategory>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <constructionSkillPrerequisite>4</constructionSkillPrerequisite>
+    <costList>
+      <Steel>150</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+      <WorkToBuild>6000</WorkToBuild>
+      <Flammability>0.5</Flammability>
+      <Beauty>-25</Beauty>
+      <Mass>35</Mass>
+    </statBases>
+    <comps>
+      <li Class="RimBoundUniverse.RBUCavern.CompProperties_CavernDrill">
+        <useJob>RBU_DrillCavern</useJob>
+        <useLabel>Drill up</useLabel>
+        <useMessage>Drilling up towards the surface.</useMessage>
+        <useDuration>5000</useDuration>
+        <shaftDef>RBU_CavernShaftUp</shaftDef>
+        <leadsDown>false</leadsDown>
+        <layerWhitelist>
+          <li>RBU_Caverns</li>
+        </layerWhitelist>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

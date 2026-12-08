@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    v7.10: a crew member crossed an interstellar/travel jump and lost contact
+    with everyone who stayed behind on the previous planet. RBU moves the real
+    Pawn objects between saves, so their cross-save social ties have to be cut
+    (the other end of the relation may not even exist in the new save). This
+    memory is the player-visible receipt for that cut.
+  -->
+  <ThoughtDef>
+    <defName>RBU_LostContactAfterJump</defName>
+    <durationDays>10</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>lost contact after the jump</label>
+        <description>We left everyone we knew behind on that world. I don't know when I'll hear from them again.</description>
+        <baseMoodEffect>-4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

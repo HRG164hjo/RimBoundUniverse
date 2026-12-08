@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using RimBoundUniverse.RBUCavern;
 using RimBoundUniverse.RBUCore;
 using RimWorld;
 using RimWorld.Planet;
@@ -21,9 +22,6 @@ namespace RimBoundUniverse.RBUHarmony
     /// </summary>
     internal static class RBUAtmosphereLayerInjector
     {
-        internal const string LowTag = "RBU_LowAtmosphere";
-        internal const string MidTag = "RBU_MidAtmosphere";
-        internal const string HighTag = "RBU_HighAtmosphere";
         internal const string MoonTag = "RBU_MoonAtmosphere";
         internal const string MoonVacuumTag = "RBU_MoonVacuum";
 
@@ -45,45 +43,66 @@ namespace RimBoundUniverse.RBUHarmony
             List<string> defNames = RBUWorldGenContext.RequiredPlanetLayers;
             if (defNames == null || defNames.Count == 0) return;
 
+            // v5.4: requiredPlanetLayers mixes two directions. Outward shells
+            // (atmosphere / vacuum) form the linear zoom chain Surface <->
+            // shell... <-> Orbit. Inward layers (the underground RBU_Caverns)
+            // are a separate branch with NO LayerConnection at all (v5.5):
+            // gravship pathing and transport-pod range both walk the layer
+            // graph, so the absence of an edge is what makes the underground
+            // drill-only. The layer is still registered, selectable for
+            // viewing and usable by maps.
             List<string> shells = new List<string>();
+            bool wantsCaverns = false;
             for (int i = 0; i < defNames.Count; i++)
             {
                 string name = defNames[i];
                 if (string.Equals(name, "Surface", StringComparison.Ordinal) ||
                     string.Equals(name, "Orbit", StringComparison.Ordinal)) continue;
+                if (string.Equals(name, RBU_CavernUtility.LayerDefName, StringComparison.Ordinal))
+                {
+                    wantsCaverns = true;
+                    continue;
+                }
                 if (string.IsNullOrEmpty(SettingsDefFor(name)))
                 {
                     RBULog.Warning("RBU requiredPlanetLayers: unknown layer " + name + "; ignored.");
                     continue;
                 }
-                shells.Add(name);
+                if (!shells.Contains(name)) shells.Add(name);
             }
-            if (shells.Count == 0) return;
 
-            LayerConnection firstFromSurface = Connection(shells[0], LayerConnection.ZoomMode.ZoomOut);
-            LayerConnection lastFromOrbit = Connection(shells[shells.Count - 1], LayerConnection.ZoomMode.ZoomIn);
-            LayerConnection surfaceFromFirst = Connection("Surface", LayerConnection.ZoomMode.ZoomIn);
-            LayerConnection orbitFromLast = Connection("Orbit", LayerConnection.ZoomMode.ZoomOut);
+            if (wantsCaverns) InjectCaverns();
 
-            for (int i = 0; i < shells.Count; i++)
+            LayerConnection firstFromSurface = null;
+            LayerConnection lastFromOrbit = null;
+            if (shells.Count > 0)
             {
-                List<LayerConnection> connections = new List<LayerConnection>();
-                if (i == 0) connections.Add(surfaceFromFirst);
-                else connections.Add(Connection(shells[i - 1], LayerConnection.ZoomMode.ZoomIn));
-                if (i == shells.Count - 1) connections.Add(orbitFromLast);
-                else connections.Add(Connection(shells[i + 1], LayerConnection.ZoomMode.ZoomOut));
+                firstFromSurface = Connection(shells[0], LayerConnection.ZoomMode.ZoomOut);
+                lastFromOrbit = Connection(shells[shells.Count - 1], LayerConnection.ZoomMode.ZoomIn);
+                LayerConnection surfaceFromFirst = Connection("Surface", LayerConnection.ZoomMode.ZoomIn);
+                LayerConnection orbitFromLast = Connection("Orbit", LayerConnection.ZoomMode.ZoomOut);
 
-                ScenPart_PlanetLayer part = Part(shells[i], shells[i], SettingsDefFor(shells[i]),
-                    connections.ToArray());
-                if (part == null)
+                for (int i = 0; i < shells.Count; i++)
                 {
-                    RBULog.Warning("RBU requiredPlanetLayers defs incomplete; layer injection skipped.");
-                    Parts.Clear();
-                    return;
+                    List<LayerConnection> connections = new List<LayerConnection>();
+                    if (i == 0) connections.Add(surfaceFromFirst);
+                    else connections.Add(Connection(shells[i - 1], LayerConnection.ZoomMode.ZoomIn));
+                    if (i == shells.Count - 1) connections.Add(orbitFromLast);
+                    else connections.Add(Connection(shells[i + 1], LayerConnection.ZoomMode.ZoomOut));
+
+                    ScenPart_PlanetLayer part = Part(shells[i], shells[i], SettingsDefFor(shells[i]),
+                        connections.ToArray());
+                    if (part == null)
+                    {
+                        RBULog.Warning("RBU requiredPlanetLayers defs incomplete; layer injection skipped.");
+                        Parts.Clear();
+                        return;
+                    }
+                    Parts.Add(part);
                 }
-                Parts.Add(part);
             }
 
+            if (Parts.Count == 0) return;
             if (Find.Scenario == null) return;
             foreach (ScenPart part in Find.Scenario.AllParts)
             {
@@ -91,22 +110,55 @@ namespace RimBoundUniverse.RBUHarmony
                 if (layerPart == null) continue;
                 if (string.Equals(layerPart.tag, "Surface", StringComparison.Ordinal))
                 {
-                    layerPart.connections.Add(firstFromSurface);
-                    SurfaceConnections.Add(firstFromSurface);
+                    if (firstFromSurface != null)
+                    {
+                        layerPart.connections.Add(firstFromSurface);
+                        SurfaceConnections.Add(firstFromSurface);
+                    }
                 }
                 else if (string.Equals(layerPart.tag, "Orbit", StringComparison.Ordinal))
                 {
+                    if (lastFromOrbit == null) continue;
                     layerPart.connections.Add(lastFromOrbit);
                     OrbitConnections.Add(lastFromOrbit);
                 }
             }
         }
 
+        /// <summary>
+        /// v5.5: register RBU_Caverns with an EMPTY connection list. No
+        /// LayerConnection means no gravship route (PlanetLayer.TryGetPath) and
+        /// no transport-pod range (CompLaunchable), which is the whole point of
+        /// "drill-only": the only way in or out is a built shaft. Viewing the
+        /// layer stays possible through the RBU universe tab.
+        /// </summary>
+        private static void InjectCaverns()
+        {
+            ScenPart_PlanetLayer cavern = Part(RBU_CavernUtility.LayerDefName, RBU_CavernUtility.SetupTag,
+                SettingsDefFor(RBU_CavernUtility.LayerDefName));
+            if (cavern == null)
+            {
+                RBULog.Warning("RBU caverns: defs incomplete; underground layer skipped.");
+                return;
+            }
+            Parts.Add(cavern);
+        }
+
         internal static string SettingsDefFor(string layerDefName)
         {
             switch (layerDefName)
             {
+                case "RBU_Caverns": return RBU_CavernUtility.SettingsDefName;
                 case "RBU_Atmosphere": return "RBU_AtmosphereSettings";
+                // v6.2: the vacuum shell's PlanetLayerDef is named
+                // RBU_VacuumAtmosphere (see Main/Core/Defs/PlanetLayerDefs/
+                // RBU_PlanetLayers.xml), while its settings def kept the older
+                // RBU_VacuumShellSettings name. Mapping the wrong string here made
+                // Part() return null, so every vacuum world (Barren / LavaHell /
+                // Moon_Vacuum / Scarlands) silently lost its shell layer. The
+                // RBU_VacuumShell case stays as an alias for pre-5.6 saves and
+                // world types that still spell it the old way.
+                case "RBU_VacuumAtmosphere": return "RBU_VacuumShellSettings";
                 case "RBU_VacuumShell": return "RBU_VacuumShellSettings";
                 case "RBU_MoonAtmosphere": return "RBU_MoonAtmosphereSettings";
                 case "RBU_MoonVacuum": return "RBU_MoonVacuumSettings";
