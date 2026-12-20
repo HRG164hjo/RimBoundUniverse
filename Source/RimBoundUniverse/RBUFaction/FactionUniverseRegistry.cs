@@ -597,10 +597,17 @@ namespace RimBoundUniverse.RBUFaction
                 RBULog.Message("[RBU] Ended " + ended + " faction-linked quest(s) for the new world.");
         }
 
-        /// <summary>v7.7: WNA and any future universe-global faction.</summary>
+        /// <summary>
+        /// v7.7/v7.50: whether a faction is universe-global (one instance shared by
+        /// every planet) rather than a per-planet copy.
+        ///
+        /// Delegates to RBUGlobalFactions, which reads an optional
+        /// RBU_GlobalFaction DefModExtension first and falls back to a built-in
+        /// list. See that class for why both mechanisms exist.
+        /// </summary>
         public static bool IsGlobalFaction(string defName)
         {
-            return string.Equals(defName, RelationSynchronizer.WnaFactionDefName, StringComparison.Ordinal);
+            return RBUGlobalFactions.IsGlobal(defName);
         }
     }
 }

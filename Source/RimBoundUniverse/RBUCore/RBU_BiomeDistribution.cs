@@ -10,15 +10,13 @@ namespace RimBoundUniverse.RBUCore
     /// </summary>
     public static class RBU_BiomeDistribution
     {
-        // Weighted layout modes for fixed RBU_WorldTypeDef worlds. TileHash is
-        // deliberately a small, explicit slice - it produces the old
-        // checkerboard on purpose, but only on a few seeds.
-        private const int ClimateScoreWeight = 65;
-        private const int VanillaAllowedWeight = 20;
-        private const int HybridJitterWeight = 10;
+        // v7.35: two modes only. ClimateNormal is the default look; TileHash
+        // is the ~5% "fragmented world" easter egg. The old 65/20/10/5 split
+        // gave three different names to one code path, so the weights are
+        // renormalised onto the two that actually do something.
+        private const int ClimateNormalWeight = 95;
         private const int TileHashWeight = 5;
-        private const int TotalWeight = ClimateScoreWeight + VanillaAllowedWeight +
-                                        HybridJitterWeight + TileHashWeight;
+        private const int TotalWeight = ClimateNormalWeight + TileHashWeight;
 
         /// <summary>Layer key used by allowedBiomesByLayer.</summary>
         public static string LayerTag(PlanetLayer layer)
@@ -31,18 +29,23 @@ namespace RimBoundUniverse.RBUCore
         /// <summary>
         /// An undefined-class planet (no fixed RBU_WorldTypeDef) keeps the
         /// untouched vanilla biome scorer on every layer.
+        ///
+        /// v7.35: a WorldType may pin the mode with &lt;forcedWorldGenMode&gt;.
+        /// That is the only supported way to demand a specific layout: the
+        /// seed roll is skipped entirely, so the result no longer depends on
+        /// the planet id.
         /// </summary>
-        public static RBU_BiomeDistributionMode ChooseMode(string ownerId, string worldDefName)
+        public static RBU_BiomeDistributionMode ChooseMode(RBUWorldTypeData world, string ownerId)
         {
-            if (string.IsNullOrEmpty(worldDefName)) return RBU_BiomeDistributionMode.VanillaPure;
+            if (world == null) return RBU_BiomeDistributionMode.VanillaPure;
+            if (world.ForcedWorldGenMode.HasValue) return world.ForcedWorldGenMode.Value;
+
             ulong hash = UniverseIds.Hash64("RBU:BIOME_MODE:" + (ownerId ?? string.Empty) +
-                                           ":" + worldDefName);
+                                           ":" + (world.DefName ?? string.Empty));
             int roll = (int)(hash % (ulong)TotalWeight);
-            if (roll < ClimateScoreWeight) return RBU_BiomeDistributionMode.ClimateScore;
-            if (roll < ClimateScoreWeight + VanillaAllowedWeight) return RBU_BiomeDistributionMode.VanillaAllowed;
-            if (roll < ClimateScoreWeight + VanillaAllowedWeight + HybridJitterWeight)
-                return RBU_BiomeDistributionMode.HybridJitter;
-            return RBU_BiomeDistributionMode.TileHash;
+            return roll < ClimateNormalWeight
+                ? RBU_BiomeDistributionMode.ClimateNormal
+                : RBU_BiomeDistributionMode.TileHash;
         }
 
         public static ulong TileHash(string ownerId, string salt, int tileId)

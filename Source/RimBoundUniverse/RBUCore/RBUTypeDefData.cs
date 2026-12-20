@@ -159,6 +159,27 @@ namespace RimBoundUniverse.RBUCore
         public RBUWorldKind WorldKind = RBUWorldKind.Any;
         public int Tier;
         public bool Habitable;
+
+        /// <summary>
+        /// v7.45: true when the body is airless on EVERY PlanetLayer, meaning
+        /// &lt;habitable&gt;false&lt;/habitable&gt;.
+        ///
+        /// v7.44 derived this from the layer chain (a declared RBU_Atmosphere
+        /// meant "has air"), because RBU_World_Volcanic and RBU_World_Desert
+        /// declared false while requiring RBU_Atmosphere. v7.45 settles that by
+        /// authoring instead: those two are now habitable=true (Volcanic also
+        /// moved to RBU_VacuumAtmosphere), so the flag and the layer chain agree
+        /// and the flag can be trusted directly again. See
+        /// RBU_BiomePlanner for the forced rewrite this drives.
+        ///
+        /// A world type that omits the element keeps the C# default of true, so
+        /// vanilla-style and third-party worlds are unaffected.
+        /// </summary>
+        public bool IsAirless
+        {
+            get { return !Habitable; }
+        }
+
         public string IconPath;
         public readonly List<RBUWeightedDef> AllowedBiomes = new List<RBUWeightedDef>();
         /// <summary>
@@ -168,6 +189,11 @@ namespace RimBoundUniverse.RBUCore
         public readonly Dictionary<string, List<RBUWeightedDef>> AllowedBiomesByLayer =
             new Dictionary<string, List<RBUWeightedDef>>(StringComparer.Ordinal);
         public readonly List<string> BannedBiomes = new List<string>();
+        /// <summary>
+        /// v7.35: null means "roll the layout from the planet seed"
+        /// (RBU_BiomeDistribution.ChooseMode). A value pins it.
+        /// </summary>
+        public RBU_BiomeDistributionMode? ForcedWorldGenMode;
         public int TemperatureOffsetMin;
         public int TemperatureOffsetMax;
         public int RainfallShift;

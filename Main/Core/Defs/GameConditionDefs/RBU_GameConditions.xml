@@ -4,7 +4,7 @@
     <defName>RBU_DarkStar</defName>
     <conditionClass>RimBoundUniverse.RBUDefs.GameCondition_RBUDark</conditionClass>
     <label>dark star</label>
-    <description>This world orbits a dark star. Natural outdoor light is zero unless a biome or landmark explicitly preserves it.</description>
+    <description>This world orbits a dark star, thus receiving no natural light from it.</description>
     <canBePermanent>true</canBePermanent>
     <allowUnderground>false</allowUnderground>
     <canAffectAllPlanetLayers>true</canAffectAllPlanetLayers>
@@ -14,7 +14,7 @@
     <defName>RBU_RadioactiveStar</defName>
     <conditionClass>RimBoundUniverse.RBUDefs.GameCondition_RBUStarRadioactive</conditionClass>
     <label>radioactive star</label>
-    <description>This world orbits a radioactive star. The daylight is blisteringly bright: exposed equipment weathers three times faster, outdoor colonists are scorched by the glare, crops burn where the light falls strongest, and every living body runs a far higher risk of cancer.</description>
+    <description>This world orbits a radioactive star, radiation from the star is affecting everything, being outdoors in day can got sunburned, even enclosed room cannot be fully dark.</description>
     <canBePermanent>true</canBePermanent>
     <allowUnderground>false</allowUnderground>
     <canAffectAllPlanetLayers>true</canAffectAllPlanetLayers>

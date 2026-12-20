@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Garden -->
+  <!-- EN: garden -->
+  <RBU_Garden.label>花园</RBU_Garden.label>
+  <!-- EN: An unusually fertile temperate landscape dotted with hot springs. Rich soil is everywhere, mud collects in the low ground, and ordinary soil is rare. -->
+  <RBU_Garden.description>一片遍布温泉、土壤肥沃的温带气候区域。肥沃土壤俯拾皆是，低洼地带偶尔会有泥浆，普通的土壤在这里反倒成了稀缺货。</RBU_Garden.description>
+  <!-- RBU_LavaOcean -->
+  <!-- EN: lava ocean -->
+  <RBU_LavaOcean.label>熔岩海</RBU_LavaOcean.label>
+  <!-- EN: An ocean of molten rock. Deep lava covers almost everything; only scattered cooled crust and volcanic rock offer footing. -->
+  <RBU_LavaOcean.description>由熔融岩石构成的海洋，几乎没有可以落脚的地方。</RBU_LavaOcean.description>
+  <!-- EN: This is a molten ocean. Settlement requires the Impassable Habitat research. -->
+  <RBU_LavaOcean.settleWarning>这是一片熔岩海，在这里存活的可能性几乎为零。</RBU_LavaOcean.settleWarning>
+  <!-- RBU_ToxicLake -->
+  <!-- EN: toxic lake -->
+  <RBU_ToxicLake.label>毒水湖</RBU_ToxicLake.label>
+  <!-- EN: A large body of toxic water. -->
+  <RBU_ToxicLake.description>一大片有毒积水。</RBU_ToxicLake.description>
+  <!-- RBU_ToxicOcean -->
+  <!-- EN: toxic ocean -->
+  <RBU_ToxicOcean.label>毒水洋</RBU_ToxicOcean.label>
+  <!-- EN: Open ocean of toxic water. -->
+  <RBU_ToxicOcean.description>毒水组成的开放水域。</RBU_ToxicOcean.description>
+</LanguageData>

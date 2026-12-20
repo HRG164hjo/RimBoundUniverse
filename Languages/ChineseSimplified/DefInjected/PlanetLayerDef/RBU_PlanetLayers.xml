@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Atmosphere -->
+  <!-- EN: atmosphere -->
+  <RBU_Atmosphere.label>大气层</RBU_Atmosphere.label>
+  <!-- EN: 50 km -->
+  <RBU_Atmosphere.elevationString>50 km</RBU_Atmosphere.elevationString>
+  <!-- EN: in -->
+  <RBU_Atmosphere.gerundLabel>在</RBU_Atmosphere.gerundLabel>
+  <!-- EN: View locations in the planet's single atmosphere shell. -->
+  <RBU_Atmosphere.viewGizmoTooltip>查看在这颗星球的大气层中的地点。</RBU_Atmosphere.viewGizmoTooltip>
+  <!-- RBU_VacuumAtmosphere -->
+  <!-- EN: vacuum -->
+  <RBU_VacuumAtmosphere.label>真空</RBU_VacuumAtmosphere.label>
+  <!-- EN: vacuum -->
+  <RBU_VacuumAtmosphere.elevationString>50 km</RBU_VacuumAtmosphere.elevationString>
+  <!-- EN: in -->
+  <RBU_VacuumAtmosphere.gerundLabel>在</RBU_VacuumAtmosphere.gerundLabel>
+  <!-- EN: View the vacuum shell around this world. -->
+  <RBU_VacuumAtmosphere.viewGizmoTooltip>查看这颗星球周围的大片真空空间。</RBU_VacuumAtmosphere.viewGizmoTooltip>
+</LanguageData>

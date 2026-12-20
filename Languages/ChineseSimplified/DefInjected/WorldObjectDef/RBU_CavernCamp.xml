@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_CavernCamp -->
+  <!-- EN: RBU drill camp -->
+  <RBU_CavernCamp.label>地穴影帝</RBU_CavernCamp.label>
+  <!-- EN: A permanent camp around a drilled shaft between the surface and the caverns. -->
+  <RBU_CavernCamp.description>围绕着一处贯通地壳的隧洞建立的营地</RBU_CavernCamp.description>
+</LanguageData>

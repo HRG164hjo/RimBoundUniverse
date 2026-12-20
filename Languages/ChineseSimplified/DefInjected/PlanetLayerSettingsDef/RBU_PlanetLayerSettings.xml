@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_AtmosphereSettings -->
+  <!-- EN: single atmosphere settings -->
+  <RBU_AtmosphereSettings.label>大气设置</RBU_AtmosphereSettings.label>
+  <!-- RBU_VacuumShellSettings -->
+  <!-- EN: vacuum shell settings -->
+  <RBU_VacuumShellSettings.label>真空设置</RBU_VacuumShellSettings.label>
+</LanguageData>

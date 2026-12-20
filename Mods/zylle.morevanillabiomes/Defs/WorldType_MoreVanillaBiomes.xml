@@ -11,7 +11,8 @@
       <li><def>ZBiome_CloudForest</def><weightRange>(3,4)</weightRange></li>
       <li><def>BorealForest</def><weightRange>(1,2)</weightRange></li>
       <li><def>TemperateForest</def><weightRange>(1,2)</weightRange></li>
-      <li><def>TropicalRainforest</def><weightRange>(1,2)</weightRange></li>
+      <li><def>TropicalRainforest</def><weightRange>(0.5,1)</weightRange></li>
+      <li><def>RG_AspenForest</def><weightRange>(2,3)</weightRange></li>
       <li><def>Ocean</def><weightRange>(4,6)</weightRange></li>
     </allowedBiomes>
     <allowedBiomesByLayer>
@@ -22,7 +23,8 @@
           <li><def>ZBiome_CloudForest</def><weightRange>(3,4)</weightRange></li>
           <li><def>BorealForest</def><weightRange>(1,2)</weightRange></li>
           <li><def>TemperateForest</def><weightRange>(1,2)</weightRange></li>
-          <li><def>TropicalRainforest</def><weightRange>(1,2)</weightRange></li>
+          <li><def>TropicalRainforest</def><weightRange>(0.5,1)</weightRange></li>
+          <li><def>RG_AspenForest</def><weightRange>(2,3)</weightRange></li>
           <li><def>Ocean</def><weightRange>(4,6)</weightRange></li>
         </biomes>
       </li>
@@ -38,8 +40,8 @@
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -48,7 +50,7 @@
       <li>Orbit</li>
     </requiredPlanetLayers>
   </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
-  
+
   <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
     <defName>RBU_World_Marshy</defName>
     <label>marshy terrestrial</label>
@@ -89,8 +91,8 @@
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>

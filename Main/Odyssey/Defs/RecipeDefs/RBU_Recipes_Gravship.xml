@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
-  <!--
-    v7.0: reliable engine supply without VGE. PostProcessProduct automatically
-    minifies any Minifiable product, so producing GravEngine yields a
-    MinifiedGravEngine with a valid InnerThing (not an empty MinifiedThing).
-    Costs mirror the VGE costList for the vanilla GravEngine.
-  -->
   <RecipeDef>
     <defName>RBU_MakeGravEngine</defName>
     <label>make grav engine</label>
-    <description>Fabricate a grav engine from ultratech components. The finished engine is uninstalled and ready to place on a gravship substructure.</description>
+    <description>Fabricate a grav engine from ultratech components.</description>
     <jobString>Fabricating a grav engine.</jobString>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <effectWorking>Cook</effectWorking>

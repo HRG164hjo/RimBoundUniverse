@@ -30,8 +30,8 @@
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -47,6 +47,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <forcedWorldGenMode>TileHash</forcedWorldGenMode>
     <allowedBiomes>
       <li><def>BMT_Atoll</def><weightRange>(5,7)</weightRange></li>
       <li><def>BMT_BorealIsland</def><weightRange>(1,2)</weightRange></li>
@@ -94,8 +95,8 @@
       <li><layer>Orbit</layer></li>
       <li><layer>RBU_Atmosphere</layer></li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Universe -->
+  <!-- EN: universe -->
+  <RBU_Universe.label>宇宙星图</RBU_Universe.label>
+  <!-- EN: Open the RimBound Universe panel: star map, cross-planet travel, and atmosphere layer switching. -->
+  <RBU_Universe.description>打开RimBound Universe主界面：星图，星际穿梭，以及星球层级切换。</RBU_Universe.description>
+</LanguageData>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_PlanetSize_Small</defName>
+    <label>small planet</label>
+    <appliesTo>Planet</appliesTo>
+    <radius>60</radius>
+    <subdivisions>8</subdivisions>
+    <selectionWeight>9</selectionWeight>
+    <displayOrder>10</displayOrder>
+    <mapSize>(200,200)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_PlanetSize_Medium</defName>
+    <label>medium planet</label>
+    <appliesTo>Planet</appliesTo>
+    <radius>80</radius>
+    <subdivisions>9</subdivisions>
+    <selectionWeight>9</selectionWeight>
+    <displayOrder>20</displayOrder>
+    <mapSize>(225,225)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_PlanetSize_Large</defName>
+    <label>large planet</label>
+    <appliesTo>Planet</appliesTo>
+    <radius>100</radius>
+    <subdivisions>10</subdivisions>
+    <selectionWeight>5</selectionWeight>
+    <displayOrder>30</displayOrder>
+    <mapSize>(250,250)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_PlanetSize_Huge</defName>
+    <label>huge planet</label>
+    <appliesTo>Planet</appliesTo>
+    <radius>120</radius>
+    <subdivisions>10</subdivisions>
+    <selectionWeight>1</selectionWeight>
+    <displayOrder>40</displayOrder>
+    <mapSize>(300,300)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+  <!-- Moon -->
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_MoonSize_Small</defName>
+    <label>small moon</label>
+    <appliesTo>Moon</appliesTo>
+    <radius>40</radius>
+    <subdivisions>7</subdivisions>
+    <selectionWeight>3</selectionWeight>
+    <displayOrder>10</displayOrder>
+    <mapSize>(175,175)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_MoonSize_Medium</defName>
+    <label>medium moon</label>
+    <appliesTo>Moon</appliesTo>
+    <radius>50</radius>
+    <subdivisions>8</subdivisions>
+    <selectionWeight>4</selectionWeight>
+    <displayOrder>20</displayOrder>
+    <mapSize>(200,200)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+  <RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+    <defName>RBU_MoonSize_Large</defName>
+    <label>large moon</label>
+    <appliesTo>Moon</appliesTo>
+    <radius>60</radius>
+    <subdivisions>9</subdivisions>
+    <selectionWeight>3</selectionWeight>
+    <displayOrder>30</displayOrder>
+    <mapSize>(225,225)</mapSize>
+  </RimBoundUniverse.RBUDefs.RBU_CelestialObjectSizeDef>
+
+</Defs>

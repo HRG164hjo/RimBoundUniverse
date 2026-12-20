@@ -90,7 +90,12 @@ namespace RimBoundUniverse.RBUTravel
                 }
 
                 GameInitData init = game.InitData;
-                int size = Mathf.Clamp(init != null ? init.mapSize : 250, 200, 350);
+                // v7.44: the destination body's size wins unless the player
+                // enabled classic map sizes. Clamp stays generous (150..500) so a
+                // small moon is not silently inflated to the old 200 floor.
+                int rbuSize = RBU_MapSizeRules.ResolveCurrentMapSize();
+                int baseSize = rbuSize > 0 ? rbuSize : (init != null ? init.mapSize : 250);
+                int size = Mathf.Clamp(baseSize, 150, 500);
                 // ArriveNewMap falls back to this when the landing-site def does
                 // not override the map size.
                 game.World.info.initialMapSize = new IntVec3(size, 1, size);

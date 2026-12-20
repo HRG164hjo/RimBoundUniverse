@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_CavernMoss -->
+  <!-- EN: mossy cavern -->
+  <RBU_CavernMoss.label>苔藓洞穴</RBU_CavernMoss.label>
+  <!-- EN: Dark moisure caverns, barely has rick soil, but do has lots of cavern plants. -->
+  <RBU_CavernMoss.description>潮湿的黑暗洞穴，土壤并不富饶，但却有很多洞穴植物。</RBU_CavernMoss.description>
+  <!-- RBU_CavernRock -->
+  <!-- EN: rocky cavern -->
+  <RBU_CavernRock.label>岩石洞穴</RBU_CavernRock.label>
+  <!-- EN: Bare, airless-feeling rock deep under the surface. Dust, scree and old roof-fall, with no soil worth farming. -->
+  <RBU_CavernRock.description>大块岩石中的洞穴，基本没有什么生命迹象。</RBU_CavernRock.description>
+  <!-- RBU_CavernSoaken -->
+  <!-- EN: soaken cavern -->
+  <RBU_CavernSoaken.label>水淹洞穴</RBU_CavernSoaken.label>
+  <!-- EN: Wet low caverns with still water, but seems there's not any signals of life. -->
+  <RBU_CavernSoaken.description>潮湿的低洼洞穴，有积水，但似乎并没有什么生命迹象。</RBU_CavernSoaken.description>
+</LanguageData>

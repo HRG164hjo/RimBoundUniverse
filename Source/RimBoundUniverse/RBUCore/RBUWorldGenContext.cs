@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -25,6 +25,25 @@ namespace RimBoundUniverse.RBUCore
         public static float PlanetRadius = 100f;
         public static int PlanetSubdivisions = 10;
         public static string PlanetSizeClass = "Medium";
+
+        /// <summary>
+        /// v7.44: map edge length derived from PlanetSizeClass, or 0 for "use
+        /// vanilla". Cached here because the map size is needed during
+        /// Game.InitNewGame, which runs long after the generation context that
+        /// originally knew the size class has been reset.
+        /// </summary>
+        public static int MapSizeOverride;
+
+        /// <summary>
+        /// v7.44: MapSizeOverride that SURVIVES Reset.
+        ///
+        /// Order matters: Patch_WorldGeneration.Postfix calls Reset() as soon as
+        /// the world sphere is built, and Map.InitNewGame (which reads the map
+        /// size) runs afterwards. Storing the value in a field Reset clears would
+        /// lose it every single time, so this one is deliberately not reset -
+        /// it is consumed by RBU_MapSizeRules and refreshed on each Begin().
+        /// </summary>
+        public static int PendingMapSize;
         public static float SeaLevelShift;
         public static float TerrainVariation;
         public static int TerrainSeed;
@@ -87,6 +106,15 @@ namespace RimBoundUniverse.RBUCore
             RBUStarTypeData star = RBUTypeCatalog.ResolveStar(StarTypeDefName);
             RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(WorldTypeDefName);
             Dark = star != null && star.Dark;
+            // v7.45: <habitable>false</habitable> is the authority and means the
+            // whole body is airless, so this is a straight flag read again.
+            // profile.Habitable is only the per-moon random roll that decides
+            // WHICH world type a moon rolls - once a type is chosen, its own
+            // declaration governs. RBU_BiomePlanner uses the same property to
+            // force every layer's biome to vacuum, so the terrain and this flag
+            // cannot disagree.
+            if (world != null)
+                Vacuum = world.IsAirless;
             RequiredPlanetLayers.Clear();
             if (world != null && world.RequiredPlanetLayers.Count > 0)
                 RequiredPlanetLayers.AddRange(world.RequiredPlanetLayers);
@@ -145,7 +173,6 @@ namespace RimBoundUniverse.RBUCore
                 Reset();
                 return;
             }
-            RBU_BiomeScatterState.Reset();
             Active = true;
             IsMoon = false;
             Vacuum = false;
@@ -160,6 +187,11 @@ namespace RimBoundUniverse.RBUCore
             PlanetRadius = profile.PlanetRadius > 0f ? profile.PlanetRadius : 100f;
             PlanetSubdivisions = profile.PlanetSubdivisions > 0 ? profile.PlanetSubdivisions : 10;
             PlanetSizeClass = string.IsNullOrEmpty(profile.PlanetSizeClass) ? "Medium" : profile.PlanetSizeClass;
+            // v7.44: resolve the map edge now, while the size class is known.
+            // Game.InitNewGame runs after this context is reset, so it cannot
+            // look the size class up again.
+            MapSizeOverride = RBU_MapSizeRules.ForBody(PlanetSizeClass, RBUWorldKind.Planet);
+            PendingMapSize = MapSizeOverride;
             SeaLevelShift = profile.SeaLevelShift;
             TerrainVariation = profile.TerrainVariation;
             TerrainSeed = profile.TerrainSeed;
@@ -170,7 +202,8 @@ namespace RimBoundUniverse.RBUCore
                 : ParsePrimaryWeight(profile.BiomeDistribution);
             ApplyTypeData(profile.StarTypeDefName, profile.WorldTypeDefName,
                 profile.Rainfall, profile.TemperatureSetting, profile.Pollution);
-            BiomeMode = RBU_BiomeDistribution.ChooseMode(profile.PlanetId, profile.WorldTypeDefName);
+            BiomeMode = RBU_BiomeDistribution.ChooseMode(
+                RBUTypeCatalog.ResolveWorld(profile.WorldTypeDefName), profile.PlanetId);
             RBULog.Dev("RBU biome mode: " + BiomeMode + " (" + WorldTypeDefName + ")");
             RememberTypeData();
         }
@@ -183,7 +216,6 @@ namespace RimBoundUniverse.RBUCore
                 Reset();
                 return;
             }
-            RBU_BiomeScatterState.Reset();
             Active = true;
             IsMoon = true;
             Vacuum = !profile.Habitable;
@@ -196,6 +228,8 @@ namespace RimBoundUniverse.RBUCore
             PlanetRadius = profile.Radius > 0f ? profile.Radius : 50f;
             PlanetSubdivisions = profile.Subdivisions > 0 ? profile.Subdivisions : 8;
             PlanetSizeClass = string.IsNullOrEmpty(profile.SizeClass) ? "Medium Moon" : profile.SizeClass;
+            MapSizeOverride = RBU_MapSizeRules.ForBody(PlanetSizeClass, RBUWorldKind.Moon);
+            PendingMapSize = MapSizeOverride;
             SeaLevelShift = profile.SeaLevelShift;
             TerrainVariation = profile.TerrainVariation;
             TerrainSeed = profile.TerrainSeed;
@@ -209,14 +243,14 @@ namespace RimBoundUniverse.RBUCore
             BiomeBias = Vacuum ? 1.0 : 0.35;
             ApplyTypeData(profile.StarTypeDefName, profile.WorldTypeDefName,
                 profile.Rainfall, profile.TemperatureSetting, profile.Pollution);
-            BiomeMode = RBU_BiomeDistribution.ChooseMode(profile.MoonId, profile.WorldTypeDefName);
+            BiomeMode = RBU_BiomeDistribution.ChooseMode(
+                RBUTypeCatalog.ResolveWorld(profile.WorldTypeDefName), profile.MoonId);
             RBULog.Dev("RBU biome mode: " + BiomeMode + " (" + WorldTypeDefName + ")");
             RememberTypeData();
         }
 
         public static void Reset()
         {
-            RBU_BiomeScatterState.Reset();
             Active = false;
             TargetPlanetId = null;
             SeedString = null;
@@ -225,6 +259,7 @@ namespace RimBoundUniverse.RBUCore
             PlanetRadius = 100f;
             PlanetSubdivisions = 10;
             PlanetSizeClass = "Medium";
+            MapSizeOverride = 0;
             SeaLevelShift = 0f;
             TerrainVariation = 0f;
             TerrainSeed = 0;

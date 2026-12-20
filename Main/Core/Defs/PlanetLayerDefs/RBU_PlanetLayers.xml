@@ -4,23 +4,35 @@
     <defaultBiome>TemperateForest</defaultBiome>
     <defaultMapWorldObject>RBU_Atmosphere</defaultMapWorldObject>
     <isSpace>false</isSpace>
-    <settlementWorldObjectDef>SpaceSettlement</settlementWorldObjectDef>
-    <destroyedSettlementWorldObjectDef>DestroyedSpaceSettlement</destroyedSettlementWorldObjectDef>
     <onlyAllowWhitelistedArrivals>false</onlyAllowWhitelistedArrivals>
     <onlyAllowWhitelistedIncidents>false</onlyAllowWhitelistedIncidents>
     <onlyAllowWhitelistedGameConditions>false</onlyAllowWhitelistedGameConditions>
     <viewGizmoTexPath>UI/Commands/ViewOrbit</viewGizmoTexPath>
     <lineWidthFactor>3.25</lineWidthFactor>
-    <!-- v6.15: inherit OrbitLayer's Factions step (SpaceSettlement etc.) so the
-         atmosphere shell actually contains interactable world objects. -->
+    <settlementsPer100kTiles>0~0</settlementsPer100kTiles>
+    <settlementWorldObjectDef>SpaceSettlement</settlementWorldObjectDef>
+    <destroyedSettlementWorldObjectDef>DestroyedSpaceSettlement</destroyedSettlementWorldObjectDef>
     <worldGenSteps Inherit="False">
       <li>Tiles</li>
-      <li>Factions</li>
       <li>RBU_BiomePlan</li>
     </worldGenSteps>
+    <worldDrawLayers>
+      <li>WorldDrawLayer_SelectedTile</li>
+      <li>WorldDrawLayer_MouseTile</li>
+      <li>WorldDrawLayer_ClosestTile</li>
+      <li>WorldDrawLayer_WorldObjects_Expandable</li>
+      <li>WorldDrawLayer_WorldObjects_NonExpandable</li>
+    </worldDrawLayers>
+    <worldTabs>
+      <li>WITab_Planet</li>
+    </worldTabs>
   </PlanetLayerDef>
   <PlanetLayerDef Name="RBU_MoonVacuumBase" ParentName="OrbitLayer" Abstract="True">
     <defaultBiome>RBU_RockyMoonZone</defaultBiome>
+    <defaultMapWorldObject>RBU_Atmosphere</defaultMapWorldObject>
+    <settlementsPer100kTiles>0~0</settlementsPer100kTiles>
+    <settlementWorldObjectDef>SpaceSettlement</settlementWorldObjectDef>
+    <destroyedSettlementWorldObjectDef>DestroyedSpaceSettlement</destroyedSettlementWorldObjectDef>
     <isSpace>true</isSpace>
     <viewGizmoTexPath>UI/Commands/ViewOrbit</viewGizmoTexPath>
     <lineWidthFactor>3.25</lineWidthFactor>
@@ -28,12 +40,22 @@
       <li>Tiles</li>
       <li>RBU_BiomePlan</li>
     </worldGenSteps>
+    <worldDrawLayers>
+      <li>WorldDrawLayer_SelectedTile</li>
+      <li>WorldDrawLayer_MouseTile</li>
+      <li>WorldDrawLayer_ClosestTile</li>
+      <li>WorldDrawLayer_WorldObjects_Expandable</li>
+      <li>WorldDrawLayer_WorldObjects_NonExpandable</li>
+    </worldDrawLayers>
+    <worldTabs>
+      <li>WITab_Planet</li>
+    </worldTabs>
   </PlanetLayerDef>
-  
+
   <PlanetLayerDef ParentName="RBU_AtmosphereBase">
     <defName>RBU_Atmosphere</defName>
     <label>atmosphere</label>
-    <viewGizmoTooltip>View locations in the planet's single atmosphere shell.</viewGizmoTooltip>
+    <viewGizmoTooltip>View locations in the planet's atmosphere.</viewGizmoTooltip>
     <elevationString>50 km</elevationString>
     <rangeDistanceFactor>19</rangeDistanceFactor>
     <raidPointsFactor>0.96</raidPointsFactor>
@@ -42,8 +64,8 @@
   <PlanetLayerDef ParentName="RBU_MoonVacuumBase">
     <defName>RBU_VacuumAtmosphere</defName>
     <label>vacuum</label>
-    <viewGizmoTooltip>View the vacuum shell around this world.</viewGizmoTooltip>
-    <elevationString>vacuum</elevationString>
+    <viewGizmoTooltip>View the vast vacuum area around this world.</viewGizmoTooltip>
+    <elevationString>50 km</elevationString>
     <rangeDistanceFactor>20</rangeDistanceFactor>
     <raidPointsFactor>0.98</raidPointsFactor>
   </PlanetLayerDef>

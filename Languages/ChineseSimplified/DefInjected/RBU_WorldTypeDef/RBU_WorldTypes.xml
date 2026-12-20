@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Moon_Arid -->
+  <!-- EN: arid moon -->
+  <RBU_Moon_Arid.label>干旱月球</RBU_Moon_Arid.label>
+  <!-- RBU_Moon_Cold -->
+  <!-- EN: cold moon -->
+  <RBU_Moon_Cold.label>寒冷月球</RBU_Moon_Cold.label>
+  <!-- RBU_Moon_Temperate -->
+  <!-- EN: temperate moon -->
+  <RBU_Moon_Temperate.label>温和月球</RBU_Moon_Temperate.label>
+  <!-- RBU_Moon_Tropical -->
+  <!-- EN: tropical moon -->
+  <RBU_Moon_Tropical.label>热带月球</RBU_Moon_Tropical.label>
+  <!-- RBU_Moon_Vacuum -->
+  <!-- EN: vacuum moon -->
+  <RBU_Moon_Vacuum.label>真空月球</RBU_Moon_Vacuum.label>
+  <!-- RBU_World_Arid -->
+  <!-- EN: arid terrestrial -->
+  <RBU_World_Arid.label>干旱地域</RBU_World_Arid.label>
+  <!-- RBU_World_Barren -->
+  <!-- EN: barren terrestrial -->
+  <RBU_World_Barren.label>荒芜地域</RBU_World_Barren.label>
+  <!-- RBU_World_Desert -->
+  <!-- EN: desert terrestrial -->
+  <RBU_World_Desert.label>沙漠地域</RBU_World_Desert.label>
+  <!-- RBU_World_Frozen -->
+  <!-- EN: frozen terrestrial -->
+  <RBU_World_Frozen.label>冰冻地域</RBU_World_Frozen.label>
+  <!-- RBU_World_FrozenOcean -->
+  <!-- EN: frozen oceanic -->
+  <RBU_World_FrozenOcean.label>冰冻海洋</RBU_World_FrozenOcean.label>
+  <!-- RBU_World_Temperate -->
+  <!-- EN: temperate terrestrial -->
+  <RBU_World_Temperate.label>温带地域</RBU_World_Temperate.label>
+  <!-- RBU_World_Volcanic -->
+  <!-- EN: volcanic terrestrial -->
+  <RBU_World_Volcanic.label>火山地域</RBU_World_Volcanic.label>
+  <!-- RBU_World_WarmOcean -->
+  <!-- EN: warm oceanic -->
+  <RBU_World_WarmOcean.label>温暖海洋</RBU_World_WarmOcean.label>
+</LanguageData>

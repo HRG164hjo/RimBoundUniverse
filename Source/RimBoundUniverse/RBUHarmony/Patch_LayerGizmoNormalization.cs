@@ -42,15 +42,21 @@ namespace RimBoundUniverse.RBUHarmony
 
             if (index >= 0)
             {
-                if (index + 1 < ordered.Count)
-                {
-                    Gizmo higher = LayerGizmo(ordered[index + 1], "higher");
-                    if (higher != null) yield return higher;
-                }
+                // v7.40: "lower" is yielded first, so it lands on the LEFT and
+                // "higher" on the right. GizmoGridDrawer walks x from startX
+                // upwards (GizmoGridDrawer.cs:178,297), so yield order is
+                // left-to-right order. Outward/up -> inward/down reads left to
+                // right, and it also puts the cavern shortcut (lower) closest to
+                // the rest of the colony gizmos.
                 if (index - 1 >= 0)
                 {
                     Gizmo lower = LayerGizmo(ordered[index - 1], "lower");
                     if (lower != null) yield return lower;
+                }
+                if (index + 1 < ordered.Count)
+                {
+                    Gizmo higher = LayerGizmo(ordered[index + 1], "higher");
+                    if (higher != null) yield return higher;
                 }
             }
 
@@ -69,10 +75,22 @@ namespace RimBoundUniverse.RBUHarmony
                 ? layer.Def.label
                 : layer.Def.defName ?? "layer";
             AcceptanceReport report = layer.CanSelectLayer();
+            // v7.40: the direction word used to be concatenated as a raw English
+            // literal ("higher"/"lower"), which produced the mixed-language
+            // "View higher layer: atmosphere" seen in game. It now comes from a
+            // translated key; the English file keeps the same wording, so
+            // nothing changes for non-Chinese players.
+            // v7.41: pass the BARE key. RBUText.T prefixes "RBU_" itself, so the
+            // old "RBU_Layer_Higher" here resolved to "RBU_RBU_Layer_Higher",
+            // missed the keyed table and fell back to printing the key name.
+            string directionKey = string.Equals(direction, "higher", System.StringComparison.Ordinal)
+                ? "Layer_Higher"
+                : "Layer_Lower";
+            string directionLabel = RBUText.T(directionKey);
             Command_Action command = new Command_Action
             {
-                defaultLabel = RBUText.T("Layer_View") + direction + " layer: " + name,
-                defaultDesc = RBUText.T("Layer_Switch") + direction + RBUText.T("Layer_Suffix") + name + ").",
+                defaultLabel = RBUText.T("Layer_View") + directionLabel + RBUText.T("Layer_Suffix") + name + ")",
+                defaultDesc = RBUText.T("Layer_Switch") + directionLabel + RBUText.T("Layer_Suffix") + name + ").",
                 icon = layer.Def.ViewGizmoTexture ?? BaseContent.BadTex,
                 action = delegate
                 {

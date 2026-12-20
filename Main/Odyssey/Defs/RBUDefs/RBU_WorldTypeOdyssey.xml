@@ -23,13 +23,12 @@
       <li>
         <layer>RBU_Caverns</layer>
         <biomes>
-          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>50</temperatureOffsetMin>
+    <temperatureOffsetMin>60</temperatureOffsetMin>
     <temperatureOffsetMax>90</temperatureOffsetMax>
     <rainfallShift>-2</rainfallShift>
     <minTechLevelHabitat IsNull="true" />
@@ -67,11 +66,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -107,11 +107,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>-5</temperatureOffsetMin>
-    <temperatureOffsetMax>15</temperatureOffsetMax>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>1</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -147,11 +148,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-30</temperatureOffsetMin>
-    <temperatureOffsetMax>40</temperatureOffsetMax>
+    <temperatureOffsetMin>-20</temperatureOffsetMin>
+    <temperatureOffsetMax>20</temperatureOffsetMax>
     <minTechLevelHabitat>Spacer</minTechLevelHabitat>
     <requiredPlanetLayers>
       <li>Surface</li>

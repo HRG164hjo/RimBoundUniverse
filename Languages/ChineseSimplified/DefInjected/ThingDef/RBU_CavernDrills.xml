@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_CavernDrillDown -->
+  <!-- EN: cavern drill (downwards) -->
+  <RBU_CavernDrillDown.label>洞穴钻井（下降）</RBU_CavernDrillDown.label>
+  <!-- EN: A heavy rig built to bore a shaft through the crust into the cave systems below. Once the drill breaks through it is replaced by a permanent shaft. -->
+  <RBU_CavernDrillDown.description>一台用于钻通地壳到达地下深处的洞穴网络的重型钻机。钻探完成后，一条永久性的隧道将会出现。</RBU_CavernDrillDown.description>
+  <!-- EN: Drill down -->
+  <RBU_CavernDrillDown.comps.CompCavernDrill.useLabel>向下掘进</RBU_CavernDrillDown.comps.CompCavernDrill.useLabel>
+  <!-- EN: Drilling down towards the caves. -->
+  <RBU_CavernDrillDown.comps.CompCavernDrill.useMessage>深入至洞穴层</RBU_CavernDrillDown.comps.CompCavernDrill.useMessage>
+  <!-- RBU_CavernDrillUp -->
+  <!-- EN: cavern drill (upwards) -->
+  <RBU_CavernDrillUp.label>洞穴钻井（上升）</RBU_CavernDrillUp.label>
+  <!-- EN: A rig braced against the cave roof, boring upwards towards the surface. Once it breaks through it is replaced by a permanent shaft. -->
+  <RBU_CavernDrillUp.description>一台用于钻通地壳到达地表的重型钻机。钻探完成后，一条永久性的隧道将会出现。</RBU_CavernDrillUp.description>
+  <!-- EN: Drill up -->
+  <RBU_CavernDrillUp.comps.CompCavernDrill.useLabel>向上掘进</RBU_CavernDrillUp.comps.CompCavernDrill.useLabel>
+  <!-- EN: Drilling up towards the surface. -->
+  <RBU_CavernDrillUp.comps.CompCavernDrill.useMessage>钻出至地表，</RBU_CavernDrillUp.comps.CompCavernDrill.useMessage>
+  <!-- RBU_CavernShaftDown -->
+  <!-- EN: cavern shaft (downwards) -->
+  <RBU_CavernShaftDown.label>隧洞（下降）</RBU_CavernShaftDown.label>
+  <!-- EN: A lined shaft bored through the crust. A rope ladder descends into the dark. -->
+  <RBU_CavernShaftDown.description>一条穿过地壳向下的稳定隧道。</RBU_CavernShaftDown.description>
+  <!-- RBU_CavernShaftUp -->
+  <!-- EN: cavern shaft (upwards) -->
+  <RBU_CavernShaftUp.label>隧洞（上升）</RBU_CavernShaftUp.label>
+  <!-- EN: A shaft climbing back towards the day. Cold air falls down the walls. -->
+  <RBU_CavernShaftUp.description>一条穿出地壳向上的稳定隧道。</RBU_CavernShaftUp.description>
+</LanguageData>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!--
+    v7.37: give the two RBU atmosphere shells Orbit's non-settlement world
+    objects (asteroids), without giving them settlements.
+
+    Why this is the correct mechanism:
+      Asteroid-type world objects do NOT come from FactionGenerator. They come
+      from WorldComponent_LocationGenerator, which walks every
+      GeneratedLocationDef, groups it by its own <layerDefs> list, and
+      generates up to generatedLocationFactor * worldLocationsTarget of them per
+      layer. That list is the ONLY thing that decides which layers receive
+      asteroids, so adding the two layers here is enough - no Factions step, no
+      faction whitelist and, crucially, no settlements.
+
+      The previous approach patched TradersGuild / Salvagers'
+      layerWhitelist, which is the SETTLEMENT path. That produced ~100 hostile
+      space settlements per shell and is what this patch replaces.
+
+    The layer itself keeps settlementsPer100kTiles 0~0 (see
+    Main/Core/Defs/PlanetLayerDefs/RBU_PlanetLayers.xml), so even a faction that
+    does whitelist the shell later cannot spawn a settlement there.
+
+    AsteroidBasic is used because it is the same def vanilla's "Asteroids"
+    entry maps to: a claimable space rock with a 250x250 map, no faction owner
+    and no layer restriction.
+
+    WHAT ORBIT'S WORLD OBJECTS ACTUALLY CONSIST OF, and what this patch covers:
+      GeneratedLocationDef/Asteroids          covered here (persistent map objects)
+      TradersGuild / Salvagers settlements    NOT wanted - the shells are
+                                              settlement-free by design
+                                              (settlementsPer100kTiles 0~0)
+      Quest sites (Script_SpaceSites etc.)    NOT covered. Those quest nodes
+                                              hard-code <layerDef>Orbit</layerDef>
+                                              in their own XML, so extending them
+                                              is a quest-content decision, not a
+                                              layer wiring one.
+      Incident_OrbitalDebris                  NOT covered, and not needed: it is
+                                              a map incident that targets the
+                                              player's home map, it does not
+                                              place anything on a layer.
+    So GENERATED LOCATIONS ARE THE COMPLETE SET of non-faction, non-quest
+    orbital world objects - nothing is being missed.
+
+    v7.39: treat this as the intended long-term wiring until dedicated
+    atmosphere world objects exist, then swap the worldObjectDef / add a second
+    GeneratedLocationDef for the shells instead of removing these layers.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/GeneratedLocationDef[defName="Asteroids"]/layerDefs</xpath>
+    <value>
+      <li>RBU_Atmosphere</li>
+      <li>RBU_VacuumAtmosphere</li>
+    </value>
+  </Operation>
+</Patch>

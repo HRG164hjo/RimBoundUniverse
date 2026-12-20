@@ -255,7 +255,16 @@ namespace RimBoundUniverse.RBUHarmony
     /// small Ocean patches to vanilla Lake. Lake is absent from most RBU
     /// world-type pools, so the rewrite was another source of out-of-pool
     /// biomes. Keep the vanilla morphology but swap in the pool's water
-    /// biome (Ocean / ToxicOcean / ToxicLake / LavaOcean) when one exists.
+    /// biome when one exists.
+    ///
+    /// v7.35: the replacement must still be a WATER biome, and must prefer a
+    /// lake-role one. The old chain fell back to "highest weight entry in the
+    /// pool", which could be TemperateForest - turning a lake into a forest
+    /// tile that is not even water-covered, so the coastal/mutator code then
+    /// disagreed with the terrain. The role comes from RBU_WaterRoleExtension
+    /// (consideredLake / consideredOcean) plus vanilla's own isWaterBiome, so
+    /// a pool holding both Ocean and RBU_ToxicLake resolves the lake to the
+    /// toxic lake, never to the ocean.
     /// </summary>
     [HarmonyPatch(typeof(WorldGenStep_Lakes), "GenerateFresh")]
     internal static class Patch_LakesInPool
@@ -266,58 +275,51 @@ namespace RimBoundUniverse.RBUHarmony
             RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(RBUWorldGenContext.WorldTypeDefName);
             if (world == null) return;
             string layerTag = RBU_BiomeDistribution.LayerTag(layer);
-            List<RBUWeightedDef> pool = RBUTypeCatalog.AllowedBiomesForLayer(world, layerTag);
-            if (pool == null || pool.Count == 0) return;
+            List<RBUWeightedDef> pool = RBU_BiomePlanner.PoolFor(world, layerTag);
+            if (pool == null) return;
 
             BiomeDef lake = BiomeDefOf.Lake;
             bool lakeAllowed = false;
-            BiomeDef water = null;
-            float waterWeight = -1f;
-            BiomeDef fallback = null;
-            float fallbackWeight = -1f;
-            string preferredName = RBUWorldGenContext.BiomePreference;
+            BiomeDef lakeRole = null;
+            float lakeRoleWeight = -1f;
+            BiomeDef anyWater = null;
+            float anyWaterWeight = -1f;
             string weightScope = "BIOME:" + (world.DefName ?? string.Empty) + ":" + layerTag;
 
             for (int i = 0; i < pool.Count; i++)
             {
                 RBUWeightedDef entry = pool[i];
                 if (entry == null || string.IsNullOrEmpty(entry.DefName) || !entry.CanHaveWeight) continue;
-                if (world.BannedBiomes.Contains(entry.DefName)) continue;
                 BiomeDef def = DefDatabase<BiomeDef>.GetNamedSilentFail(entry.DefName);
-                if (def == null || !def.implemented || !def.generatesNaturally) continue;
-                if (!def.Worker.CanPlaceOnLayer(def, layer)) continue;
-                if (RBU_BiomeIsolationUtility.IsManaged(def) &&
-                    !RBU_BiomeIsolationUtility.IsAllowedNow(def, layerTag)) continue;
+                if (!RBU_BiomePlanner.IsEligible(def, entry.DefName, layer, world, layerTag)) continue;
                 float weight = RBUTypeCatalog.WeightFor(entry, RBUWorldGenContext.TargetPlanetId, weightScope);
+                if (weight <= 0f) continue;
 
                 if (def == lake) lakeAllowed = true;
-                if (def.isWaterBiome && weight > waterWeight)
+                // A lake-role biome is the semantically correct replacement for
+                // a vanilla Lake; a plain ocean is only a last resort, because
+                // an inland puddle should not become open sea.
+                if (RBU_WaterRoleUtility.IsLakeLike(def))
                 {
-                    water = def;
-                    waterWeight = weight;
-                }
-                if (weight > fallbackWeight)
-                {
-                    fallback = def;
-                    fallbackWeight = weight;
-                }
-            }
-            if (lakeAllowed) return;
-
-            BiomeDef replacement = water;
-            if (replacement == null && !string.IsNullOrEmpty(preferredName))
-            {
-                for (int i = 0; i < pool.Count; i++)
-                {
-                    if (pool[i] != null && string.Equals(pool[i].DefName, preferredName, StringComparison.Ordinal))
+                    if (weight > lakeRoleWeight)
                     {
-                        BiomeDef def = DefDatabase<BiomeDef>.GetNamedSilentFail(preferredName);
-                        if (def != null && def.Worker.CanPlaceOnLayer(def, layer)) replacement = def;
-                        break;
+                        lakeRole = def;
+                        lakeRoleWeight = weight;
                     }
                 }
+                else if (def.isWaterBiome && weight > anyWaterWeight)
+                {
+                    anyWater = def;
+                    anyWaterWeight = weight;
+                }
             }
-            if (replacement == null) replacement = fallback;
+            // Lake itself is in the pool: vanilla's choice is already legal.
+            if (lakeAllowed) return;
+
+            BiomeDef replacement = lakeRole ?? anyWater;
+            // No water biome in this pool at all: leave the lakes alone. A
+            // non-water substitute would break WaterCovered and every coastal
+            // check that depends on it, which is worse than an out-of-pool lake.
             if (replacement == null || replacement == lake) return;
 
             int replaced = 0;

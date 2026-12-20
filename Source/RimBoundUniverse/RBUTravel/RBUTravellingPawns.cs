@@ -38,6 +38,12 @@ namespace RimBoundUniverse.RBUTravel
     {
         private const string LostContactThoughtDefName = "RBU_LostContactAfterJump";
 
+        /// <summary>
+        /// v7.15: handed out instead of the lost-contact memory when every
+        /// relation the jump cuts belongs to someone this pawn hated anyway.
+        /// </summary>
+        private const string GetRidOfRivalThoughtDefName = "RBU_GetRidOfRival";
+
         /// <summary>v7.14: the Gravship whose pawn dictionary now owns the crew.</summary>
         private static Gravship handedOffShip;
         private static bool handoffDone;
@@ -68,18 +74,12 @@ namespace RimBoundUniverse.RBUTravel
             // give the pawn its time-limited "lost contact" memory right away
             // (the thought is deep-saved with the pawn and survives the load).
             HashSet<Pawn> travelling = new HashSet<Pawn>(taken);
-            ThoughtDef lostContact = DefDatabase<ThoughtDef>.GetNamedSilentFail(LostContactThoughtDefName);
             for (int i = 0; i < taken.Count; i++)
             {
                 Pawn pawn = taken[i];
-                int dropped = DropForeignRelations(pawn, travelling);
-                if (dropped > 0 && lostContact != null && pawn.needs != null &&
-                    pawn.needs.mood != null && pawn.needs.mood.thoughts != null)
-                {
-                    pawn.needs.mood.thoughts.memories.TryGainMemory(lostContact);
-                    RBULog.Dev("[RBU] " + pawn.LabelShort + " lost " + dropped +
-                               " cross-save relation(s).");
-                }
+                CutRelationTally tally = DropForeignRelations(pawn, travelling);
+                // v7.15: the memory now depends on who was left behind.
+                GainJumpMemory(pawn, tally);
             }
 
             // ExitMap puts the pawn into vanilla's "no map" state (WorldPawns) and
@@ -163,7 +163,6 @@ namespace RimBoundUniverse.RBUTravel
 
             Faction player = Faction.OfPlayer;
             Ideo ideo = player != null && player.ideos != null ? player.ideos.PrimaryIdeo : null;
-            ThoughtDef lostContact = DefDatabase<ThoughtDef>.GetNamedSilentFail(LostContactThoughtDefName);
             HashSet<Pawn> travelling = new HashSet<Pawn>();
             for (int i = 0; i < crew.Pawns.Count; i++)
                 if (crew.Pawns[i] != null) travelling.Add(crew.Pawns[i]);
@@ -175,7 +174,7 @@ namespace RimBoundUniverse.RBUTravel
                 if (pawn == null || pawn.Destroyed) continue;
                 try
                 {
-                    PrepareForSpawn(pawn, crew, travelling, player, ideo, lostContact);
+                    PrepareForSpawn(pawn, crew, travelling, player, ideo);
                     RBUCrewPlacement placement = PlacementFor(crew, i);
                     PositionData data = new PositionData();
                     if (placement != null)
@@ -203,15 +202,14 @@ namespace RimBoundUniverse.RBUTravel
 
         /// <summary>v7.14: everything a carried pawn needs before it is spawned.</summary>
         private static void PrepareForSpawn(Pawn pawn, RBUTravellingCrew crew, HashSet<Pawn> travelling,
-            Faction player, Ideo ideo, ThoughtDef lostContact)
+            Faction player, Ideo ideo)
         {
             crew.Detach(pawn);
             if (pawn.Faction != player && player != null) pawn.SetFaction(player);
             RebindIdeo(pawn, ideo);
-            int dropped = DropForeignRelations(pawn, travelling);
-            if (dropped > 0 && lostContact != null && pawn.needs != null &&
-                pawn.needs.mood != null && pawn.needs.mood.thoughts != null)
-                pawn.needs.mood.thoughts.memories.TryGainMemory(lostContact);
+            // v7.15: rival-aware memory selection.
+            CutRelationTally tally = DropForeignRelations(pawn, travelling);
+            GainJumpMemory(pawn, tally);
             RebaseLoadIds(pawn);
             if (pawn.IsWorldPawn()) Find.WorldPawns.RemovePawn(pawn);
         }
@@ -270,7 +268,6 @@ namespace RimBoundUniverse.RBUTravel
 
             Faction player = Faction.OfPlayer;
             Ideo ideo = player != null && player.ideos != null ? player.ideos.PrimaryIdeo : null;
-            ThoughtDef lostContact = DefDatabase<ThoughtDef>.GetNamedSilentFail(LostContactThoughtDefName);
             // v7.13: replay vanilla's GravshipPlacementUtility.SpawnPawns using
             // the placements harvested before Gravship.pawns was cleared.
             IntVec3 root = UniverseTravelController.GravshipRoot(map);
@@ -305,11 +302,9 @@ namespace RimBoundUniverse.RBUTravel
                     // v7.11: (A) already ran in Capture before the transfer was
                     // written, so this is only a belt-and-braces pass for edges
                     // that survived the standalone load. No second thought is
-                    // handed out because dropped is normally zero here.
-                    int dropped = DropForeignRelations(pawn, crew.MemberSet);
-                    if (dropped > 0 && lostContact != null && pawn.needs != null && pawn.needs.mood != null)
-                        pawn.needs.mood.thoughts.memories.TryGainMemory(lostContact);
-
+                    // handed out because the tally is normally empty here.
+                    CutRelationTally tally = DropForeignRelations(pawn, crew.MemberSet);
+                    GainJumpMemory(pawn, tally);
                     // v7.13: the pawn was deep-saved into a standalone transfer
                     // file, so its genes/hediffs/abilities still carry SOURCE
                     // world load IDs. The destination allocated the same numeric
@@ -349,8 +344,6 @@ namespace RimBoundUniverse.RBUTravel
                         if (bed != null) RestUtility.TuckIntoBed(bed, pawn, pawn, false);
                     }
                     spawned++;
-                    if (dropped > 0)
-                        RBULog.Dev("[RBU] " + pawn.LabelShort + " lost " + dropped + " cross-save relation(s).");
                 }
                 catch (Exception ex)
                 {
@@ -498,22 +491,79 @@ namespace RimBoundUniverse.RBUTravel
         /// (A) Remove every social edge whose other pawn is not on this trip.
         /// A relation edge is stored twice (both ends); the far end lives in
         /// another save, so it cannot be reproduced here.
+        ///
+        /// v7.15: also reports how the cut ties break down, so the caller can
+        /// pick the right memory. <see cref="CutRelationTally.AllRivals"/> is
+        /// true only when there was at least one cut edge and every single one
+        /// of those pawns was a rival (opinion at or below vanilla's
+        /// <c>Pawn_RelationsTracker.RivalOpinionThreshold</c>).
         /// </summary>
-        private static int DropForeignRelations(Pawn pawn, HashSet<Pawn> travelling)
+        private static CutRelationTally DropForeignRelations(Pawn pawn, HashSet<Pawn> travelling)
         {
-            if (pawn.relations == null) return 0;
+            CutRelationTally tally = default;
+            if (pawn.relations == null) return tally;
             List<DirectPawnRelation> direct = pawn.relations.DirectRelations;
-            if (direct == null || direct.Count == 0) return 0;
+            if (direct == null || direct.Count == 0) return tally;
 
-            int dropped = 0;
             for (int i = direct.Count - 1; i >= 0; i--)
             {
                 Pawn other = direct[i].otherPawn;
                 if (other != null && travelling.Contains(other)) continue;
                 direct.RemoveAt(i);
-                dropped++;
+                tally.Dropped++;
+                // OpinionOf already returns 0 for a non-humanlike or dead
+                // other pawn, which keeps those ties on the neutral side and
+                // therefore never turns the jump into a "good riddance".
+                if (other != null && other != pawn &&
+                    pawn.relations.OpinionOf(other) <= Pawn_RelationsTracker.RivalOpinionThreshold)
+                    tally.Rivals++;
             }
-            return dropped;
+
+            tally.AllRivals = tally.Dropped > 0 && tally.Rivals == tally.Dropped;
+            return tally;
+        }
+
+        /// <summary>
+        /// v7.15: pick the memory that matches what was actually cut and give
+        /// it to the pawn. A pawn that only left rivals behind is relieved
+        /// (<c>RBU_GetRidOfRival</c>); everyone else grieves the contact loss
+        /// (<c>RBU_LostContactAfterJump</c>). A mixed bag counts as a loss -
+        /// losing friends is not cancelled out by losing enemies.
+        /// </summary>
+        private static void GainJumpMemory(Pawn pawn, CutRelationTally tally)
+        {
+            if (tally.Dropped <= 0 || pawn == null || pawn.Destroyed) return;
+            if (pawn.needs == null || pawn.needs.mood == null || pawn.needs.mood.thoughts == null) return;
+
+            if (tally.AllRivals)
+            {
+                ThoughtDef ridOfRival = DefDatabase<ThoughtDef>.GetNamedSilentFail(GetRidOfRivalThoughtDefName);
+                if (ridOfRival != null)
+                {
+                    pawn.needs.mood.thoughts.memories.TryGainMemory(ridOfRival);
+                    RBULog.Dev("[RBU] " + pawn.LabelShort + " got rid of " + tally.Rivals +
+                               " rival(s) by leaving them behind.");
+                    return;
+                }
+                // No def (old save, def removed): fall through to the neutral
+                // alternative rather than silently giving nothing at all.
+            }
+
+            ThoughtDef lostContact = DefDatabase<ThoughtDef>.GetNamedSilentFail(LostContactThoughtDefName);
+            if (lostContact != null)
+            {
+                pawn.needs.mood.thoughts.memories.TryGainMemory(lostContact);
+                RBULog.Dev("[RBU] " + pawn.LabelShort + " lost " + tally.Dropped +
+                           " cross-save relation(s).");
+            }
+        }
+
+        /// <summary>v7.15: result of one DropForeignRelations pass.</summary>
+        private struct CutRelationTally
+        {
+            public int Dropped;
+            public int Rivals;
+            public bool AllRivals;
         }
     }
 }

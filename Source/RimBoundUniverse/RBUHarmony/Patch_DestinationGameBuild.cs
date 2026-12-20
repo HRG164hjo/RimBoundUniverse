@@ -1,5 +1,6 @@
 using HarmonyLib;
 using RimBoundUniverse.RBUCore;
+using RimBoundUniverse.RBUDefs;
 using RimBoundUniverse.RBUTravel;
 using Verse;
 
@@ -16,8 +17,37 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static bool Prefix(Game __instance)
         {
+            // v7.44: size the starting map from the body before vanilla reads
+            // initData.mapSize. Must run on BOTH paths - the RBU-built
+            // destination game and a normal new colony - otherwise a moon
+            // landing would silently use the planet-scale value.
+            ApplyRbuMapSize(__instance);
+
             // TryBuild returns true when it fully handled the call.
             return !RBUDestinationGameBuilder.TryBuild(__instance);
+        }
+
+        /// <summary>
+        /// Rewrites GameInitData.mapSize when the classic-size setting is off.
+        /// A zero result means "leave vanilla alone" (classic mode, or the body's
+        /// size is unknown), so this can never make things worse than vanilla.
+        /// </summary>
+        private static void ApplyRbuMapSize(Game game)
+        {
+            try
+            {
+                if (game == null || game.InitData == null) return;
+                int size = RBU_MapSizeRules.ResolveCurrentMapSize();
+                if (size <= 0) return;
+                if (game.InitData.mapSize == size) return;
+                RBULog.Message("[RBU] map size " + game.InitData.mapSize + " -> " + size +
+                               " (from celestial object size)");
+                game.InitData.mapSize = size;
+            }
+            catch (System.Exception ex)
+            {
+                RBULog.Warning("[RBU] map size override failed: " + ex.Message);
+            }
         }
 
         /// <summary>

@@ -7,67 +7,31 @@ using RimBoundUniverse.RBUFaction;
 
 namespace RimBoundUniverse.RBUCore
 {
-    /// <summary>In-memory representation of &lt;universeId&gt;.universe.</summary>
     public sealed class UniverseDocument
     {
-        /// <summary>v7.7: 2 = faction registry + player continuity present.</summary>
         public const int CurrentSchemaVersion = 2;
 
         public string Id;
-        /// <summary>Schema of the file this document was read from (1 = pre-v7.7).</summary>
         public int Schema = 1;
         public ulong Seed;
         public long Revision;
         public string OwnerSaveId;
         public string DefFingerprint;
         public string CreatedUtc;
-        /// <summary>User-facing seed text chosen on the universe creation screen.</summary>
         public string SeedText;
-        /// <summary>
-        /// v4.9: star-map coordinate boundary captured at creation time. Old
-        /// documents without the attribute fall back to the legacy default of
-        /// 1000, so changing the setting never resizes an existing universe.
-        /// </summary>
         public int CoordinateLimit = UniverseSettings.LegacyDefaultCoordinateLimit;
-        /// <summary>
-        /// v5.0/v6.0: star density captured at creation time. Old documents
-        /// without the attribute keep 6%; v6.0 documents store a per-coordinate
-        /// Starbound-style probability (default 0.3%).
-        /// </summary>
         public float StarDensity = UniverseSettings.LegacyDefaultStarDensity;
-        /// <summary>
-        /// v6.0: coordinates per screen cell captured at creation time. Old
-        /// documents without the attribute use 1 (one coordinate per cell).
-        /// </summary>
         public int MapScale = UniverseSettings.LegacyMapScale;
-        /// <summary>FactionDef names enabled for this universe (one instance per def by default).</summary>
         public readonly List<string> FactionDefNames = new List<string>();
-        /// <summary>
-        /// v7.7: stable per-instance faction identity. Keyed by guid so two
-        /// factions of the same def (two pirate bands) keep separate names.
-        /// </summary>
         public readonly List<UniverseFactionRecord> FactionRecords = new List<UniverseFactionRecord>();
         public string PlayerFactionGuid;
-        /// <summary>
-        /// v7.7: once a universe has started, its ideoligion mode is frozen.
-        /// A classic/no-culture universe can never switch to full ideoligion
-        /// (and vice versa), no matter which new-colony flow is used later.
-        /// </summary>
         public bool IdeologyLocked;
         public bool ClassicIdeology;
-
-        // --- v7.7 player faction continuity across worlds ---------------------------
         public readonly List<string> FinishedResearch = new List<string>();
         public string CurrentResearchDef;
         public float CurrentResearchProgress;
         public readonly List<ResearchTechprintRecord> Techprints = new List<ResearchTechprintRecord>();
         public readonly List<HistoryStatRecord> HistoryStats = new List<HistoryStatRecord>();
-        /// <summary>
-        /// v7.19: once-per-playthrough world flags that live on ResearchManager
-        /// and are therefore lost when RBU builds a destination Game from
-        /// scratch. <c>gravEngineInspected</c> is the visible one: without it
-        /// every grav engine asks to be inspected again after each jump.
-        /// </summary>
         public bool GravEngineInspected;
 
         public readonly List<RelationRecord> GlobalRelations = new List<RelationRecord>();
@@ -100,8 +64,6 @@ namespace RimBoundUniverse.RBUCore
                 factions.Add(record.ToXml());
                 recordedDefs.Add(record.DefName);
             }
-            // Keep the plain def list for readers that only need the roster
-            // (world generation) and for defs whose instance was never captured.
             for (int i = 0; i < FactionDefNames.Count; i++)
             {
                 string defName = FactionDefNames[i];
@@ -172,8 +134,6 @@ namespace RimBoundUniverse.RBUCore
             ulong seed;
             if (!ulong.TryParse((string)root.Attribute("seed"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out seed)) seed = 0UL;
             result.Seed = seed;
-            // v6.0: legacy documents are validated with the old bounds so a
-            // stored 1000 / 0.06 is preserved instead of being reset.
             int limit;
             if (int.TryParse((string)root.Attribute("coordinateLimit"), NumberStyles.Integer,
                     CultureInfo.InvariantCulture, out limit) &&

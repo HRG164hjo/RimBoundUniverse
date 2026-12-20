@@ -9,8 +9,8 @@
   <description>
     let's introduce starbound-like universe into rimworld!
   </description>
-  <modVersion IgnoreIfNoMatchingField="true">pre-alpha.261208</modVersion>
-  <!--<modIconPath IgnoreIfNoMatchingField="true">factions/wna_alliance</modIconPath>-->
+  <modVersion IgnoreIfNoMatchingField="true">pre-alpha.261220</modVersion>
+  <modIconPath IgnoreIfNoMatchingField="true">ui/modicon</modIconPath>
   <loadAfter>
     <li>Ludeon.Rimworld</li>
     <li>Ludeon.RimWorld.Royalty</li>

@@ -3,7 +3,7 @@
   <ResearchProjectDef>
     <defName>RBU_SuperiorPassibility</defName>
     <label>superior passibility</label>
-    <description>Engineer amphibious traversal and cliff-scaling gear. Colonists and caravans can cross open water and impassable mountain tiles on the world map.</description>
+    <description>With more advanced tools and apparels, colonists can now travel through zones that used to be impassable for them.</description>
     <tab>RBU_Universe</tab>
     <techLevel>Industrial</techLevel>
     <baseCost>12000</baseCost>
@@ -13,8 +13,8 @@
 
   <ResearchProjectDef>
     <defName>RBU_ImpassableHabitat</defName>
-    <label>impassable habitat</label>
-    <description>Prefabricated floating and cliff-side habitats. Once superior passibility is known, colonies can be founded and structures built on water and impassable mountain terrain.</description>
+    <label>impossable habitat</label>
+    <description>With more advanced tools and architecture technologies, colonists can now settle down in areas that used to be inhabitable for them.</description>
     <tab>RBU_Universe</tab>
     <techLevel>Spacer</techLevel>
     <baseCost>20000</baseCost>

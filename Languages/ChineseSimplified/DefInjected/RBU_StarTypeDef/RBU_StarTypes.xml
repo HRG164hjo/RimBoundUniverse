@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Star_Dark -->
+  <!-- EN: dark star -->
+  <RBU_Star_Dark.label>黑暗恒星</RBU_Star_Dark.label>
+  <!-- RBU_Star_Fiery -->
+  <!-- EN: fiery star -->
+  <RBU_Star_Fiery.label>灼热恒星</RBU_Star_Fiery.label>
+  <!-- RBU_Star_Frozen -->
+  <!-- EN: frozen star -->
+  <RBU_Star_Frozen.label>冰冻恒星</RBU_Star_Frozen.label>
+  <!-- RBU_Star_Gentle -->
+  <!-- EN: gentle star -->
+  <RBU_Star_Gentle.label>平静恒星</RBU_Star_Gentle.label>
+  <!-- RBU_Star_Radioactive -->
+  <!-- EN: radioactive star -->
+  <RBU_Star_Radioactive.label>放射恒星</RBU_Star_Radioactive.label>
+  <!-- RBU_Star_Temperate -->
+  <!-- EN: temperate star -->
+  <RBU_Star_Temperate.label>温和恒星</RBU_Star_Temperate.label>
+</LanguageData>

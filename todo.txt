@@ -1,0 +1,11 @@
+﻿待修改key：
+
+RBU_Setup_SeedHint2
+
+RBU_Setup_NewHint
+
+RBU_Setup_SelectFirst
+
+RBU_Setup_SelectOrCreate
+
+RBU_Setup_SeedHint

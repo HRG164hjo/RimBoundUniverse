@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_CavernMapParent -->
+  <!-- EN: cavern -->
+  <RBU_CavernMapParent.label>洞穴</RBU_CavernMapParent.label>
+  <!-- EN: A cave system under the planet's crust, reachable only through a drilled shaft. -->
+  <RBU_CavernMapParent.description>洞穴</RBU_CavernMapParent.description>
+</LanguageData>

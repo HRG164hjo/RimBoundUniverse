@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_AdvancedGravJump -->
+  <!-- EN: advanced grav jump -->
+  <RBU_AdvancedGravJump.label>高级逆重跃迁</RBU_AdvancedGravJump.label>
+  <!-- EN: Link multiple grav engines into one drive array and jump between planets of the same star system. Every jump consumes all fuel. -->
+  <RBU_AdvancedGravJump.description>将多台逆重引擎连接起来形成一个逆重引擎阵列，从而能够运用单台逆重引擎无法利用的微弱重力场在恒星系之内自由跃迁。</RBU_AdvancedGravJump.description>
+  <!-- RBU_InterstellarGravJump -->
+  <!-- EN: interstellar grav jump -->
+  <RBU_InterstellarGravJump.label>星际逆重航行</RBU_InterstellarGravJump.label>
+  <!-- EN: Charge a four-engine gravship for days to cross the space between stars. Every jump consumes all fuel. -->
+  <RBU_InterstellarGravJump.description>将更多逆重引擎接入逆重引擎阵列，从而能够利用最微弱的引力场实现跨越恒星的巡航。</RBU_InterstellarGravJump.description>
+</LanguageData>

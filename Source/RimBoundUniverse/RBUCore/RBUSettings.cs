@@ -5,45 +5,13 @@ namespace RimBoundUniverse.RBUCore
     /// <summary>
     /// Player-facing settings for RimBound Universe.
     ///
-    /// v4.9:
-    /// - star-map occupancy and universe size (captured into newly created
-    ///   universes; existing universes keep their stored coordinate limit);
-    /// - per-tier planet size radius/subdivisions/random weight.
-    ///
-    /// Values are pushed into the pure-data rule classes on load and after
-    /// every UI change. Planet files store their radius/subdivisions explicitly,
-    /// so a size change applies to newly catalogued planets only.
+    /// v7.43: planet and moon sizes are NO LONGER settings. They are declared by
+    /// RBU_CelestialObjectSizeDef XML defs, so this page only reports them. The
+    /// 21 Tier*/MoonTier* fields and PlanetSizeMode are gone; old saves simply
+    /// lose those scribed keys (Scribe skips unknown keys silently).
     /// </summary>
     public sealed class RBUSettings : ModSettings
     {
-        /// <summary>See PlanetSizeMode: 0 random, 1..4 RBU tiers, 5 vanilla.</summary>
-        public int SizeMode = (int)PlanetSizeMode.Random;
-
-        // v4.9: per-tier editable parameters (defaults mirror PlanetSizeRules).
-        public float Tier0Radius = 60f;
-        public int Tier0Subdivisions = 8;
-        public int Tier0Weight = 9;
-        public float Tier1Radius = 80f;
-        public int Tier1Subdivisions = 9;
-        public int Tier1Weight = 9;
-        public float Tier2Radius = 100f;
-        public int Tier2Subdivisions = 10;
-        public int Tier2Weight = 5;
-        public float Tier3Radius = 120f;
-        public int Tier3Subdivisions = 10;
-        public int Tier3Weight = 1;
-
-        // v6.28: per-tier editable moon parameters (defaults mirror MoonSizeRules).
-        public float MoonTier0Radius = 40f;
-        public int MoonTier0Subdivisions = 7;
-        public int MoonTier0Weight = 3;
-        public float MoonTier1Radius = 50f;
-        public int MoonTier1Subdivisions = 8;
-        public int MoonTier1Weight = 4;
-        public float MoonTier2Radius = 60f;
-        public int MoonTier2Subdivisions = 9;
-        public int MoonTier2Weight = 3;
-
         // v4.9/v6.0: universe star-map knobs.
         public float StarDensity = UniverseSettings.DefaultStarDensity;
         public int UniverseRadius = UniverseSettings.DefaultCoordinateLimit;
@@ -51,7 +19,40 @@ namespace RimBoundUniverse.RBUCore
         /// <summary>v7.8: steepness of the per-planet "faction did not settle" draw.</summary>
         public float FactionAbsenceSteepness = RBUPlanetFactions.DefaultSteepness;
 
-        // v7.0: gravship jump cooldown/charge durations (days, player adjustable).
+        /// <summary>
+        /// v7.42: whether RBU honours FactionDef.requiredCountAtGameStart when it
+        /// builds a planet's faction list.
+        ///
+        /// Default FALSE, per the user's call: vanilla's own warning when those
+        /// factions are disabled says it "reduces the number of quests", and in
+        /// practice Mechanoid / Insect / Entities being absent only thins out
+        /// mechanoid and insect encounters - nothing breaks, because
+        /// FactionUtility.DefaultFactionFrom is null-checked at its call sites.
+        /// Leaving it off also keeps RBU's tech-level filter authoritative, which
+        /// is the whole point of minTechLevelHabitat.
+        ///
+        /// Turning it ON restores vanilla's InitializeFactions behaviour for the
+        /// `factions == null` path: every def with requiredCountAtGameStart &gt; 0
+        /// is force-added to every planet whose layer rules accept it, bypassing
+        /// the tech filter. That is why it is a setting and not hard-coded - the
+        /// two behaviours are both defensible and they conflict.
+        /// </summary>
+        public bool RespectRequiredFactionCount;
+
+        /// <summary>
+        /// v7.44: use vanilla's map-size picker instead of the RBU size def.
+        ///
+        /// FALSE (default): the starting map is sized by the RBU_CelestialObjectSizeDef
+        /// of the planet/moon being landed on (see RBU_MapSizeRules). This makes a
+        /// moon map genuinely smaller than a large planet, which is the point of
+        /// having sizes at all.
+        ///
+        /// TRUE: vanilla behaviour - the player's "map size" choice in the world
+        /// setup dialog is used verbatim, exactly as in an unmodded game.
+        /// </summary>
+        public bool UseClassicMapSize;
+
+        /// <summary>v7.0: gravship jump cooldown/charge durations (days, player adjustable).</summary>
         public int InterplanetaryCooldownDays = RBUGravshipJumpRules.DefaultInterplanetaryCooldownDays;
         public int InterstellarChargeDays = RBUGravshipJumpRules.DefaultInterstellarChargeDays;
         public int InterstellarCooldownDays = RBUGravshipJumpRules.DefaultInterstellarCooldownDays;
@@ -59,36 +60,17 @@ namespace RimBoundUniverse.RBUCore
 
         public override void ExposeData()
         {
-            Scribe_Values.Look(ref SizeMode, "RBU_SizeMode", (int)PlanetSizeMode.Random);
-
-            Scribe_Values.Look(ref Tier0Radius, "RBU_Tier0Radius", 60f);
-            Scribe_Values.Look(ref Tier0Subdivisions, "RBU_Tier0Sub", 8);
-            Scribe_Values.Look(ref Tier0Weight, "RBU_Tier0Weight", 9);
-            Scribe_Values.Look(ref Tier1Radius, "RBU_Tier1Radius", 80f);
-            Scribe_Values.Look(ref Tier1Subdivisions, "RBU_Tier1Sub", 9);
-            Scribe_Values.Look(ref Tier1Weight, "RBU_Tier1Weight", 9);
-            Scribe_Values.Look(ref Tier2Radius, "RBU_Tier2Radius", 100f);
-            Scribe_Values.Look(ref Tier2Subdivisions, "RBU_Tier2Sub", 10);
-            Scribe_Values.Look(ref Tier2Weight, "RBU_Tier2Weight", 5);
-            Scribe_Values.Look(ref Tier3Radius, "RBU_Tier3Radius", 120f);
-            Scribe_Values.Look(ref Tier3Subdivisions, "RBU_Tier3Sub", 10);
-            Scribe_Values.Look(ref Tier3Weight, "RBU_Tier3Weight", 1);
-
-            Scribe_Values.Look(ref MoonTier0Radius, "RBU_MoonTier0Radius", 40f);
-            Scribe_Values.Look(ref MoonTier0Subdivisions, "RBU_MoonTier0Sub", 7);
-            Scribe_Values.Look(ref MoonTier0Weight, "RBU_MoonTier0Weight", 3);
-            Scribe_Values.Look(ref MoonTier1Radius, "RBU_MoonTier1Radius", 50f);
-            Scribe_Values.Look(ref MoonTier1Subdivisions, "RBU_MoonTier1Sub", 8);
-            Scribe_Values.Look(ref MoonTier1Weight, "RBU_MoonTier1Weight", 4);
-            Scribe_Values.Look(ref MoonTier2Radius, "RBU_MoonTier2Radius", 60f);
-            Scribe_Values.Look(ref MoonTier2Subdivisions, "RBU_MoonTier2Sub", 9);
-            Scribe_Values.Look(ref MoonTier2Weight, "RBU_MoonTier2Weight", 3);
-
+            // v7.43: size keys (RBU_SizeMode, RBU_Tier*Radius/Sub/Weight,
+            // RBU_MoonTier*) are intentionally NOT scribed any more. Scribe skips
+            // unknown keys on load, so pre-7.43 settings files load cleanly with
+            // those values dropped - which is what "sizes moved to XML" means.
             Scribe_Values.Look(ref StarDensity, "RBU_StarDensity", UniverseSettings.DefaultStarDensity);
             Scribe_Values.Look(ref UniverseRadius, "RBU_UniverseRadius", UniverseSettings.DefaultCoordinateLimit);
             Scribe_Values.Look(ref MapScale, "RBU_MapScale", UniverseSettings.DefaultMapScale);
             Scribe_Values.Look(ref FactionAbsenceSteepness, "RBU_FactionAbsenceSteepness",
                 RBUPlanetFactions.DefaultSteepness);
+            Scribe_Values.Look(ref RespectRequiredFactionCount, "RBU_RespectRequiredFactionCount", false);
+            Scribe_Values.Look(ref UseClassicMapSize, "RBU_UseClassicMapSize", false);
 
             Scribe_Values.Look(ref InterplanetaryCooldownDays, "RBU_IPCooldownDays",
                 RBUGravshipJumpRules.DefaultInterplanetaryCooldownDays);
@@ -105,48 +87,18 @@ namespace RimBoundUniverse.RBUCore
         {
             Validate();
             // v4.9: all four tiers are always available; per-tier weight controls
-            // frequency, so the old allow/disable flags are no longer used.
-            PlanetSizeRules.Configure((PlanetSizeMode)SizeMode, new[] { true, true, true, true });
-            PlanetSizeRules.ConfigureSizes(
-                new[] { Tier0Radius, Tier1Radius, Tier2Radius, Tier3Radius },
-                new[] { Tier0Subdivisions, Tier1Subdivisions, Tier2Subdivisions, Tier3Subdivisions },
-                new[] { Tier0Weight, Tier1Weight, Tier2Weight, Tier3Weight });
-            MoonSizeRules.ConfigureSizes(
-                new[] { MoonTier0Radius, MoonTier1Radius, MoonTier2Radius },
-                new[] { MoonTier0Subdivisions, MoonTier1Subdivisions, MoonTier2Subdivisions },
-                new[] { MoonTier0Weight, MoonTier1Weight, MoonTier2Weight });
+            // v7.43: nothing to push into the size rules - sizes are XML defs now.
             UniverseSettings.Configure(StarDensity, UniverseRadius, MapScale);
+            // v7.42: push the faction toggle into the rule class that reads it.
+            RimBoundUniverse.RBUHarmony.RBUFactionRules.RespectRequiredCount = RespectRequiredFactionCount;
             RBUGravshipJumpRules.Configure(InterplanetaryCooldownDays, InterstellarChargeDays,
                 InterstellarCooldownDays, ChargeFailureCooldownDays);
         }
 
         public void Validate()
         {
-            if (SizeMode < (int)PlanetSizeMode.Random || SizeMode > (int)PlanetSizeMode.Vanilla)
-                SizeMode = (int)PlanetSizeMode.Random;
-
-            Tier0Radius = ClampF(Tier0Radius, 40f, 500f, 60f);
-            Tier1Radius = ClampF(Tier1Radius, 40f, 500f, 80f);
-            Tier2Radius = ClampF(Tier2Radius, 40f, 500f, 100f);
-            Tier3Radius = ClampF(Tier3Radius, 40f, 500f, 120f);
-            Tier0Subdivisions = ClampI(Tier0Subdivisions, 1, 11, 8);
-            Tier1Subdivisions = ClampI(Tier1Subdivisions, 1, 11, 9);
-            Tier2Subdivisions = ClampI(Tier2Subdivisions, 1, 11, 10);
-            Tier3Subdivisions = ClampI(Tier3Subdivisions, 1, 11, 10);
-            Tier0Weight = ClampI(Tier0Weight, 1, 1000, 9);
-            Tier1Weight = ClampI(Tier1Weight, 1, 1000, 9);
-            Tier2Weight = ClampI(Tier2Weight, 1, 1000, 5);
-            Tier3Weight = ClampI(Tier3Weight, 1, 1000, 1);
-
-            MoonTier0Radius = ClampF(MoonTier0Radius, 40f, 250f, 40f);
-            MoonTier1Radius = ClampF(MoonTier1Radius, 40f, 250f, 50f);
-            MoonTier2Radius = ClampF(MoonTier2Radius, 40f, 250f, 60f);
-            MoonTier0Subdivisions = ClampI(MoonTier0Subdivisions, 1, 11, 7);
-            MoonTier1Subdivisions = ClampI(MoonTier1Subdivisions, 1, 11, 8);
-            MoonTier2Subdivisions = ClampI(MoonTier2Subdivisions, 1, 11, 9);
-            MoonTier0Weight = ClampI(MoonTier0Weight, 1, 1000, 3);
-            MoonTier1Weight = ClampI(MoonTier1Weight, 1, 1000, 4);
-            MoonTier2Weight = ClampI(MoonTier2Weight, 1, 1000, 3);
+            // v7.43: no size validation - the values live in RBU_CelestialObjectSizeDef
+            // and are checked by its own ConfigErrors().
 
             // v6.0: a saved pre-v6.0 density (1%~10%) is a different semantic;
             // reset it rather than interpreting it as a per-coordinate chance.
@@ -180,21 +132,9 @@ namespace RimBoundUniverse.RBUCore
         }
 
         /// <summary>v6.28: restore all planet/moon size fields to canonical defaults.</summary>
-        public void ResetSizes()
-        {
-            SizeMode = (int)PlanetSizeMode.Random;
-
-            Tier0Radius = 60f; Tier0Subdivisions = 8; Tier0Weight = 9;
-            Tier1Radius = 80f; Tier1Subdivisions = 9; Tier1Weight = 9;
-            Tier2Radius = 100f; Tier2Subdivisions = 10; Tier2Weight = 5;
-            Tier3Radius = 120f; Tier3Subdivisions = 10; Tier3Weight = 1;
-
-            MoonTier0Radius = 40f; MoonTier0Subdivisions = 7; MoonTier0Weight = 3;
-            MoonTier1Radius = 50f; MoonTier1Subdivisions = 8; MoonTier1Weight = 4;
-            MoonTier2Radius = 60f; MoonTier2Subdivisions = 9; MoonTier2Weight = 3;
-
-            Apply();
-        }
+        // v7.43: ResetSizes() is gone - there are no size values left to reset.
+        // "Restore defaults" for sizes now means "use the XML defs as authored",
+        // which needs no action.
 
         private static float ClampF(float value, float min, float max, float fallback)
         {

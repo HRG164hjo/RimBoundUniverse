@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RimBoundUniverse.RBUCore;
+using RimBoundUniverse.RBUDefs;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -44,7 +45,6 @@ namespace RimBoundUniverse.RBUCavern
 
             BiomeDef rock = RBU_CavernUtility.RockBiome(layer);
             BiomeDef moss = RBU_CavernUtility.MossBiome(layer);
-            BiomeDef lake = RBU_CavernUtility.LakeBiome(layer);
             if (rock == null)
             {
                 RBULog.Warning("RBU caverns: no cavern biome available; layer left empty.");
@@ -89,8 +89,14 @@ namespace RimBoundUniverse.RBUCavern
                     : null;
                 if (chosen == null) chosen = tunnel[i] ? (moss ?? rock) : rock;
 
-                if (chosen == lake)
+                if (RBU_WaterRoleUtility.IsLakeLike(chosen))
                 {
+                    // v7.35: "is this a lake" is now a data question
+                    // (RBU_WaterRoleExtension.consideredLake) instead of the
+                    // hard-coded RBU_CavernSoaken comparison. A modded cavern
+                    // biome that declares the lake role gets the same carve
+                    // out, and if the pool has no lake-role biome at all the
+                    // layer simply stays dry instead of half-converted.
                     // Cavern lakes are the only water-covered cavern tiles.
                     tile.elevation = -8f - Mathf.Abs(macroValue) * 24f;
                     tile.hilliness = Hilliness.Flat;

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Zombieland's Zombies faction has requiredCountAtGameStart=1 and NO layer
+    restriction of its own. Its FactionDef carries:
+
+        requiredCountAtGameStart = 1
+        hidden = true
+        (no layerWhitelist, no layerBlacklist)
+
+    Vanilla's InitializeFactions creates requiredCountAtGameStart instances PER
+    PLANET LAYER (WorldGenStep_Factions.GenerateFresh runs once per layer), so on
+    a world with more than one layer this produces one Zombies faction per layer
+    instead of one per world. On Odyssey installs that surfaces as two entries
+    named "Zombies" in FactionManager.allFactions, which is visible in the
+    relations list and in faction debug output.
+
+    CanExistOnLayer's rules are:
+        if (!f.layerWhitelist.NullOrEmpty() || !layer.IsRootSurface)
+            return f.layerWhitelist.Contains(layer.Def);
+        return true;
+
+    Pinning the whitelist to Surface therefore means:
+      - Surface (IsRootSurface): whitelist is non-empty, contains Surface -> true
+      - any other layer (Orbit, RBU shells, moons): Contains fails -> false
+    which is exactly "one zombie faction per world".
+
+    Why a whitelist and not a blacklist: a blacklist would still let Zombies
+    spawn on every future layer any mod adds; the whitelist caps it at the
+    surface no matter how many layers exist.
+
+    This does not touch existing saves. A world that already has two Zombies
+    factions keeps them until the duplicate records are cleaned up separately -
+    see the notes handed off with this patch.
+  -->
+
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Zombieland</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+
+        <!-- Guard against double-patching if Zombieland ever ships its own list. -->
+        <li Class="PatchOperationConditional">
+          <xpath>/Defs/FactionDef[defName="Zombies"]/layerWhitelist</xpath>
+          <nomatch Class="PatchOperationAdd">
+            <xpath>/Defs/FactionDef[defName="Zombies"]</xpath>
+            <value>
+              <layerWhitelist>
+                <li>Surface</li>
+              </layerWhitelist>
+            </value>
+          </nomatch>
+        </li>
+
+      </operations>
+    </match>
+  </Operation>
+
+</Patch>

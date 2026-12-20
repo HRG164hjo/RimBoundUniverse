@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Air -->
+  <!-- EN: air -->
+  <RBU_Air.label>空气</RBU_Air.label>
+  <!-- RBU_FloatingPlatform -->
+  <!-- EN: floating platform -->
+  <RBU_FloatingPlatform.label>浮空平台</RBU_FloatingPlatform.label>
+</LanguageData>

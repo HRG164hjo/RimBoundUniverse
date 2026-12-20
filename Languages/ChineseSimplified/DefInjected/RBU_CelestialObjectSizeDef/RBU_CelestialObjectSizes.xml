@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_MoonSize_Large -->
+  <!-- EN: large moon -->
+  <RBU_MoonSize_Large.label>大型卫星</RBU_MoonSize_Large.label>
+  <!-- RBU_MoonSize_Medium -->
+  <!-- EN: medium moon -->
+  <RBU_MoonSize_Medium.label>中型卫星</RBU_MoonSize_Medium.label>
+  <!-- RBU_MoonSize_Small -->
+  <!-- EN: small moon -->
+  <RBU_MoonSize_Small.label>小型卫星</RBU_MoonSize_Small.label>
+  <!-- RBU_PlanetSize_Huge -->
+  <!-- EN: huge planet -->
+  <RBU_PlanetSize_Huge.label>巨型</RBU_PlanetSize_Huge.label>
+  <!-- RBU_PlanetSize_Large -->
+  <!-- EN: large planet -->
+  <RBU_PlanetSize_Large.label>大型</RBU_PlanetSize_Large.label>
+  <!-- RBU_PlanetSize_Medium -->
+  <!-- EN: medium planet -->
+  <RBU_PlanetSize_Medium.label>中型</RBU_PlanetSize_Medium.label>
+  <!-- RBU_PlanetSize_Small -->
+  <!-- EN: small planet -->
+  <RBU_PlanetSize_Small.label>小型</RBU_PlanetSize_Small.label>
+</LanguageData>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_LandingSite -->
+  <!-- EN: gravship landing site -->
+  <RBU_LandingSite.label>着陆点</RBU_LandingSite.label>
+  <!-- EN: A temporary gravship landing site. -->
+  <RBU_LandingSite.description>逆重飞船临时停靠点</RBU_LandingSite.description>
+</LanguageData>

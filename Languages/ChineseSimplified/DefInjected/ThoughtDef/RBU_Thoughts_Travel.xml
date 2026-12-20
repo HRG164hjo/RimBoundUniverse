@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_LostContactAfterJump -->
+  <RBU_LostContactAfterJump.stages.lost_contact_after_the_jump.label>失去联系</RBU_LostContactAfterJump.stages.lost_contact_after_the_jump.label>
+  <RBU_LostContactAfterJump.stages.lost_contact_after_the_jump.description>我熟识的人被留在了我们离开的那个星球，不知道以后还能不能见到他们。</RBU_LostContactAfterJump.stages.lost_contact_after_the_jump.description>
+  
+  <RBU_GetRidOfRival.stages.get_rid_of_rival.label>摆脱眼中钉</RBU_GetRidOfRival.stages.get_rid_of_rival.label>
+  <RBU_GetRidOfRival.stages.get_rid_of_rival.description>再您妈的见！抱着你们的破烂吃大粪去吧！</RBU_GetRidOfRival.stages.get_rid_of_rival.description>
+</LanguageData>

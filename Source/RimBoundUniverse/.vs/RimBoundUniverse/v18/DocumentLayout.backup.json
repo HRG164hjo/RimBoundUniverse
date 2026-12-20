@@ -3,12 +3,12 @@
   "WorkspaceRootPath": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbumod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|solutionrelative:rbumod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbucore\\universestore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|solutionrelative:rbucore\\universestore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbucore\\universesettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|solutionrelative:rbucore\\universesettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbumod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|solutionrelative:rbumod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -23,30 +23,33 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "RBUMod.cs",
-              "DocumentMoniker": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUMod.cs",
-              "RelativeDocumentMoniker": "RBUMod.cs",
-              "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUMod.cs",
-              "RelativeToolTip": "RBUMod.cs",
-              "ViewState": "AgIAACUAAAAAAAAAAAD4v0gAAABCAAAAAAAAAA==",
+              "Title": "UniverseStore.cs",
+              "DocumentMoniker": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUCore\\UniverseStore.cs",
+              "RelativeDocumentMoniker": "RBUCore\\UniverseStore.cs",
+              "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUCore\\UniverseStore.cs",
+              "RelativeToolTip": "RBUCore\\UniverseStore.cs",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAwwGwAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T16:20:43.929Z",
+              "WhenOpened": "2026-12-09T02:39:36.278Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "UniverseSettings.cs",
-              "DocumentMoniker": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUCore\\UniverseSettings.cs",
-              "RelativeDocumentMoniker": "RBUCore\\UniverseSettings.cs",
-              "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUCore\\UniverseSettings.cs",
-              "RelativeToolTip": "RBUCore\\UniverseSettings.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAvAAAAAAAAAA==",
+              "Title": "RBUMod.cs",
+              "DocumentMoniker": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUMod.cs",
+              "RelativeDocumentMoniker": "RBUMod.cs",
+              "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUMod.cs",
+              "RelativeToolTip": "RBUMod.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T16:20:01.562Z",
-              "EditorCaption": "",
+              "WhenOpened": "2026-12-04T16:20:43.929Z",
               "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
             },
             {
               "$type": "Bookmark",

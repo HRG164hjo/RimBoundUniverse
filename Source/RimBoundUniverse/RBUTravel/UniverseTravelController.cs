@@ -67,9 +67,12 @@ namespace RimBoundUniverse.RBUTravel
 
         private static int DestinationMapSize()
         {
+            // v7.44: same rule as the builder - body size unless classic mode.
+            int rbuSize = RBU_MapSizeRules.ResolveCurrentMapSize();
+            if (rbuSize > 0) return UnityEngine.Mathf.Clamp(rbuSize, 150, 500);
             GameInitData data = Current.Game != null ? Current.Game.InitData : null;
             int size = data != null ? data.mapSize : 250;
-            return UnityEngine.Mathf.Clamp(size, 200, 350);
+            return UnityEngine.Mathf.Clamp(size, 150, 500);
         }
 
         /// <summary>v7.0: set by the jump executor so CaptureManifest can attach
@@ -369,6 +372,20 @@ namespace RimBoundUniverse.RBUTravel
             GameComponent_UniverseAnchor.PendingAbsentFactions.Clear();
             if (anchor == null || anchor.Universe == null) return;
 
+            // Same rule as Page_RBUCreateWorld.BuildUniverseFactions: a planet with no
+            // RBU_WorldTypeDef is generated with vanilla faction rules. Leaving the name list
+            // empty makes TakePendingFactionDefs return null, which hands GenerateWorld its
+            // "factions == null" path - the only path where requiredCountAtGameStart is honoured,
+            // so Mechanoid and the ancient factions exist. Passing a roster instead replaced that
+            // with "one faction per def from RBU's filtered list", and RBU's list drops hidden
+            // defs, which is exactly Mechanoid / Ancients / AncientsHostile.
+            if (string.IsNullOrEmpty(RBUWorldGenContext.WorldTypeDefName))
+            {
+                RBULog.Message("[RBU] " + planetId +
+                               " has no RBU_WorldTypeDef; destination keeps vanilla faction generation.");
+                return;
+            }
+
             List<RBUPlanetFactions.Slot> slots =
                 RBUPlanetFactionRoster.SlotsFor(anchor.Universe, null);
             RBUPlanetFactions.Selection selection = RBUPlanetFactionRoster.Resolve(planetId, slots);
@@ -412,8 +429,31 @@ namespace RimBoundUniverse.RBUTravel
                 // v7.13: belt-and-braces - never hand a player faction def to
                 // WorldGenerator.GenerateWorld, regardless of where the roster
                 // came from (universe file, legacy defName list, debug action).
-                if (def != null && !def.isPlayer && !result.Contains(def)) result.Add(def);
+                if (def == null || def.isPlayer || result.Contains(def)) continue;
+                // v7.41: same world-type gate as RBUPlanetFactionRoster.PresentDefs.
+                // This list goes straight into WorldGenerator.GenerateWorld, whose
+                // InitializeFactions shortcut never reaches the CanExistOnLayer
+                // Validator, so nothing else would reject a too-low-tech faction
+                // on a Spacer-only world.
+                if (!RimBoundUniverse.RBUHarmony.RBUFactionRules.Allows(def)) continue;
+                // v7.49: same hidden exclusion as RBUPlanetFactionRoster.WorldGenDefs.
+                // A hidden def owns no settlement, but vanilla's InitializeFactions
+                // shortcut still creates a faction for it and calls
+                // RandomSettlementTileFor, which fails once per layer per def and
+                // floods the log - the exact bug observed on the Barren planet.
+                //
+                // Never drop a def vanilla REQUIRES at game start (Mechanoid, Ancients,
+                // AncientsHostile are hidden=true AND requiredCountAtGameStart=1).
+                // Dropping those removed the mechanoid hive and both ancient factions from
+                // every generated planet. They are meant to be hidden and settlement-less,
+                // so the settle-spam this filter exists for does not apply to them.
+                if (def.hidden && def.requiredCountAtGameStart <= 0) continue;
+                result.Add(def);
             }
+            // v7.42: same requiredCountAtGameStart append as PresentDefs.
+            List<FactionDef> required = RimBoundUniverse.RBUHarmony.RBUFactionRules.RequiredDefs();
+            for (int i = 0; i < required.Count; i++)
+                if (!result.Contains(required[i])) result.Add(required[i]);
             names.Clear();
             return result.Count > 0 ? result : null;
         }

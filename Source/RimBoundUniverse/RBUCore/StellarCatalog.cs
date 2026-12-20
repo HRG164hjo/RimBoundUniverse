@@ -285,7 +285,15 @@ namespace RimBoundUniverse.RBUCore
             ulong moonSeed = UniverseIds.MoonSeed(planetSeed, moonIndex);
             string moonId = UniverseIds.MoonId(planetSeed, moonIndex);
             PlanetSize size = MoonSizeRules.Pick(moonId);
-            bool habitable = MoonSizeRules.IsHabitable(moonId, size.Label);
+            // v7.43: habitability no longer comes from the size label. It used to
+            // be "Small Moon = always vacuum, Medium = 34%, Large = 67%", which
+            // broke as soon as size labels became arbitrary XML data. It is now an
+            // independent deterministic roll on the moon id, keeping the same 40%
+            // overall rate the old 3:4:3 tiers produced (0*3/10 + 0.34*4/10 +
+            // 0.67*3/10 = 0.337), rounded to 34%. ApplyMoonTypes still has the
+            // final say: a moon only counts as habitable if the world type it rolls
+            // agrees, so this is an input, not the verdict.
+            bool habitable = (UniverseIds.Hash64("RBU:MOON:HAB:" + moonId) % 100UL) < 34UL;
             ulong terrainHash = UniverseIds.Hash64("RBU:MOONTERRAIN:" + moonId);
             string systemName = RBUNames.SystemName(systemId);
 

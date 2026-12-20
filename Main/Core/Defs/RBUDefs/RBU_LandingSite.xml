@@ -11,13 +11,7 @@
     <treatAsPlayerHome>true</treatAsPlayerHome>
     <selectable>false</selectable>
     <expandingIcon>false</expandingIcon>
-    <!-- v7.11: Base_Faction runs the "Settlement" genstep, which builds a
-         full NPC faction base on any (even empty) landing tile. A gravship
-         landing map is a player map: use the same generator as a colony. -->
     <mapGenerator>Base_Player</mapGenerator>
-    <!-- Without a texture WorldObjectDef.Material is null and the world-object
-         draw layer logs "World object RBU_LandingSiteMapParent ... returned
-         null material." once per object, every time the layer regenerates. -->
     <texture>World/WorldObjects/TribalSettlement</texture>
   </WorldObjectDef>
 </Defs>

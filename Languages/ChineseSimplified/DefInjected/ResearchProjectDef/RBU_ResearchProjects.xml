@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_ImpassableHabitat -->
+  <!-- EN: impassable habitat -->
+  <RBU_ImpassableHabitat.label>绝境居所</RBU_ImpassableHabitat.label>
+  <!-- EN: Prefabricated floating and cliff-side habitats. Once superior passibility is known, colonies can be founded and structures built on water and impassable mountain terrain. -->
+  <RBU_ImpassableHabitat.description>通过应用更先进的工具和建造技术，殖民者们可以在以前无法定居的区域定居。</RBU_ImpassableHabitat.description>
+  <!-- RBU_SuperiorPassibility -->
+  <!-- EN: superior passibility -->
+  <RBU_SuperiorPassibility.label>卓越通行科技</RBU_SuperiorPassibility.label>
+  <!-- EN: Engineer amphibious traversal and cliff-scaling gear. Colonists and caravans can cross open water and impassable mountain tiles on the world map. -->
+  <RBU_SuperiorPassibility.description>通过应用更先进的装备，殖民者们可以跋山涉水，通过此前无法通行的地区。</RBU_SuperiorPassibility.description>
+</LanguageData>

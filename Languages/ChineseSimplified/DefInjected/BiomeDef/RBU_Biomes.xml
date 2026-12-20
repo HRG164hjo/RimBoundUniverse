@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_RockyMoonZone -->
+  <!-- EN: rocky moon surface -->
+  <RBU_RockyMoonZone.label>岩质月面</RBU_RockyMoonZone.label>
+  <!-- EN: Airless, impact-scarred lunar ground. The surface is entirely Vacstone rock with no arable soil of any kind. -->
+  <RBU_RockyMoonZone.description>没有空气的真空岩月球表面，除了撞击坑之外什么都没有。</RBU_RockyMoonZone.description>
+  <!-- EN: This zone has no atmosphere and no arable ground. -->
+  <RBU_RockyMoonZone.settleWarning>这片区域没有可供呼吸的大气。</RBU_RockyMoonZone.settleWarning>
+  <!-- RBU_SandyMoonZone -->
+  <!-- EN: sandy moon surface -->
+  <RBU_SandyMoonZone.label>砂质月面</RBU_SandyMoonZone.label>
+  <!-- EN: A moon surface area with various rock types, bare rock and sand pits covers the surface of this area. -->
+  <RBU_SandyMoonZone.description>存在多种岩石的月面区域，裸露的岩石和沙坑遍布这片区域的地表。</RBU_SandyMoonZone.description>
+  <!-- EN: This zone has no atmosphere and no arable ground. -->
+  <RBU_SandyMoonZone.settleWarning>这片区域没有可供呼吸的大气。</RBU_SandyMoonZone.settleWarning>
+  <!-- RBU_SoilyMoonZone -->
+  <!-- EN: soily moon surface -->
+  <RBU_SoilyMoonZone.label>土壤月面</RBU_SoilyMoonZone.label>
+  <!-- EN: Lunar regolith mixed with genuine arable soil. Rock types are unrestricted, and the ground supports crops and vegetation. -->
+  <RBU_SoilyMoonZone.description>一片拥有可耕种土壤的月面区域，如果掌握了合适的技术，就可以在这片区域种植各种作物。</RBU_SoilyMoonZone.description>
+</LanguageData>

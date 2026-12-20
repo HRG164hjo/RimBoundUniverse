@@ -34,8 +34,8 @@
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -83,8 +83,8 @@
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -119,8 +119,8 @@
       <li><layer>Orbit</layer></li>
       <li><layer>RBU_Atmosphere</layer></li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-50</temperatureOffsetMin>
+    <temperatureOffsetMax>-30</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -195,7 +195,7 @@
       <li><layer>Orbit</layer></li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>-20</temperatureOffsetMin>
-    <temperatureOffsetMax>0</temperatureOffsetMax>
+    <temperatureOffsetMax>20</temperatureOffsetMax>
     <minTechLevelHabitat>Spacer</minTechLevelHabitat>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -223,8 +223,8 @@
       <li><layer>RBU_Atmosphere</layer></li>
       <li><layer>Orbit</layer></li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Atmosphere</li>

@@ -1,10 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <BiomeDef>
     <defName>RBU_CavernRock</defName>
     <label>rocky cavern</label>
-    <description>Bare, airless-feeling rock deep under the surface. Dust, scree and old roof-fall, with no soil worth farming.</description>
-    <settleWarning>There is no arable ground here; bring everything you need.</settleWarning>
+    <description>Tunnels though large bare rocks, almost no signs of life.</description>
     <workerClass>RimBoundUniverse.RBUCavern.BiomeWorker_RBUCavern</workerClass>
     <texture>Terrain/Surfaces/SoftSand</texture>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
@@ -46,8 +45,7 @@
   <BiomeDef>
     <defName>RBU_CavernMoss</defName>
     <label>mossy cavern</label>
-    <description>Damp cave floor where seep water feeds pale moss and fungus mats. Thin soil, but edible growth and forage.</description>
-    <settleWarning>Damp and dark; the moss is edible but the ground is poor.</settleWarning>
+    <description>Dark moisure caverns, barely has rick soil, but do has lots of cavern plants.</description>
     <workerClass>RimBoundUniverse.RBUCavern.BiomeWorker_RBUCavern</workerClass>
     <texture>Terrain/Surfaces/Mossy</texture>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
@@ -56,12 +54,8 @@
     <forageability>0.3</forageability>
     <foragedFood>RawFungus</foragedFood>
     <wildPlantRegrowDays>20</wildPlantRegrowDays>
-    <!-- Glowforest-style: cave plants roll as ordinary plants instead of  -->
-    <!-- being squashed by cavePlantWeight, which is why a cave biome needs -->
-    <!-- this flag to grow a normal-looking fungal carpet.                -->
     <wildPlantsAreCavePlants>true</wildPlantsAreCavePlants>
     <wildPlantsCareAboutLocalFertility>true</wildPlantsCareAboutLocalFertility>
-    <!-- Core-only fungal flora, so this file stays loadable without Odyssey. -->
     <wildPlants>
       <Bryolux>0.8</Bryolux>
       <Glowstool>0.6</Glowstool>
@@ -95,11 +89,6 @@
       </li>
       <li>
         <terrain>Soil</terrain>
-        <min>0.5</min>
-        <max>0.85</max>
-      </li>
-      <li>
-        <terrain>SoilRich</terrain>
         <min>0.85</min>
         <max>999</max>
       </li>
@@ -109,9 +98,15 @@
   <BiomeDef>
     <defName>RBU_CavernSoaken</defName>
     <label>soaken cavern</label>
-    <description>Standing black water filling the lowest chambers of the cave system. Cold, still and lit only by whatever you bring.</description>
-    <settleWarning>Open water; there is nothing to build on out here.</settleWarning>
+    <description>Wet low caverns with still water, but seems there's not any signals of life.</description>
     <workerClass>RimBoundUniverse.RBUCavern.BiomeWorker_RBUCavern</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredLake>true</consideredLake>
+        <coastalLakeDeepTerrain>WaterDeep</coastalLakeDeepTerrain>
+        <coastalLakeShallowTerrain>WaterShallow</coastalLakeShallowTerrain>
+      </li>
+    </modExtensions>
     <texture>Terrain/Surfaces/WaterShallowRamp</texture>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
     <animalDensity>0</animalDensity>
@@ -147,4 +142,5 @@
       <li>Animals</li>
     </preventGenSteps>
   </BiomeDef>
-</Defs>
+
+  </Defs>

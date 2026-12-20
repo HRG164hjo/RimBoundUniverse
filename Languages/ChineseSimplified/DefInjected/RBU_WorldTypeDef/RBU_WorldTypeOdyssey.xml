@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_World_Glowforest -->
+  <!-- EN: glowing terrestrial -->
+  <RBU_World_Glowforest.label>荧光地域</RBU_World_Glowforest.label>
+  <!-- RBU_World_Grassland -->
+  <!-- EN: grassland terrestrial -->
+  <RBU_World_Grassland.label>草原地域</RBU_World_Grassland.label>
+  <!-- RBU_World_LavaHell -->
+  <!-- EN: lava hell -->
+  <RBU_World_LavaHell.label>熔洋地狱</RBU_World_LavaHell.label>
+  <!-- RBU_World_Scarlands -->
+  <!-- EN: scarlands -->
+  <RBU_World_Scarlands.label>焦痕废土</RBU_World_Scarlands.label>
+</LanguageData>

@@ -8,3 +8,4 @@ C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\Rim
 C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.pdb
 C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\ref\RimBoundUniverse.dll
 C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBound.61AA2C3A.Up2Date
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Source\RimBoundUniverse\obj\Debug\RimBoundUniverse.sourcelink.json

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<LanguageData>
-  <RecipeDef>
-    <RBU_MakeGravEngine.description>用超科技部件制造一台重力引擎。成品处于卸载状态，可直接安放在重力船基座上。</RBU_MakeGravEngine.description>
-    <RBU_MakeGravEngine.label>制造重力引擎</RBU_MakeGravEngine.label>
-  </RecipeDef>
-</LanguageData>

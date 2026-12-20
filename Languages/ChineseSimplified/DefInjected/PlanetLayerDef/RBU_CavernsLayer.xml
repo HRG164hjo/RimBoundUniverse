@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Caverns -->
+  <!-- EN: caverns -->
+  <RBU_Caverns.label>洞穴</RBU_Caverns.label>
+  <!-- EN: underground -->
+  <RBU_Caverns.elevationString>地下</RBU_Caverns.elevationString>
+  <!-- EN: in the -->
+  <RBU_Caverns.gerundLabel>在</RBU_Caverns.gerundLabel>
+  <!-- EN: View locations inside this world's cave systems. -->
+  <RBU_Caverns.viewGizmoTooltip>查看这颗星球的地下洞穴系统中的地点。</RBU_Caverns.viewGizmoTooltip>
+</LanguageData>

@@ -130,6 +130,16 @@ namespace RimBoundUniverse.RBUDefs
         /// <summary>v6.5: per-layer biome pools. Per-layer wins over allowedBiomes.</summary>
         public List<RBU_LayerBiomeEntry> allowedBiomesByLayer = new List<RBU_LayerBiomeEntry>();
         public List<string> bannedBiomes = new List<string>();
+
+        /// <summary>
+        /// v7.35: pin this WorldType's biome layout instead of rolling it from
+        /// the planet seed. Leave it unset for the normal 95/5 roll between
+        /// ClimateNormal and TileHash. Valid values are ClimateNormal and
+        /// TileHash; VanillaPure is not accepted because "no RBU rule" is
+        /// expressed by not declaring a pool at all (see ToData, which logs
+        /// and ignores it).
+        /// </summary>
+        public string forcedWorldGenMode;
         public int temperatureOffsetMin;
         public int temperatureOffsetMax;
         public int rainfallShift;
@@ -197,6 +207,7 @@ namespace RimBoundUniverse.RBUDefs
                 }
             }
             if (bannedBiomes != null) data.BannedBiomes.AddRange(bannedBiomes);
+            data.ForcedWorldGenMode = ParseForcedMode(forcedWorldGenMode, defName);
             if (disallowedFaction != null)
                 foreach (FactionDef def in disallowedFaction)
                     if (def != null) data.DisallowedFactions.Add(def.defName);
@@ -206,6 +217,25 @@ namespace RimBoundUniverse.RBUDefs
             if (requiredPlanetLayers != null) data.RequiredPlanetLayers.AddRange(requiredPlanetLayers);
             if (gameConditionDefs != null) data.GameConditionDefs.AddRange(gameConditionDefs);
             return data;
+        }
+
+        /// <summary>
+        /// v7.35: an unknown mode is a typo in XML, not a crash. Log it (Defs
+        /// are converted once at startup, so this cannot spam) and fall back to
+        /// the seeded roll so the world still generates.
+        /// </summary>
+        private static RBU_BiomeDistributionMode? ParseForcedMode(string text, string owner)
+        {
+            if (string.IsNullOrEmpty(text)) return null;
+            string trimmed = text.Trim();
+            if (string.Equals(trimmed, "ClimateNormal", StringComparison.OrdinalIgnoreCase))
+                return RBU_BiomeDistributionMode.ClimateNormal;
+            if (string.Equals(trimmed, "TileHash", StringComparison.OrdinalIgnoreCase))
+                return RBU_BiomeDistributionMode.TileHash;
+            RBULog.Warning("RBU_WorldTypeDef '" + owner + "' declares forcedWorldGenMode='" + trimmed +
+                           "'; only ClimateNormal and TileHash are valid. The planet will use the " +
+                           "normal seeded roll instead.");
+            return null;
         }
     }
 

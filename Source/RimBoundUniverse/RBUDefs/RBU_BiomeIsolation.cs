@@ -112,9 +112,18 @@ namespace RimBoundUniverse.RBUDefs
         /// delegate scoring to it. Cached - worker creation must not happen per
         /// tile. Returns null when the name is unknown, in which case the
         /// caller falls back to the fixed score.
+        ///
+        /// v7.35: a MISS is no longer cached. Caching the null made the result
+        /// depend on load order: if the first planet happened to generate
+        /// before the target mod's assembly was resolvable (or a conditional
+        /// patch had not run yet), every later planet kept the fallback score
+        /// for the rest of the process. Only a successful resolution is
+        /// memoised now, and the failure is reported once per name.
         /// </summary>
         private static readonly Dictionary<string, BiomeWorker> VanillaWorkerCache =
             new Dictionary<string, BiomeWorker>(StringComparer.Ordinal);
+        private static readonly HashSet<string> ReportedWorkerMisses =
+            new HashSet<string>(StringComparer.Ordinal);
 
         public static BiomeWorker VanillaWorker(string typeName)
         {
@@ -127,18 +136,33 @@ namespace RimBoundUniverse.RBUDefs
             {
                 Type type = GenTypes.GetTypeInAnyAssembly(typeName);
                 if (type != null && typeof(BiomeWorker).IsAssignableFrom(type))
+                {
                     created = (BiomeWorker)Activator.CreateInstance(type);
+                    VanillaWorkerCache[typeName] = created;
+                }
+                else if (type == null)
+                {
+                    ReportMiss(typeName, "no type with that name is loaded");
+                }
                 else
-                    RBULog.Warning("RBU_RestrictedBiomeConfig.deferToVanillaWorker: unknown " +
-                                   "BiomeWorker type '" + typeName + "'; using fixedReturnScore.");
+                {
+                    ReportMiss(typeName, "type is not a BiomeWorker (base is '" + type.BaseType + "')");
+                }
             }
             catch (Exception ex)
             {
-                RBULog.Warning("RBU_RestrictedBiomeConfig.deferToVanillaWorker failed for '" +
-                               typeName + "': " + ex.Message);
+                ReportMiss(typeName, ex.Message);
             }
-            VanillaWorkerCache[typeName] = created;
             return created;
+        }
+
+        private static void ReportMiss(string typeName, string reason)
+        {
+            if (!ReportedWorkerMisses.Add(typeName)) return;
+            RBULog.Warning("RBU_RestrictedBiomeConfig.deferToVanillaWorker: cannot use '" +
+                           typeName + "' (" + reason + "); that biome will score with " +
+                           "fixedReturnScore instead. This is retried on the next world type " +
+                           "that asks for it.");
         }
 
         /// <summary>The score this biome reports when it is allowed to spawn.</summary>

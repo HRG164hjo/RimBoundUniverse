@@ -36,8 +36,8 @@
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -73,7 +73,7 @@
       <li><layer>Orbit</layer></li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>-5</temperatureOffsetMin>
-    <temperatureOffsetMax>12</temperatureOffsetMax>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>1</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -98,8 +98,8 @@
       <li>
         <layer>Surface</layer>
         <biomes>
-          <li><def>Desert</def><weightRange>(2.5,7.5)</weightRange></li>
-          <li><def>AridShrubland</def><weightRange>(2,6)</weightRange></li>
+          <li><def>Desert</def><weightRange>(3.5,7.5)</weightRange></li>
+          <li><def>AridShrubland</def><weightRange>(3,6)</weightRange></li>
           <li><def>TemperateForest</def><weightRange>(0.5,1.5)</weightRange></li>
           <li><def>Ocean</def><weightRange>(1,3)</weightRange></li>
         </biomes>
@@ -112,11 +112,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>5</temperatureOffsetMin>
-    <temperatureOffsetMax>20</temperatureOffsetMax>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <rainfallShift>-1</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -158,11 +159,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-30</temperatureOffsetMin>
-    <temperatureOffsetMax>-12</temperatureOffsetMax>
+    <temperatureOffsetMin>-20</temperatureOffsetMin>
+    <temperatureOffsetMax>0</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Caverns</li>
@@ -198,8 +200,8 @@
       <li><layer>RBU_Atmosphere</layer></li>
       <li><layer>Orbit</layer></li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-30</temperatureOffsetMin>
-    <temperatureOffsetMax>-12</temperatureOffsetMax>
+    <temperatureOffsetMin>-20</temperatureOffsetMin>
+    <temperatureOffsetMax>0</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Atmosphere</li>
@@ -212,7 +214,7 @@
     <label>volcanic terrestrial</label>
     <worldKind>Planet</worldKind>
     <tier>4</tier>
-    <habitable>false</habitable>
+    <habitable>true</habitable>
     <allowedBiomes>
       <li><def>ExtremeDesert</def><weightRange>(1.25,3.75)</weightRange></li>
       <li><def>Desert</def><weightRange>(1.25,3.75)</weightRange></li>
@@ -231,7 +233,7 @@
           <li><def>RBU_LavaOcean</def><weightRange>(0.5,1.5)</weightRange></li>
         </biomes>
       </li>
-      <li><layer>RBU_Atmosphere</layer></li>
+      <li><layer>RBU_VacuumAtmosphere</layer></li>
       <li><layer>Orbit</layer></li>
       <li>
         <layer>RBU_Caverns</layer>
@@ -239,6 +241,7 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
@@ -246,13 +249,13 @@
       <li>Ocean</li>
       <li>Swamp</li>
     </bannedBiomes>
-    <temperatureOffsetMin>20</temperatureOffsetMin>
-    <temperatureOffsetMax>45</temperatureOffsetMax>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>20</temperatureOffsetMax>
     <rainfallShift>-1</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Caverns</li>
-      <li>RBU_Atmosphere</li>
+      <li>RBU_VacuumAtmosphere</li>
       <li>Orbit</li>
     </requiredPlanetLayers>
   </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
@@ -262,7 +265,7 @@
     <label>desert terrestrial</label>
     <worldKind>Planet</worldKind>
     <tier>4</tier>
-    <habitable>false</habitable>
+    <habitable>true</habitable>
     <allowedBiomes>
       <li><def>ExtremeDesert</def><weightRange>(2.5,7.5)</weightRange></li>
       <li><def>Desert</def><weightRange>(1.5,4.5)</weightRange></li>
@@ -287,11 +290,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>0</temperatureOffsetMin>
-    <temperatureOffsetMax>20</temperatureOffsetMax>
+    <temperatureOffsetMax>10</temperatureOffsetMax>
     <minTechLevelHabitat>Spacer</minTechLevelHabitat>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -324,14 +328,13 @@
       <li>
         <layer>RBU_Caverns</layer>
         <biomes>
-          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>-20</temperatureOffsetMin>
-    <temperatureOffsetMax>40</temperatureOffsetMax>
+    <temperatureOffsetMax>20</temperatureOffsetMax>
     <minTechLevelHabitat>Spacer</minTechLevelHabitat>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -374,11 +377,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Caverns</li>
@@ -417,10 +421,11 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
     <temperatureOffsetMax>10</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
@@ -462,11 +467,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMin>-5</temperatureOffsetMin>
+    <temperatureOffsetMax>5</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Caverns</li>
@@ -507,11 +513,12 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>-10</temperatureOffsetMin>
-    <temperatureOffsetMax>10</temperatureOffsetMax>
+    <temperatureOffsetMax>0</temperatureOffsetMax>
     <requiredPlanetLayers>
       <li>Surface</li>
       <li>RBU_Caverns</li>
@@ -543,14 +550,13 @@
       <li>
         <layer>RBU_Caverns</layer>
         <biomes>
-          <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
+          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
     <temperatureOffsetMin>-40</temperatureOffsetMin>
-    <temperatureOffsetMax>-20</temperatureOffsetMax>
+    <temperatureOffsetMax>40</temperatureOffsetMax>
     <minTechLevelHabitat>Spacer</minTechLevelHabitat>
     <requiredPlanetLayers>
       <li>Surface</li>

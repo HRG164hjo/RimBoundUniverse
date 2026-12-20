@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    v7.50: mark WNA's two factions as universe-global.
+
+    Both are ALSO in RBUGlobalFactions' built-in list (see RBU_GlobalFaction.cs),
+    and that list is what actually guarantees the behaviour:
+
+      - this patch is skipped entirely when WNA is absent, because WNA is an
+        optional dependency of RBU rather than a required one;
+      - a def that does not exist cannot receive a ModExtension, so an XML-only
+        mark would silently stop working the moment a player drops WNA while the
+        C# side kept working.
+
+    So this XML is the DECLARATIVE record - readable, discoverable, and it keeps
+    working if the built-in list is ever trimmed. The C# list is the guarantee.
+
+    If you add a global faction from your own mod, copy this pattern (or drop the
+    FindMod wrapper and mark the def directly). No RBU code change is needed.
+  -->
+
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <!-- HasActiveModWithName matches the mod's <name> EXACTLY. -->
+      <li>WNA - Whelingnorther Alliance</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+
+        <!-- WNA_FactionWNA: the alliance proper, shared by every planet. -->
+        <li Class="PatchOperationAddModExtension">
+          <xpath>/Defs/FactionDef[defName="WNA_FactionWNA"]</xpath>
+          <value>
+            <li Class="RimBoundUniverse.RBUFaction.RBU_GlobalFaction">
+              <reason>WNA alliance: one instance across the whole universe.</reason>
+            </li>
+          </value>
+        </li>
+
+        <!-- WNA_FactionPCC: the PCC branch, likewise universe-wide. -->
+        <li Class="PatchOperationAddModExtension">
+          <xpath>/Defs/FactionDef[defName="WNA_FactionPCC"]</xpath>
+          <value>
+            <li Class="RimBoundUniverse.RBUFaction.RBU_GlobalFaction">
+              <reason>PCC branch: one instance across the whole universe.</reason>
+            </li>
+          </value>
+        </li>
+
+      </operations>
+    </match>
+  </Operation>
+
+  <!--
+    v7.51: additional global factions, each guarded independently by its own
+    FindMod so one absent mod never disables the others.
+
+    The mods are matched by their <name> (HasActiveModWithName compares
+    mod.Name exactly, not the packageId). Keep that in mind when adding entries:
+    a packageId here silently never matches.
+
+    Nothing is hard-coded in C# for these three - the extension alone is enough.
+  -->
+
+  <!-- Vanilla Races Expanded - Archon: Archotech-tier hidden faction. -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Vanilla Races Expanded - Archon</li>
+    </mods>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>/Defs/FactionDef[defName="VRE_Archons"]</xpath>
+      <value>
+        <li Class="RimBoundUniverse.RBUFaction.RBU_GlobalFaction">
+          <reason>VRE Archons: one instance across the whole universe.</reason>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <!-- Cinders of the Embergarden: hidden Archotech-tier hostile source. -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Cinders of the Embergarden</li>
+    </mods>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>/Defs/FactionDef[defName="Cinder_ESDSP"]</xpath>
+      <value>
+        <li Class="RimBoundUniverse.RBUFaction.RBU_GlobalFaction">
+          <reason>Cinders ESDSP: one instance across the whole universe.</reason>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <!--
+    Hegemony - Faction Territories and Vassalage 2: the player's own domain.
+    Its def lives in Common/, which both the v1.6 and v1.7 load folders include,
+    so one xpath covers both versions.
+  -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Hegemony - Faction Territories and Vassalage 2</li>
+    </mods>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>/Defs/FactionDef[defName="FT2_PlayerDomain"]</xpath>
+      <value>
+        <li Class="RimBoundUniverse.RBUFaction.RBU_GlobalFaction">
+          <reason>FT2 player domain: follows the player across planets.</reason>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+</Patch>

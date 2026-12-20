@@ -60,7 +60,11 @@ namespace RimBoundUniverse.RBUHarmony
                 if (world != null && !string.IsNullOrEmpty(world.Label)) return world.Label;
                 // 2. Persisted human-readable class from the profile that built
                 //    this world. Survives a stale/empty WorldTypeDefName.
-                if (!string.IsNullOrEmpty(doc.PlanetClass)) return doc.PlanetClass;
+                //    v7.46: PlanetClass holds a raw English literal, so it has to
+                //    go through RBUText.PlanetClass; returning it directly was why
+                //    the star map showed "Terrestrial" in a Chinese game.
+                if (!string.IsNullOrEmpty(doc.PlanetClass))
+                    return RBUText.PlanetClass(doc.PlanetClass);
             }
 
             // 3. World-gen snapshot is remembered before the anchor exists and
@@ -68,7 +72,7 @@ namespace RimBoundUniverse.RBUHarmony
             RBUWorldTypeData snapshot = RBUTypeCatalog.ResolveWorld(RBUWorldGenContext.MapGenWorldTypeDefName);
             if (snapshot != null && !string.IsNullOrEmpty(snapshot.Label)) return snapshot.Label;
 
-            return "undefined class";
+            return RBUText.T("Create_UndefinedClass");
         }
     }
 
@@ -106,8 +110,11 @@ namespace RimBoundUniverse.RBUHarmony
         private static void Postfix(ref string __result)
         {
             string label = RBUInspectNames.WorldClassLabel();
-            if (string.IsNullOrEmpty(__result)) __result = "World class: " + label;
-            else __result += "\nWorld class: " + label;
+            // v7.46: was a hardcoded "World class: ", which stayed English in
+            // every non-English game.
+            string line = RBUText.T("Create_WorldClass") + label;
+            if (string.IsNullOrEmpty(__result)) __result = line;
+            else __result += "\n" + line;
         }
     }
 }

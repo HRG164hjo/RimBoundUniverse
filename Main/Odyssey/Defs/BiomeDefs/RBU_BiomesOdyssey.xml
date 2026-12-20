@@ -1,10 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <BiomeDef ParentName="TemperateForest">
+    <defName>RBU_Garden</defName>
+    <label>garden</label>
+    <description>An unusually fertile temperate landscape dotted with hot springs. Rich soil is everywhere, mud collects in the low ground, and ordinary soil is rare.</description>
+    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
+    <modExtensions>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
+        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
+        <deferToVanillaWorker>BiomeWorker_TemperateForest</deferToVanillaWorker>
+        <allowedPlanetLayers>
+          <li>Surface</li>
+        </allowedPlanetLayers>
+      </li>
+    </modExtensions>
+    <texture>Terrain/Surfaces/Riverbank</texture>
+    <plantDensity>1.0</plantDensity>
+    <animalDensity>3.5</animalDensity>
+    <settlementSelectionWeight>1.2</settlementSelectionWeight>
+    <forageability>1.2</forageability>
+    <waterShallowTerrain>HotSpring</waterShallowTerrain>
+    <mudTerrain>Mud</mudTerrain>
+    <lakeBeachTerrain>Riverbank</lakeBeachTerrain>
+    <forageability>1.5</forageability>
+    <terrainsByFertility Inherit="false">
+      <li>
+        <terrain>SoilRich</terrain>
+        <min>-999</min>
+        <max>0.85</max>
+      </li>
+      <li>
+        <terrain>Mud</terrain>
+        <min>0.85</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
+    <terrainPatchMakers Inherit="false">
+      <li>
+        <perlinFrequency>0.015</perlinFrequency>
+        <isPond>true</isPond>
+        <thresholds>
+          <li>
+            <terrain>Soil</terrain>
+            <min>0.73</min>
+            <max>0.90</max>
+          </li>
+          <li>
+            <terrain>HotSpring</terrain>
+            <min>0.90</min>
+            <max>999</max>
+          </li>
+        </thresholds>
+      </li>
+    </terrainPatchMakers>
+  </BiomeDef>
+
   <BiomeDef>
     <defName>RBU_LavaOcean</defName>
     <label>lava ocean</label>
-    <description>An ocean of molten rock. Deep lava covers almost everything; only scattered cooled crust and volcanic rock offer footing. The air is searing and utterly sterile.</description>
-    <settleWarning>This is a molten ocean. Settlement requires the Impassable Habitat research.</settleWarning>
+    <description>An ocean of molten rock, almost no place for placing a foot.</description>
+    <settleWarning>This is a lava ocean, it's almost impossible to live in this place.</settleWarning>
     <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
     <modExtensions>
       <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
@@ -68,52 +123,9 @@
   </BiomeDef>
   
   <BiomeDef>
-    <defName>RBU_ToxicOcean</defName>
-    <label>toxic ocean</label>
-    <description>Open ocean of corrosive, toxic water. Good for nothing that breathes air.</description>
-    <settleWarning>The water is toxic. Settlement requires the Impassable Habitat research.</settleWarning>
-    <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
-    <modExtensions>
-      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
-      <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
-        <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
-        <fixedReturnScore>1</fixedReturnScore>
-        <requireWaterCovered>true</requireWaterCovered>
-        <allowedPlanetLayers>
-          <li>Surface</li>
-        </allowedPlanetLayers>
-      </li>
-      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
-        <consideredOcean>true</consideredOcean>
-        <coastalOceanDeepTerrain>ToxicWaterOceanDeep</coastalOceanDeepTerrain>
-        <coastalOceanShallowTerrain>ToxicWaterOceanShallow</coastalOceanShallowTerrain>
-      </li>
-    </modExtensions>
-    <isWaterBiome>true</isWaterBiome>
-    <isBackgroundBiome>true</isBackgroundBiome>
-    <impassable>true</impassable>
-    <canBuildBase>false</canBuildBase>
-    <allowRoads>false</allowRoads>
-    <allowRivers>false</allowRivers>
-    <hasVirtualPlants>false</hasVirtualPlants>
-    <texture>Terrain/Surfaces/ToxicWaterDeepRamp</texture>
-    <waterDeepTerrain>ToxicWaterDeep</waterDeepTerrain>
-    <waterShallowTerrain>ToxicWaterShallow</waterShallowTerrain>
-    <oceanDeepTerrain>ToxicWaterOceanDeep</oceanDeepTerrain>
-    <oceanShallowTerrain>ToxicWaterOceanShallow</oceanShallowTerrain>
-    <waterMovingShallowTerrain>ToxicWaterMovingShallow</waterMovingShallowTerrain>
-    <waterMovingChestDeepTerrain>ToxicWaterMovingChestDeep</waterMovingChestDeepTerrain>
-    <mudTerrain>Gravel</mudTerrain>
-    <maxFishPopulation>0</maxFishPopulation>
-    <allowPollution>false</allowPollution>
-    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
-  </BiomeDef>
-  
-  <BiomeDef>
     <defName>RBU_ToxicLake</defName>
     <label>toxic lake</label>
-    <description>A large body of stagnant, corrosive water. Nothing here is safe to drink or to build on.</description>
-    <settleWarning>The water is toxic. Settlement requires the Impassable Habitat research.</settleWarning>
+    <description>A large body of toxic water.</description>
     <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
     <modExtensions>
       <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
@@ -151,62 +163,44 @@
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
   </BiomeDef>
   
-  <BiomeDef ParentName="TemperateForest">
-    <defName>RBU_Garden</defName>
-    <label>garden</label>
-    <description>An unusually fertile temperate landscape dotted with hot springs. Rich soil is everywhere, mud collects in the low ground, and ordinary soil is rare.</description>
+  <BiomeDef>
+    <defName>RBU_ToxicOcean</defName>
+    <label>toxic ocean</label>
+    <description>Open ocean of toxic water.</description>
     <workerClass>RimBoundUniverse.RBUMapGen.BiomeWorker_RBURestricted</workerClass>
     <modExtensions>
-      <!-- v7.34: was BiomeWorker_TemperateForest, which never read the RBU
-           extension, so the isolation was inert. The generic worker now gates
-           on world type/layer while deferToVanillaWorker keeps the vanilla
-           temperature+rainfall scoring (a flat score would erase the bands). -->
+      <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
       <li Class="RimBoundUniverse.RBUDefs.RBU_RestrictedBiomeConfig">
         <restrictToDeclaredWorldTypes>true</restrictToDeclaredWorldTypes>
-        <deferToVanillaWorker>BiomeWorker_TemperateForest</deferToVanillaWorker>
+        <fixedReturnScore>1</fixedReturnScore>
+        <requireWaterCovered>true</requireWaterCovered>
         <allowedPlanetLayers>
           <li>Surface</li>
         </allowedPlanetLayers>
       </li>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>ToxicWaterOceanDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>ToxicWaterOceanShallow</coastalOceanShallowTerrain>
+      </li>
     </modExtensions>
-    <texture>Terrain/Surfaces/Riverbank</texture>
-    <plantDensity>1.0</plantDensity>
-    <animalDensity>3.5</animalDensity>
-    <settlementSelectionWeight>1.2</settlementSelectionWeight>
-    <forageability>1.2</forageability>
-    <waterShallowTerrain>HotSpring</waterShallowTerrain>
-    <mudTerrain>Mud</mudTerrain>
-    <lakeBeachTerrain>Riverbank</lakeBeachTerrain>
-    <forageability>1.5</forageability>
-    <terrainsByFertility Inherit="false">
-      <li>
-        <terrain>SoilRich</terrain>
-        <min>-999</min>
-        <max>0.85</max>
-      </li>
-      <li>
-        <terrain>Mud</terrain>
-        <min>0.85</min>
-        <max>999</max>
-      </li>
-    </terrainsByFertility>
-    <terrainPatchMakers Inherit="false">
-      <li>
-        <perlinFrequency>0.015</perlinFrequency>
-        <isPond>true</isPond>
-        <thresholds>
-          <li>
-            <terrain>Soil</terrain>
-            <min>0.73</min>
-            <max>0.90</max>
-          </li>
-          <li>
-            <terrain>HotSpring</terrain>
-            <min>0.90</min>
-            <max>999</max>
-          </li>
-        </thresholds>
-      </li>
-    </terrainPatchMakers>
+    <isWaterBiome>true</isWaterBiome>
+    <isBackgroundBiome>true</isBackgroundBiome>
+    <impassable>true</impassable>
+    <canBuildBase>false</canBuildBase>
+    <allowRoads>false</allowRoads>
+    <allowRivers>false</allowRivers>
+    <hasVirtualPlants>false</hasVirtualPlants>
+    <texture>Terrain/Surfaces/ToxicWaterDeepRamp</texture>
+    <waterDeepTerrain>ToxicWaterDeep</waterDeepTerrain>
+    <waterShallowTerrain>ToxicWaterShallow</waterShallowTerrain>
+    <oceanDeepTerrain>ToxicWaterOceanDeep</oceanDeepTerrain>
+    <oceanShallowTerrain>ToxicWaterOceanShallow</oceanShallowTerrain>
+    <waterMovingShallowTerrain>ToxicWaterMovingShallow</waterMovingShallowTerrain>
+    <waterMovingChestDeepTerrain>ToxicWaterMovingChestDeep</waterMovingChestDeepTerrain>
+    <mudTerrain>Gravel</mudTerrain>
+    <maxFishPopulation>0</maxFishPopulation>
+    <allowPollution>false</allowPollution>
+    <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
   </BiomeDef>
 </Defs>

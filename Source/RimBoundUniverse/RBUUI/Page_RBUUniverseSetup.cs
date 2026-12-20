@@ -62,6 +62,21 @@ namespace RimBoundUniverse.RBUUI
 
         public override Vector2 InitialSize => new Vector2(1200f, 820f);
 
+        /// <summary>
+        /// Re-establish the temporary Game on every entry into the window stack.
+        /// WindowStack.Add only calls PreOpen (it never re-runs the constructor),
+        /// so backing out of the scenario page via Page.DoBack re-adds this very
+        /// instance after PreClose already restored Current.Game to previousGame
+        /// (null when starting from the main menu). Without this, DoRow's
+        /// Current.Game.Scenario.parts lookup throws a NullReferenceException on
+        /// every frame the page is drawn.
+        /// </summary>
+        public override void PreOpen()
+        {
+            base.PreOpen();
+            EnsureScenarioContext();
+        }
+
         public override void PreClose()
         {
             // Restore the entry-scene state. The temporary Game existed only to
@@ -75,15 +90,32 @@ namespace RimBoundUniverse.RBUUI
         /// decide whether a faction is protected by a scenario part. The setup
         /// page runs before BeginScenarioConfiguration, so supply a temporary
         /// scenario context; the scenario page replaces Current.Game later.
+        ///
+        /// Idempotent: safe to call from both the constructor and PreOpen. The
+        /// early return keeps Game.ClearCaches out of the per-entry hot path.
         /// </summary>
         private static void EnsureScenarioContext()
         {
             if (Current.Game != null && Current.Game.Scenario != null) return;
+            if (Current.Game != null)
+            {
+                // A Game object exists but lost its Scenario (e.g. after a
+                // previous PreClose/rebuild cycle). Reuse it instead of leaking
+                // another one, and just restore the Scenario reference.
+                Current.Game.Scenario = ResolveScenario();
+                if (Current.Game.InitData == null) Current.Game.InitData = new GameInitData();
+                return;
+            }
             Game.ClearCaches();
             Current.Game = new Game();
             Current.Game.InitData = new GameInitData();
-            Current.Game.Scenario = ScenarioLister.ScenariosInCategory(ScenarioCategory.FromDef).FirstOrDefault()
-                                    ?? ScenarioDefOf.Crashlanded.scenario;
+            Current.Game.Scenario = ResolveScenario();
+        }
+
+        private static Scenario ResolveScenario()
+        {
+            return ScenarioLister.ScenariosInCategory(ScenarioCategory.FromDef).FirstOrDefault()
+                   ?? ScenarioDefOf.Crashlanded.scenario;
         }
 
         private void RefreshUniverses()
@@ -201,12 +233,6 @@ namespace RimBoundUniverse.RBUUI
                 seedBuffer = Widgets.TextField(new Rect(column.x + 126f, y, width - 266f, 30f), seedBuffer);
                 if (Widgets.ButtonText(new Rect(column.xMax - 132f, y, 132f, 30f), "Randomize"))
                     seedBuffer = GenText.RandomSeedString();
-                y += 38f;
-                Widgets.Label(new Rect(column.x, y, width, 44f),
-                    RBUText.T("Setup_SeedHint2"));
-                y += 50f;
-                Widgets.Label(new Rect(column.x, y, width, 120f),
-                    RBUText.T("Setup_NewHint"));
             }
             else if (selectedUniverse != null)
             {

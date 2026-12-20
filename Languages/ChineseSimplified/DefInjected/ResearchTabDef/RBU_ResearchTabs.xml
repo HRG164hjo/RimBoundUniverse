@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_Universe -->
+  <!-- EN: RimBound Universe -->
+  <RBU_Universe.label>RBU</RBU_Universe.label>
+  <!-- EN: Technologies for traversing worlds and settling hostile terrain. -->
+  <RBU_Universe.generalDescription>RimBound Universe.</RBU_Universe.generalDescription>
+  <!-- EN: Universe navigation -->
+  <RBU_Universe.generalTitle>RBU</RBU_Universe.generalTitle>
+</LanguageData>

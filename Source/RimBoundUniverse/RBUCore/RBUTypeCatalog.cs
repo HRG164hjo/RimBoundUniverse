@@ -263,13 +263,21 @@ namespace RimBoundUniverse.RBUCore
             return IsAllowedBiome(world, defName, null);
         }
 
-        /// <summary>v6.5: layer-aware variant used by biome isolation and worldgen.</summary>
+        /// <summary>
+        /// v6.5: layer-aware variant used by biome isolation and worldgen.
+        ///
+        /// v7.35: an empty per-layer pool now counts as "no restriction", the
+        /// same as no declaration at all. The old code returned false here,
+        /// which turned an explicitly empty layer into "no biome is legal" and
+        /// made an isolated RBU biome impossible to place even though the
+        /// layer was meant to keep vanilla behaviour.
+        /// </summary>
         public static bool IsAllowedBiome(RBUWorldTypeData world, string defName, string layerTag)
         {
             if (world == null || string.IsNullOrEmpty(defName)) return false;
             if (world.BannedBiomes.Contains(defName)) return false;
             List<RBUWeightedDef> pool = AllowedBiomesForLayer(world, layerTag);
-            if (pool == null) return false;
+            if (pool == null || pool.Count == 0) return true;
             for (int i = 0; i < pool.Count; i++)
             {
                 RBUWeightedDef entry = pool[i];

@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_MakeGravEngine -->
+  <!-- EN: make grav engine -->
+  <RBU_MakeGravEngine.label>制作逆重引擎</RBU_MakeGravEngine.label>
+  <!-- EN: Fabricate a grav engine from ultratech components. The finished engine is uninstalled and ready to place on a gravship substructure. -->
+  <RBU_MakeGravEngine.description>使用极致科技部件制作一台逆重引擎。</RBU_MakeGravEngine.description>
+  <!-- EN: Fabricating a grav engine. -->
+  <RBU_MakeGravEngine.jobString>正在制作逆重引擎</RBU_MakeGravEngine.jobString>
+</LanguageData>

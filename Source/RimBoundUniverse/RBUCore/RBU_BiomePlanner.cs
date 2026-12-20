@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using RimBoundUniverse.RBUDefs;
 using RimWorld;
@@ -16,8 +16,9 @@ namespace RimBoundUniverse.RBUCore
     ///
     /// Returns null when the caller must keep the original/vanilla result:
     /// no active context, undefined world type, or a layer with no declared
-    /// pool. An empty per-layer pool is an explicit "vanilla default" and
-    /// also returns null.
+    /// pool. v7.35: an explicit empty per-layer pool now means the same thing
+    /// as no declaration at all - "vanilla default" - so both cases take the
+    /// identical early exit.
     /// </summary>
     public static class RBU_BiomePlanner
     {
@@ -109,39 +110,73 @@ namespace RimBoundUniverse.RBUCore
             return module;
         }
 
+        /// <summary>
+        /// v7.35: the single definition of "this biome may legitimately appear
+        /// on this layer of this world". BuildSession, InPool and every other
+        /// membership test go through this, so a tile can never be kept because
+        /// one path said yes while another said no.
+        ///
+        /// The worker's CanPlaceOnLayer is intentionally NOT consulted here:
+        /// it depends on layer geometry that does not exist yet during world
+        /// generation, and Reject() already covers the same ground through the
+        /// RBU layer whitelist plus def.Worker.CanPlaceOnLayer for the pool.
+        /// </summary>
+        public static bool IsEligible(BiomeDef def, string defName, PlanetLayer layer,
+            RBUWorldTypeData worldType, string layerTag)
+        {
+            if (def == null || string.IsNullOrEmpty(defName)) return false;
+            if (!def.implemented || !def.generatesNaturally) return false;
+            if (worldType != null && worldType.BannedBiomes.Contains(defName)) return false;
+            // v7.46: do NOT filter on the world type's airlessness here.
+            //
+            // v7.45 rejected every non-vacuum biome on an airless world, which
+            // made the whole planet vacuum by rewriting its terrain. In practice
+            // that replaced a barren world's ExtremeDesert/Desert with
+            // RBU_RockyMoonZone - the planet stopped being a desert, which is a
+            // content loss, not a fix. An airless planet should still LOOK like
+            // the desert it is; only the air should be gone.
+            //
+            // The vacuum is therefore expressed by RBUAirlessUtility and the two
+            // patches built on it (VacuumUtility.EverInVacuum, Room.Vacuum), which
+            // make every layer of such a body read as airless while leaving the
+            // biome pools untouched.
+            if (layer != null && !def.Worker.CanPlaceOnLayer(def, layer)) return false;
+            if (RBU_BiomeIsolationUtility.IsManaged(def) &&
+                !RBU_BiomeIsolationUtility.IsAllowedNow(def, layerTag)) return false;
+            return true;
+        }
+
         private static Session BuildSession(RBUWorldTypeData worldType, PlanetLayer layer, string layerTag)
         {
             Session built = new Session
             {
-                Key = (RBUWorldGenContext.TargetPlanetId ?? string.Empty) + "|" +
-                      (worldType.DefName ?? string.Empty) + "|" + layerTag,
+                Key = SessionKey(worldType, layerTag),
                 Ready = true
             };
             List<RBUWeightedDef> pool = PoolFor(worldType, layerTag);
-            built.PoolCount = pool != null ? pool.Count : 0;
-            if (pool == null || pool.Count == 0)
+            int declared = pool != null ? pool.Count : 0;
+            built.PoolCount = declared;
+            if (declared == 0)
             {
                 session = built;
                 return built;
             }
 
             built.Preferred = PreferredFor(worldType, layer);
-            string weightScope = "BIOME:" + (worldType.DefName ?? string.Empty) + ":" + layerTag;
+            string weightScope = WeightScope(worldType, layerTag);
             List<BiomeDef> defs = new List<BiomeDef>();
             List<float> weights = new List<float>();
             List<ModuleBase> noise = new List<ModuleBase>();
-            for (int i = 0; i < pool.Count; i++)
+            for (int i = 0; i < declared; i++)
             {
                 RBUWeightedDef entry = pool[i];
                 if (entry == null || string.IsNullOrEmpty(entry.DefName) || !entry.CanHaveWeight) continue;
-                if (worldType.BannedBiomes.Contains(entry.DefName)) continue;
                 BiomeDef def = DefDatabase<BiomeDef>.GetNamedSilentFail(entry.DefName);
-                if (def == null || !def.implemented || !def.generatesNaturally) continue;
-                if (!def.Worker.CanPlaceOnLayer(def, layer)) continue;
-                if (RBU_BiomeIsolationUtility.IsManaged(def) &&
-                    !RBU_BiomeIsolationUtility.IsAllowedNow(def, layerTag)) continue;
+                if (!IsEligible(def, entry.DefName, layer, worldType, layerTag)) continue;
+                float weight = RBUTypeCatalog.WeightFor(entry, RBUWorldGenContext.TargetPlanetId, weightScope);
+                if (weight <= 0f) continue;
                 defs.Add(def);
-                weights.Add(RBUTypeCatalog.WeightFor(entry, RBUWorldGenContext.TargetPlanetId, weightScope));
+                weights.Add(weight);
                 noise.Add(NoiseFor(RBUWorldGenContext.TargetPlanetId, layerTag, def.defName));
             }
             built.Defs = defs.ToArray();
@@ -152,13 +187,25 @@ namespace RimBoundUniverse.RBUCore
             return built;
         }
 
-        /// <summary>Resolves the world-type pool that governs a layer. Null
-        /// means the layer is unrestricted; an empty list means an explicit
-        /// "vanilla default" declaration.</summary>
+        private static string SessionKey(RBUWorldTypeData worldType, string layerTag)
+        {
+            return (RBUWorldGenContext.TargetPlanetId ?? string.Empty) + "|" +
+                   (worldType != null ? worldType.DefName : string.Empty) + "|" + layerTag;
+        }
+
+        private static string WeightScope(RBUWorldTypeData worldType, string layerTag)
+        {
+            return "BIOME:" + (worldType != null ? worldType.DefName : string.Empty) + ":" + layerTag;
+        }
+
+        /// <summary>Resolves the world-type pool that governs a layer. Null or
+        /// empty both mean "no RBU restriction for this layer": v7.35 collapsed
+        /// the two spellings so callers only have to test for emptiness.</summary>
         public static List<RBUWeightedDef> PoolFor(RBUWorldTypeData worldType, string layerTag)
         {
             if (worldType == null) return null;
-            return RBUTypeCatalog.AllowedBiomesForLayer(worldType, layerTag);
+            List<RBUWeightedDef> pool = RBUTypeCatalog.AllowedBiomesForLayer(worldType, layerTag);
+            return pool == null || pool.Count == 0 ? null : pool;
         }
 
         /// <summary>Preferred biome of the active world type after bans and
@@ -183,8 +230,6 @@ namespace RimBoundUniverse.RBUCore
             RBUWorldTypeData worldType, string layerTag)
         {
             if (!RBUWorldGenContext.Active) return fallback;
-            if (tile.Valid && RBU_BiomeScatterState.IsManaged(tile.tileId))
-                return fallback;
             if (worldType == null) return fallback;
             if (RBUWorldGenContext.BiomeMode == RBU_BiomeDistributionMode.VanillaPure) return fallback;
 
@@ -198,10 +243,13 @@ namespace RimBoundUniverse.RBUCore
             BiomeDef preferred = current.Preferred;
             double bias = RBUWorldGenContext.BiomeBias;
 
-            // v6.26: only pin when the world type actually declares a single
-            // biome. RBU_Moon_Vacuum declares two surface zones and must not
-            // collapse to one just because a preference was rolled.
-            if (current.PoolCount == 1 && preferred != null && bias >= 0.95 &&
+            // v7.35: the single-biome pin is deliberately confined to
+            // ClimateNormal. In TileHash worlds the whole point is that the
+            // layer is NOT one biome, and the old check ran before the mode
+            // test, so a 1-entry pool plus a high bias silently turned a
+            // fragmented world into a flat one.
+            if (RBUWorldGenContext.BiomeMode != RBU_BiomeDistributionMode.TileHash &&
+                current.PoolCount == 1 && preferred != null && bias >= 0.95 &&
                 preferred.Worker.GetScore(preferred, ws, tile) > 0f)
                 return preferred;
 
@@ -282,21 +330,27 @@ namespace RimBoundUniverse.RBUCore
         }
 
 
-        /// <summary>True when the tile's biome is already a legal member of
-        /// the layer's pool. The dedicated step uses this to stay idempotent
-        /// on layers already processed by the BiomeFrom postfix.</summary>
-        public static bool InPool(BiomeDef biome, PlanetLayer layer, RBUWorldTypeData worldType)
+        /// <summary>
+        /// True when the tile's biome is already a legal member of the layer's
+        /// pool. The dedicated step uses this to stay idempotent on layers
+        /// already processed by the BiomeFrom postfix.
+        ///
+        /// v7.35: the test now runs the SAME eligibility filter as BuildSession.
+        /// It used to check only CanHaveWeight + BannedBiomes, so a biome that
+        /// is declared in the pool but rejected by its allowedPlanetLayers
+        /// whitelist was treated as "already fine" and left on the layer.
+        /// </summary>
+        public static bool InPool(BiomeDef biome, PlanetLayer layer, RBUWorldTypeData worldType, string layerTag)
         {
-            if (biome == null || worldType == null) return false;
-            string layerTag = RBU_BiomeDistribution.LayerTag(layer);
+            if (biome == null) return false;
             List<RBUWeightedDef> pool = PoolFor(worldType, layerTag);
-            if (pool == null || pool.Count == 0) return true;
+            // No pool at all: nothing to enforce, keep whatever is there.
+            if (pool == null) return true;
             for (int i = 0; i < pool.Count; i++)
             {
                 RBUWeightedDef entry = pool[i];
                 if (entry == null || !string.Equals(entry.DefName, biome.defName, StringComparison.Ordinal)) continue;
-                if (!entry.CanHaveWeight || worldType.BannedBiomes.Contains(entry.DefName)) continue;
-                return true;
+                return entry.CanHaveWeight && IsEligible(biome, entry.DefName, layer, worldType, layerTag);
             }
             return false;
         }

@@ -831,14 +831,12 @@ namespace RimBoundUniverse.RBUUI
 
         private static float IconRadius(string sizeClass, float radius)
         {
-            // v7.4: tier labels come from PlanetSizeRules, not a hard-coded
-            // switch. Small..Huge => 12/16/20/24; unknown classes keep the
-            // legacy physical-radius mapping.
-            PlanetSize[] tiers = PlanetSizeRules.Tiers;
-            for (int i = 0; i < tiers.Length; i++)
-                if (string.Equals(tiers[i].Label, sizeClass, StringComparison.Ordinal))
-                    return 12f + i * 4f;
-            return Mathf.Lerp(12f, 25f, Mathf.Clamp01((radius - 70f) / 60f));
+            // v7.43: size classes are arbitrary XML data now, so the label no
+            // longer maps to a fixed index. Icon size is derived from the actual
+            // radius instead: 60..120 (the legacy planet tier range) maps onto
+            // 12..24 px. Old saves whose SizeClass still reads "Small".."Huge"
+            // get the same result because their radius came from the same tiers.
+            return Mathf.Lerp(12f, 24f, Mathf.Clamp01((radius - 60f) / 60f));
         }
 
         private static float MoonIconRadius(string systemId, int planetIndex, int moonIndex)
