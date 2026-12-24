@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
     <defName>RBU_World_Ocular</defName>
@@ -6,6 +6,8 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <iconPath>stars/mods/ocularstar</iconPath>
+    <iconColor>(255,200,200)</iconColor>
     <allowedBiomes>
       <li><def>AB_OcularForest</def><weightRange>(2.5,7.5)</weightRange></li>
       <li><def>TemperateForest</def><weightRange>(1,2)</weightRange></li>
@@ -30,7 +32,6 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
@@ -79,7 +80,6 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
@@ -159,7 +159,6 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>

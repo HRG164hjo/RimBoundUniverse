@@ -39,6 +39,18 @@
     <maxFishPopulation>0</maxFishPopulation>
     <allowPollution>false</allowPollution>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <terrainsByFertility>
+      <li>
+        <terrain>GU_RedWaterOceanShallow</terrain>
+        <min>-999</min>
+        <max>0.70</max>
+      </li>
+      <li>
+        <terrain>GU_RedWaterOceanDeep</terrain>
+        <min>0.70</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
   </BiomeDef>
   
   <BiomeDef>
@@ -80,5 +92,17 @@
     <maxFishPopulation>0</maxFishPopulation>
     <allowPollution>false</allowPollution>
     <wildAnimalsCanWanderInto>false</wildAnimalsCanWanderInto>
+    <terrainsByFertility>
+      <li>
+        <terrain>GU_RedWaterShallow</terrain>
+        <min>-999</min>
+        <max>0.70</max>
+      </li>
+      <li>
+        <terrain>GU_RedWaterDeep</terrain>
+        <min>0.70</min>
+        <max>999</max>
+      </li>
+    </terrainsByFertility>
   </BiomeDef><!---->
 </Defs>

@@ -46,8 +46,8 @@ namespace RimBoundUniverse.RBUTravel
             }
             if (engines.Count < RBUGravshipJumpRules.MinEngines(mode))
             {
-                Messages.Message(RBUText.T("Rule_Require") + RBUGravshipJumpRules.MinEngines(mode) +
-                                 RBUText.T("Gizmo_Engines"), MessageTypeDefOf.RejectInput, false);
+                Messages.Message(RBUText.T("Rule_Require", RBUGravshipJumpRules.MinEngines(mode)),
+                    MessageTypeDefOf.RejectInput, false);
                 return;
             }
             if (!RBUGravEngineSet.EnginesReady(engines))
@@ -59,11 +59,11 @@ namespace RimBoundUniverse.RBUTravel
             string title = mode == RBUJumpMode.Interplanetary
                 ? RBUText.T("Dlg_Planetary") : RBUText.T("Dlg_Interstellar");
             string text = mode == RBUJumpMode.Interplanetary
-                ? RBUText.T("Dlg_Planetary1") +
-                  RBUGravshipJumpRules.InterplanetaryCooldownDays + RBUText.T("Dlg_Planetary2")
-                : RBUText.T("Dlg_IS1") +
-                  RBUGravshipJumpRules.InterstellarChargeDays + RBUText.T("Dlg_IS2") +
-                  RBUGravshipJumpRules.ChargeFailureCooldownDays + RBUText.T("Dlg_IS3");
+                ? RBUText.T("Dlg_PlanetaryText", RBUGravshipJumpRules.MinEngines(mode),
+                    RBUGravshipJumpRules.InterplanetaryCooldownDays)
+                : RBUText.T("Dlg_InterstellarText", RBUGravshipJumpRules.MinEngines(mode),
+                    RBUGravshipJumpRules.InterstellarChargeDays,
+                    RBUGravshipJumpRules.ChargeFailureCooldownDays);
 
             Find.WindowStack.Add(new Dialog_MessageBox(text, "Confirm".Translate(),
                 delegate { AfterConfirmation(engine, mode); },
@@ -194,7 +194,7 @@ namespace RimBoundUniverse.RBUTravel
             if (reason != null)
             {
                 Clear();
-                Messages.Message(RBUText.T("Msg_Abort") + reason, MessageTypeDefOf.NegativeEvent, true);
+                Messages.Message(RBUText.T("Msg_Abort", reason), MessageTypeDefOf.NegativeEvent, true);
                 return;
             }
 

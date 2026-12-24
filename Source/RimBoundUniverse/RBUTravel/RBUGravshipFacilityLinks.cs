@@ -39,6 +39,40 @@ namespace RimBoundUniverse.RBUTravel
         private static readonly MethodInfo LinkToNearbyBuildings =
             AccessTools.Method(typeof(CompFacility), "LinkToNearbyBuildings");
 
+        private static Map pendingEngineSyncMap;
+        private static string pendingEngineSyncReason;
+
+        /// <summary>
+        /// Called when an engine is spawned/removed. Defers to the end of the
+        /// current long event (immediate during normal play) so map loading is
+        /// never touched mid-init, and coalesces multiple changes into one
+        /// relink/sync pass.
+        /// </summary>
+        internal static void ScheduleEngineSetSync(Map map, string reason)
+        {
+            if (map == null || map.Disposed) return;
+            pendingEngineSyncMap = map;
+            pendingEngineSyncReason = reason;
+            LongEventHandler.ExecuteWhenFinished(delegate
+            {
+                Map target = pendingEngineSyncMap;
+                if (target == null || target.Disposed) return;
+                string why = pendingEngineSyncReason;
+                pendingEngineSyncMap = null;
+                pendingEngineSyncReason = null;
+                try
+                {
+                    RBUGravEngineSet.InvalidateCache();
+                    RelinkAll(target, why);
+                    RBUGravEngineSet.SyncPrimaryReferences(target);
+                }
+                catch (Exception ex)
+                {
+                    RBULog.Warning("[RBU] Could not sync grav engine facility structure: " + ex.Message);
+                }
+            });
+        }
+
         /// <summary>
         /// Re-link every facility and every engine on the map, then invalidate
         /// the engine-side component cache. Returns how many engines had their
@@ -47,6 +81,7 @@ namespace RimBoundUniverse.RBUTravel
         internal static int RelinkAll(Map map, string reason = null)
         {
             if (map == null) return 0;
+            RBUGravEngineSet.InvalidateCache();
             List<Building_GravEngine> engines = RBUGravEngineSet.Collect(map);
 
             // Facilities first: this is the direction vanilla already has
@@ -97,23 +132,25 @@ namespace RimBoundUniverse.RBUTravel
                     }
                 }
             }
+            RBUGravEngineSet.InvalidateCache();
             return repaired;
         }
 
         /// <summary>
         /// v7.21: force <c>GravshipComponents</c> to re-enumerate on next read.
-        /// A stale list alone is enough to report 0 fuel on a full ship.
+        /// L1 also forces the aggregated substructure (support stats + engine
+        /// array changed) and missing-component caches to refresh.
         /// </summary>
         internal static void InvalidateCache(Building_GravEngine engine)
         {
             if (engine == null) return;
             try
             {
-                GravshipComponentsDirtyField?.SetValue(engine, true);
+                engine.ForceSubstructureDirty();
             }
             catch (Exception)
             {
-                // Purely a cache: failing to reset it only costs a rescan.
+                GravshipComponentsDirtyField?.SetValue(engine, true);
             }
         }
 

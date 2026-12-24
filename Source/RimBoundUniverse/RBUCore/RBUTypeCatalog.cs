@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace RimBoundUniverse.RBUCore
@@ -28,12 +28,22 @@ namespace RimBoundUniverse.RBUCore
         /// cache the resolved def per system id (cleared with the catalog).</summary>
         private static readonly Dictionary<string, RBUStarTypeData> StarPickCache =
             new Dictionary<string, RBUStarTypeData>(StringComparer.Ordinal);
+        private static readonly Queue<string> StarPickOrder = new Queue<string>();
+        private const int StarPickCacheLimit = 4096;
+
+        // E8: reusable per-thread buffers for profile derivation; these methods
+        // are never re-entered, so clearing avoids per-planet list allocations.
+        [ThreadStatic] private static List<RBUWorldTypeData> tmpWorldCandidates;
+        [ThreadStatic] private static List<float> tmpWorldWeights;
+        [ThreadStatic] private static List<RBUWeightedDef> tmpBiomeCandidates;
+        [ThreadStatic] private static List<float> tmpBiomeWeights;
 
         public static void SetInitializer(Action value)
         {
             initializer = value;
             initialized = false;
             StarPickCache.Clear();
+            StarPickOrder.Clear();
         }
 
         public static void EnsureInitialized()
@@ -54,6 +64,7 @@ namespace RimBoundUniverse.RBUCore
             StarByName.Clear();
             WorldByName.Clear();
             StarPickCache.Clear();
+            StarPickOrder.Clear();
             if (stars != null)
             {
                 foreach (RBUStarTypeData def in stars)
@@ -73,6 +84,53 @@ namespace RimBoundUniverse.RBUCore
                 }
             }
             initialized = true;
+        }
+
+        /// <summary>
+        /// E4: drop references to biomes/world types that are not present in
+        /// the current load (e.g. Odyssey-only entries when Odyssey is absent).
+        /// Keeps the world-type display pools and generation pools identical.
+        /// </summary>
+        public static void PruneUnavailable(Func<string, bool> biomeAvailable, Func<string, bool> worldAvailable)
+        {
+            if (biomeAvailable != null)
+            {
+                for (int i = 0; i < Worlds.Count; i++)
+                {
+                    RBUWorldTypeData world = Worlds[i];
+                    if (world == null) continue;
+                    PrunePool(world.AllowedBiomes, biomeAvailable);
+                    foreach (KeyValuePair<string, List<RBUWeightedDef>> pair in world.AllowedBiomesByLayer)
+                        PrunePool(pair.Value, biomeAvailable);
+                }
+            }
+            if (worldAvailable != null)
+            {
+                for (int i = 0; i < Stars.Count; i++)
+                {
+                    RBUStarTypeData star = Stars[i];
+                    if (star == null) continue;
+                    for (int j = star.AllowedWorldTypes.Count - 1; j >= 0; j--)
+                    {
+                        RBUWeightedDef entry = star.AllowedWorldTypes[j];
+                        if (entry == null || string.IsNullOrEmpty(entry.DefName) ||
+                            !worldAvailable(entry.DefName))
+                            star.AllowedWorldTypes.RemoveAt(j);
+                    }
+                }
+            }
+        }
+
+        private static void PrunePool(List<RBUWeightedDef> pool, Func<string, bool> available)
+        {
+            if (pool == null) return;
+            for (int i = pool.Count - 1; i >= 0; i--)
+            {
+                RBUWeightedDef entry = pool[i];
+                if (entry == null || string.IsNullOrEmpty(entry.DefName) ||
+                    !available(entry.DefName))
+                    pool.RemoveAt(i);
+            }
         }
 
         /// <summary>v7.4: read-only snapshot for the defaults/XML parity guard.</summary>
@@ -123,7 +181,10 @@ namespace RimBoundUniverse.RBUCore
             ulong h = UniverseIds.Hash64("RBU:STARTYPE:" + key);
             RBUStarTypeData picked = PickWeighted(Stars,
                 delegate(RBUStarTypeData d) { return d.SelectionWeight; }, h);
+            if (StarPickCache.Count >= StarPickCacheLimit && StarPickOrder.Count > 0)
+                StarPickCache.Remove(StarPickOrder.Dequeue());
             StarPickCache[key] = picked;
+            StarPickOrder.Enqueue(key);
             return picked;
         }
 
@@ -143,8 +204,12 @@ namespace RimBoundUniverse.RBUCore
             // v6.27: build the kind-specific candidate set first. If the star
             // has no Planet/Moon entry in allowedWorldTypes, that body kind is
             // always a procedural/undefined world, regardless of the chance.
-            List<RBUWorldTypeData> candidates = new List<RBUWorldTypeData>();
-            List<float> weights = new List<float>();
+            List<RBUWorldTypeData> candidates = tmpWorldCandidates ??
+                (tmpWorldCandidates = new List<RBUWorldTypeData>());
+            List<float> weights = tmpWorldWeights ??
+                (tmpWorldWeights = new List<float>());
+            candidates.Clear();
+            weights.Clear();
             // Star-level scope: all planets of the same star system share one
             // rolled weight per allowed world type (no per-planet flicker).
             string weightScope = "WORLDTYPE:" + (star.DefName ?? string.Empty);
@@ -158,10 +223,23 @@ namespace RimBoundUniverse.RBUCore
                 candidates.Add(world);
                 weights.Add(WeightFor(entry, systemId, weightScope));
             }
-            if (candidates.Count == 0) return null;
+            if (candidates.Count == 0)
+            {
+                candidates.Clear();
+                weights.Clear();
+                return null;
+            }
             double roll = (key % 10000UL) / 10000.0;
-            if (roll >= star.EffectiveFixedChance(kind)) return null;
-            return PickWeightedByIndex(candidates, weights, UniverseIds.Hash64("RBU:WORLDTYPEPICK:" + key));
+            if (roll >= star.EffectiveFixedChance(kind))
+            {
+                candidates.Clear();
+                weights.Clear();
+                return null;
+            }
+            RBUWorldTypeData picked = PickWeightedByIndex(candidates, weights, UniverseIds.Hash64("RBU:WORLDTYPEPICK:" + key));
+            candidates.Clear();
+            weights.Clear();
+            return picked;
         }
 
         private static T PickWeighted<T>(List<T> items, Func<T, float> weight, ulong hash)
@@ -231,7 +309,12 @@ namespace RimBoundUniverse.RBUCore
             List<RBUWeightedDef> pool = AllowedBiomesForLayer(world, "Surface");
             if (pool != null && pool.Count > 0 && world != null)
             {
-                List<RBUWeightedDef> allowed = new List<RBUWeightedDef>();
+                List<RBUWeightedDef> allowed = tmpBiomeCandidates ??
+                    (tmpBiomeCandidates = new List<RBUWeightedDef>());
+                List<float> weights = tmpBiomeWeights ??
+                    (tmpBiomeWeights = new List<float>());
+                allowed.Clear();
+                weights.Clear();
                 for (int i = 0; i < pool.Count; i++)
                 {
                     RBUWeightedDef entry = pool[i];
@@ -242,13 +325,17 @@ namespace RimBoundUniverse.RBUCore
                 if (allowed.Count > 0)
                 {
                     string scope = "BIOME:" + (world.DefName ?? string.Empty) + ":Surface";
-                    List<float> weights = new List<float>(allowed.Count);
                     for (int i = 0; i < allowed.Count; i++)
                         weights.Add(WeightFor(allowed[i], ownerId, scope));
                     ulong seed = WeightHash(ownerId, scope, "PICK");
                     RBUWeightedDef picked = PickWeightedByIndex(allowed, weights, seed);
-                    return picked.DefName;
+                    string result = picked.DefName;
+                    allowed.Clear();
+                    weights.Clear();
+                    return result;
                 }
+                allowed.Clear();
+                weights.Clear();
             }
             return StellarCatalog.FallbackBiome(fallbackIndex);
         }

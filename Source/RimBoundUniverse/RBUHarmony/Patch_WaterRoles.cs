@@ -21,17 +21,26 @@ namespace RimBoundUniverse.RBUHarmony
     internal static class Patch_CoastDirectionAt
     {
         private static readonly List<PlanetTile> neighbors = new List<PlanetTile>();
+        private static readonly List<Rot4> dirs = new List<Rot4>();
 
         private static bool Prefix(World __instance, PlanetTile tile, ref Rot4 __result)
         {
-            if (!tile.Valid || !tile.Tile.PrimaryBiome.canBuildBase)
-            {
-                __result = Rot4.Invalid;
-                return false;
-            }
-            List<Rot4> dirs = new List<Rot4>();
+            if (!tile.Valid || !tile.Tile.PrimaryBiome.canBuildBase) return true;
             neighbors.Clear();
             __instance.grid.GetTileNeighbors(tile, neighbors);
+            bool anyRbuWater = false;
+            for (int i = 0; i < neighbors.Count; i++)
+            {
+                if (RBU_WaterRoleUtility.IsRbuWater(neighbors[i].Tile.PrimaryBiome))
+                {
+                    anyRbuWater = true;
+                    break;
+                }
+            }
+            // No RBU water next door: vanilla's own loop gives the same answer.
+            if (!anyRbuWater) return true;
+
+            dirs.Clear();
             for (int i = 0; i < neighbors.Count; i++)
             {
                 if (RBU_WaterRoleUtility.IsOceanLike(neighbors[i].Tile.PrimaryBiome))
@@ -58,17 +67,25 @@ namespace RimBoundUniverse.RBUHarmony
     internal static class Patch_LakeDirectionAt
     {
         private static readonly List<PlanetTile> neighbors = new List<PlanetTile>();
+        private static readonly List<Rot4> dirs = new List<Rot4>();
 
         private static bool Prefix(World __instance, PlanetTile tile, ref Rot4 __result)
         {
-            if (!tile.Valid || !tile.Tile.PrimaryBiome.canBuildBase)
-            {
-                __result = Rot4.Invalid;
-                return false;
-            }
-            List<Rot4> dirs = new List<Rot4>();
+            if (!tile.Valid || !tile.Tile.PrimaryBiome.canBuildBase) return true;
             neighbors.Clear();
             __instance.grid.GetTileNeighbors(tile, neighbors);
+            bool anyRbuWater = false;
+            for (int i = 0; i < neighbors.Count; i++)
+            {
+                if (RBU_WaterRoleUtility.IsRbuWater(neighbors[i].Tile.PrimaryBiome))
+                {
+                    anyRbuWater = true;
+                    break;
+                }
+            }
+            if (!anyRbuWater) return true;
+
+            dirs.Clear();
             for (int i = 0; i < neighbors.Count; i++)
             {
                 if (RBU_WaterRoleUtility.IsLakeLike(neighbors[i].Tile.PrimaryBiome))
@@ -95,21 +112,18 @@ namespace RimBoundUniverse.RBUHarmony
     internal static class Patch_CoastAngleAt
     {
         private static readonly List<PlanetTile> neighbors = new List<PlanetTile>();
+        private static readonly List<float> headings = new List<float>();
 
         private static bool Prefix(World __instance, PlanetTile tile, BiomeDef waterBiome, ref float? __result)
         {
-            if (waterBiome == null)
-            {
-                __result = null;
-                return false;
-            }
-            // Non-RBU biome argument: preserve vanilla semantics exactly.
+            // Null or non-RBU biome argument: preserve vanilla semantics exactly.
+            if (waterBiome == null) return true;
             RBU_WaterRoleExtension ext = RBU_WaterRoleUtility.ExtensionFor(waterBiome);
             if (ext == null || (!ext.consideredOcean && !ext.consideredLake)) return true;
 
             neighbors.Clear();
             __instance.grid.GetTileNeighbors(tile, neighbors);
-            List<float> headings = new List<float>();
+            headings.Clear();
             for (int i = 0; i < neighbors.Count; i++)
             {
                 if (RBU_WaterRoleUtility.IsOceanLike(neighbors[i].Tile.PrimaryBiome) == ext.consideredOcean &&

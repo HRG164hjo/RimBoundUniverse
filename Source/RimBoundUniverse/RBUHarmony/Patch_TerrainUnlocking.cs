@@ -5,7 +5,9 @@ using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using RimBoundUniverse.RBUCore;
 using RimBoundUniverse.RBUDefs;
+using RimBoundUniverse.RBUTravel;
 
 namespace RimBoundUniverse.RBUHarmony
 {
@@ -24,6 +26,12 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static ResearchProjectDef superior;
         private static ResearchProjectDef habitat;
+        private static readonly Dictionary<BiomeDef, RBU_ResearchGatedBiome> GateCache =
+            new Dictionary<BiomeDef, RBU_ResearchGatedBiome>();
+        private static ResearchManager cachedManager;
+        private static int cachedFlagsTick = -1;
+        private static bool passibilityFinished;
+        private static bool habitatFinished;
 
         private static ResearchProjectDef Superior
         {
@@ -43,13 +51,45 @@ namespace RimBoundUniverse.RBUHarmony
             }
         }
 
-        internal static bool PassibilityFinished => Superior != null && Superior.IsFinished;
-        internal static bool HabitatFinished => Habitat != null && Habitat.IsFinished;
+        // IsFinished goes through ResearchManager.GetProgress; the path-grid
+        // postfixes below run per tile while the flag is on, so cache the two
+        // booleans once per tick/game instead of re-querying research each call.
+        private static void EnsureFlags()
+        {
+            ResearchManager manager = Find.ResearchManager;
+            int tick = GenTicks.TicksGame;
+            if (ReferenceEquals(manager, cachedManager) && tick == cachedFlagsTick) return;
+            cachedManager = manager;
+            cachedFlagsTick = tick;
+            passibilityFinished = Superior != null && Superior.IsFinished;
+            habitatFinished = Habitat != null && Habitat.IsFinished;
+        }
+
+        internal static bool PassibilityFinished
+        {
+            get { EnsureFlags(); return passibilityFinished; }
+        }
+
+        internal static bool HabitatFinished
+        {
+            get { EnsureFlags(); return habitatFinished; }
+        }
+
+        internal static void InvalidateFlags()
+        {
+            cachedFlagsTick = -1;
+            cachedManager = null;
+        }
 
         /// <summary>Research-gated biomes are declared by a DefModExtension.</summary>
         internal static RBU_ResearchGatedBiome GateOf(BiomeDef biome)
         {
-            return biome == null ? null : biome.GetModExtension<RBU_ResearchGatedBiome>();
+            if (biome == null) return null;
+            RBU_ResearchGatedBiome gate;
+            if (GateCache.TryGetValue(biome, out gate)) return gate;
+            gate = biome.GetModExtension<RBU_ResearchGatedBiome>();
+            GateCache[biome] = gate;
+            return gate;
         }
 
         internal static bool IsProblemTile(PlanetTile tile)
@@ -59,29 +99,11 @@ namespace RimBoundUniverse.RBUHarmony
             if (grid == null) return false;
             Tile t = grid[tile];
             if (t == null) return false;
-            bool water = t.PrimaryBiome != null && t.PrimaryBiome.isWaterBiome;
-            bool hills = t.hilliness == Hilliness.Impassable;
-            bool gated = GateOf(t.PrimaryBiome) != null;
-            return water || hills || gated;
-        }
-
-        /// <summary>
-        /// v6.22: pathfinding also reads BiomeDef.impassable directly when
-        /// building its own cost view. Once the passibility research is done,
-        /// clear that flag on water biomes so vanilla Ocean/Lake tiles become
-        /// genuinely passable instead of relying only on patched caches.
-        /// </summary>
-        internal static void ApplyWaterPassibilityState()
-        {
-            if (!PassibilityFinished) return;
-            List<BiomeDef> all = DefDatabase<BiomeDef>.AllDefsListForReading;
-            if (all == null) return;
-            for (int i = 0; i < all.Count; i++)
-            {
-                BiomeDef def = all[i];
-                if (def != null && def.isWaterBiome && def.impassable)
-                    def.impassable = false;
-            }
+            if (t.hilliness == Hilliness.Impassable) return true;
+            BiomeDef biome = t.PrimaryBiome;
+            if (biome == null) return false;
+            if (biome.isWaterBiome) return true;
+            return GateOf(biome) != null;
         }
     }
 
@@ -152,9 +174,15 @@ namespace RimBoundUniverse.RBUHarmony
         private static void Postfix(ResearchProjectDef proj)
         {
             if (proj == null) return;
+            if (string.Equals(proj.defName, "RBU_AdvancedGravJump", StringComparison.Ordinal) ||
+                string.Equals(proj.defName, "RBU_InterstellarGravJump", StringComparison.Ordinal))
+            {
+                RBUGravshipFacilityLinks.ScheduleEngineSetSync(Find.CurrentMap, "grav-research");
+                return;
+            }
             if (!string.Equals(proj.defName, "RBU_SuperiorPassibility", StringComparison.Ordinal) &&
                 !string.Equals(proj.defName, "RBU_ImpassableHabitat", StringComparison.Ordinal)) return;
-            RBUResearch.ApplyWaterPassibilityState();
+            RBUResearch.InvalidateFlags();
             Find.WorldPathGrid?.RecalculateAllLayersPathCosts();
         }
     }
@@ -164,25 +192,77 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static void Postfix()
         {
+            // Any native save load starts a new game context: drop the previous
+            // world generation's type/name/condition snapshots so they cannot
+            // leak into this game's vacuum and planet-tab lookups.
+            RBUWorldGenContext.ClearSnapshots();
+            RBUVacuumState.RefreshForCurrentGame();
+            // Rebuild the primary-engine facility links once the load event
+            // finishes; this also syncs the primary's aggregated caches.
+            RBUGravshipFacilityLinks.ScheduleEngineSetSync(Find.CurrentMap, "load");
             // A failed world load can leave Find.World null; touching the path
             // grid in that state produces a second wave of NREs unrelated to RBU.
             if (Find.World == null) return;
-            RBUResearch.ApplyWaterPassibilityState();
-            Find.WorldPathGrid?.RecalculateAllLayersPathCosts();
+            // Only recompute when the passibility gate is actually finished:
+            // RecalculateAllLayersPathCosts walks every tile of every layer, and
+            // earlier builds mutated the shared BiomeDef.impassable flags here
+            // (which leaked into other saves for the rest of the process).
+            if (RBUResearch.PassibilityFinished)
+                Find.WorldPathGrid?.RecalculateAllLayersPathCosts();
         }
     }
 
     [HarmonyPatch(typeof(TileFinder), "IsValidTileForNewSettlement")]
     internal static class Patch_SettlementTile
     {
-        private static void Postfix(PlanetTile tile, ref bool __result)
+        private static void Postfix(PlanetTile tile, bool forGravship, ref bool __result)
         {
             if (__result) return;
+            // Quest-site tile selection temporarily disables the water unlock;
+            // player settlement and gravship landing keep it.
+            if (RBUQuestSiteWaterGuard.Strict && RBUQuestSiteWaterGuard.IsWater(tile)) return;
             if (!RBUResearch.HabitatFinished) return;
             if (!RBUResearch.IsProblemTile(tile)) return;
-            // Only override terrain-based rejection: occupied tiles must stay invalid.
-            if (Find.WorldObjects == null) return;
-            if (Find.WorldObjects.AnyWorldObjectAt(tile)) return;
+            WorldGrid grid = Find.WorldGrid;
+            if (grid == null) return;
+            Tile worldTile = grid[tile];
+            if (worldTile == null) return;
+            BiomeDef biome = worldTile.PrimaryBiome;
+            if (biome == null || !biome.implemented) return;
+
+            // Only override the terrain-based rejection (canBuildBase=false for
+            // water biomes). Everything vanilla checks AFTER that test must be
+            // preserved here, because returning false early skipped it.
+            WorldObjectsHolder objects = Find.WorldObjects;
+            if (objects == null) return;
+
+            Settlement settlement = objects.SettlementBaseAt(tile);
+            if (settlement != null && (!forGravship || !settlement.GravShipCanLandOn)) return;
+            if (objects.AnySettlementBaseAtOrAdjacent(tile, out _) && !forGravship) return;
+            if (objects.AnyWorldObjectAt<PeaceTalks>(tile)) return;
+            if (forGravship)
+            {
+                Site site = objects.SiteAt(tile);
+                if (site != null && site.preventGravshipLanding) return;
+            }
+            if (objects.AnyWorldObjectAt<Camp>(tile))
+            {
+                __result = true;
+                return;
+            }
+            if (!SettleInEmptyTileUtility.CanCreateMapAt(tile, forGravship))
+            {
+                if (forGravship)
+                {
+                    MapParent mapParent = objects.MapParentAt(tile);
+                    if (mapParent != null && mapParent.GravShipCanLandOn)
+                    {
+                        __result = true;
+                        return;
+                    }
+                }
+                return;
+            }
             __result = true;
         }
     }

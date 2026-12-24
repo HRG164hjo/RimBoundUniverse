@@ -123,7 +123,7 @@ namespace RimBoundUniverse.RBUCore
                 // Legacy moons predate RBU_WorldTypeDef. Keep the v3.8 single
                 // shell chain instead of silently dropping their layer access.
                 RequiredPlanetLayers.Add("Surface");
-                RequiredPlanetLayers.Add(Vacuum ? "RBU_VacuumShell" : "RBU_MoonAtmosphere");
+                RequiredPlanetLayers.Add(Vacuum ? "RBU_VacuumAtmosphere" : "RBU_Atmosphere");
                 RequiredPlanetLayers.Add("Orbit");
             }
             else
@@ -146,6 +146,20 @@ namespace RimBoundUniverse.RBUCore
             bool value = MapGenTypePending;
             MapGenTypePending = false;
             return value;
+        }
+
+        /// <summary>
+        /// Drop the post-generation snapshots. Called when a different save is
+        /// loaded or a generation trip fails, so last session's world type /
+        /// display name / pending conditions can never leak into another game.
+        /// </summary>
+        public static void ClearSnapshots()
+        {
+            LastStarTypeDefName = null;
+            LastWorldTypeDefName = null;
+            LastTargetPlanetId = null;
+            LastDisplayName = null;
+            MapGenTypePending = false;
         }
 
         /// <summary>Type names visible to the map-generation-only injector.</summary>
@@ -202,6 +216,7 @@ namespace RimBoundUniverse.RBUCore
                 : ParsePrimaryWeight(profile.BiomeDistribution);
             ApplyTypeData(profile.StarTypeDefName, profile.WorldTypeDefName,
                 profile.Rainfall, profile.TemperatureSetting, profile.Pollution);
+            RBUVacuumState.Apply(Vacuum);
             BiomeMode = RBU_BiomeDistribution.ChooseMode(
                 RBUTypeCatalog.ResolveWorld(profile.WorldTypeDefName), profile.PlanetId);
             RBULog.Dev("RBU biome mode: " + BiomeMode + " (" + WorldTypeDefName + ")");
@@ -243,6 +258,7 @@ namespace RimBoundUniverse.RBUCore
             BiomeBias = Vacuum ? 1.0 : 0.35;
             ApplyTypeData(profile.StarTypeDefName, profile.WorldTypeDefName,
                 profile.Rainfall, profile.TemperatureSetting, profile.Pollution);
+            RBUVacuumState.Apply(Vacuum);
             BiomeMode = RBU_BiomeDistribution.ChooseMode(
                 RBUTypeCatalog.ResolveWorld(profile.WorldTypeDefName), profile.MoonId);
             RBULog.Dev("RBU biome mode: " + BiomeMode + " (" + WorldTypeDefName + ")");

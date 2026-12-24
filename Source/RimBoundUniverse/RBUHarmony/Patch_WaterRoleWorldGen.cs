@@ -100,6 +100,9 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static bool Prefix(PlanetLayer layer, ref List<PlanetTile> __result)
         {
+            // Vanilla only knows Ocean/Lake: if this world's pool has no RBU
+            // water biome the original method is already correct.
+            if (!RBU_WaterRoleUtility.ActiveWorldUsesRbuWater()) return true;
             List<PlanetTile> coastal = new List<PlanetTile>();
             List<PlanetTile> neighbors = new List<PlanetTile>();
             for (int i = 0; i < Find.WorldGrid.TilesCount; i++)
@@ -197,12 +200,30 @@ namespace RimBoundUniverse.RBUHarmony
         private static bool Prefix(TileMutatorDef __instance, PlanetTile tile, PlanetLayer layer, ref bool __result)
         {
             if (__instance.coastSidesRange == IntRange.Invalid) return true;
+
+            // Only take over when an RBU water biome is actually adjacent;
+            // otherwise vanilla's own checks (including private caches and
+            // river/road/landmark rules) give the identical answer.
+            tmp.Clear();
+            layer.GetTileNeighbors(tile, tmp);
+            bool anyRbuWater = false;
+            for (int i = 0; i < tmp.Count; i++)
+            {
+                if (RBU_WaterRoleUtility.IsRbuWater(layer[tmp[i]].PrimaryBiome))
+                {
+                    anyRbuWater = true;
+                    break;
+                }
+            }
+            if (!anyRbuWater) return true;
+
             if (!__instance.EverValid())
             {
                 __result = false;
                 return false;
             }
             Tile tile2 = layer[tile];
+            BiomeDef primaryBiome = tile2.PrimaryBiome;
             if (tile2.Mutators.Contains(__instance))
             {
                 __result = false;
@@ -213,8 +234,37 @@ namespace RimBoundUniverse.RBUHarmony
                 __result = false;
                 return false;
             }
-            tmp.Clear();
-            layer.GetTileNeighbors(tile, tmp);
+            for (int c = 0; c < __instance.categories.Count; c++)
+            {
+                string category = __instance.categories[c];
+                for (int m = 0; m < tile2.Mutators.Count; m++)
+                {
+                    TileMutatorDef mutator = tile2.Mutators[m];
+                    if (mutator.categories.Contains(category) && mutator.priority >= __instance.priority)
+                    {
+                        __result = false;
+                        return false;
+                    }
+                    if (mutator.overrideCategories.Contains(category))
+                    {
+                        __result = false;
+                        return false;
+                    }
+                }
+            }
+            if (!__instance.animalDensityRange.Includes(primaryBiome.animalDensity) ||
+                !__instance.plantDensityRange.Includes(primaryBiome.plantDensity) ||
+                !__instance.pollutionRange.Includes(tile2.pollution) ||
+                !__instance.averageTemperatureRange.Includes(tile2.temperature) ||
+                (__instance.minHilliness != Hilliness.Undefined && (int)tile2.hilliness < (int)__instance.minHilliness) ||
+                (__instance.maxHilliness != Hilliness.Undefined && (int)tile2.hilliness > (int)__instance.maxHilliness) ||
+                (__instance.biomeWhitelist != null && !__instance.biomeWhitelist.Contains(primaryBiome)) ||
+                (__instance.biomeBlacklist != null && __instance.biomeBlacklist.Contains(primaryBiome)))
+            {
+                __result = false;
+                return false;
+            }
+
             bool zeroSides = __instance.coastSidesRange.max == 0;
             int sides = 0;
             for (int i = 0; i < tmp.Count; i++)
@@ -230,7 +280,31 @@ namespace RimBoundUniverse.RBUHarmony
                     sides++;
                 }
             }
-            __result = sides >= __instance.coastSidesRange.min && sides <= __instance.coastSidesRange.max;
+            if (sides < __instance.coastSidesRange.min || sides > __instance.coastSidesRange.max)
+            {
+                __result = false;
+                return false;
+            }
+            SurfaceTile surfaceTile = tile2 as SurfaceTile;
+            if (surfaceTile != null)
+            {
+                if (!surfaceTile.Rivers.NullOrEmpty() && !__instance.canSpawnOnRiver)
+                {
+                    __result = false;
+                    return false;
+                }
+                if (!surfaceTile.Roads.NullOrEmpty() && !__instance.canSpawnOnRoad)
+                {
+                    __result = false;
+                    return false;
+                }
+            }
+            if (tile2.Landmark != null && !__instance.canSpawnOnLandmark)
+            {
+                __result = false;
+                return false;
+            }
+            __result = true;
             return false;
         }
     }

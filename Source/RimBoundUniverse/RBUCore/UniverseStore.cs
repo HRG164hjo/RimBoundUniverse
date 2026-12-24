@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -612,6 +612,46 @@ namespace RimBoundUniverse.RBUCore
             public UniverseDocument Document;
         }
 
+        private sealed class CachedDocument<T> where T : class
+        {
+            public long Length;
+            public DateTime WriteTimeUtc;
+            public T Document;
+        }
+
+        private static readonly Dictionary<string, CachedDocument<SystemDocument>> SystemReadCache =
+            new Dictionary<string, CachedDocument<SystemDocument>>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, CachedDocument<PlanetDocument>> PlanetReadCache =
+            new Dictionary<string, CachedDocument<PlanetDocument>>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, CachedDocument<MoonDocument>> MoonReadCache =
+            new Dictionary<string, CachedDocument<MoonDocument>>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// v7.47: star-map/create-world UI reads the same catalog files while
+        /// browsing systems. Cache the parsed document against length + write
+        /// time so repeated lookups skip XML parsing.
+        /// </summary>
+        private static T LoadCachedDocument<T>(Dictionary<string, CachedDocument<T>> cache,
+            string path, Func<XDocument, T> parser) where T : class
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            FileInfo info = new FileInfo(path);
+            if (!info.Exists) return null;
+            CachedDocument<T> cached;
+            if (cache.TryGetValue(path, out cached) && cached.Document != null &&
+                cached.Length == info.Length && cached.WriteTimeUtc == info.LastWriteTimeUtc)
+                return cached.Document;
+            T document = parser(AtomicXmlFile.Read(path));
+            if (document == null) return null;
+            cache[path] = new CachedDocument<T>
+            {
+                Length = info.Length,
+                WriteTimeUtc = info.LastWriteTimeUtc,
+                Document = document
+            };
+            return document;
+        }
+
         public static UniverseDocument LoadCached(string universeId)
         {
             if (string.IsNullOrEmpty(universeId)) return null;
@@ -648,6 +688,44 @@ namespace RimBoundUniverse.RBUCore
                 ReadCache.Remove(universeId);
             }
             return ok;
+        }
+
+        /// <summary>v7.48: clear a universe folder and every cached document read from it.</summary>
+        public static bool DeleteUniverse(string universeId)
+        {
+            if (string.IsNullOrEmpty(universeId)) return false;
+            bool ok = UniversePaths.DeleteUniverseDirectory(universeId);
+            InvalidateUniverseCaches(universeId);
+            return ok;
+        }
+
+        public static void InvalidateUniverseCaches(string universeId)
+        {
+            if (string.IsNullOrEmpty(universeId)) return;
+            ReadCache.Remove(universeId);
+            string directory = UniversePaths.UniverseDirectory(universeId);
+            RemoveCachedDocumentsUnder(SystemReadCache, directory);
+            RemoveCachedDocumentsUnder(PlanetReadCache, directory);
+            RemoveCachedDocumentsUnder(MoonReadCache, directory);
+            SaveStamp++;
+        }
+
+        private static void RemoveCachedDocumentsUnder<T>(
+            Dictionary<string, CachedDocument<T>> cache, string directory) where T : class
+        {
+            if (cache.Count == 0) return;
+            string prefix = Path.GetFullPath(directory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
+                Path.DirectorySeparatorChar;
+            List<string> keys = null;
+            foreach (string key in cache.Keys)
+            {
+                if (!key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+                if (keys == null) keys = new List<string>();
+                keys.Add(key);
+            }
+            if (keys == null) return;
+            for (int i = 0; i < keys.Count; i++) cache.Remove(keys[i]);
         }
 
         /// <summary>All universes discoverable on disk, newest first by file time.</summary>
@@ -687,7 +765,7 @@ namespace RimBoundUniverse.RBUCore
         {
             if (string.IsNullOrEmpty(universeId) || string.IsNullOrEmpty(systemId)) return null;
             string path = UniversePaths.SystemFile(universeId, systemId);
-            SystemDocument document = SystemDocument.FromXml(AtomicXmlFile.Read(path));
+            SystemDocument document = LoadCachedDocument(SystemReadCache, path, SystemDocument.FromXml);
             NormalizeSystemDocument(document, universeId, systemId, path);
             return document;
         }
@@ -714,6 +792,7 @@ namespace RimBoundUniverse.RBUCore
             }
             if (!changed) return;
             AtomicXmlFile.Write(path, document.ToXml());
+            SystemReadCache.Remove(path);
             RBULog.Message("[RBU] Repaired system " + systemId + " planet list to " + expected + " entries.");
         }
 
@@ -723,7 +802,7 @@ namespace RimBoundUniverse.RBUCore
             UniversePaths.EnsureUniverseDirectory(universeId);
             string path = UniversePaths.SystemFile(universeId, systemId);
 
-            SystemDocument document = SystemDocument.FromXml(AtomicXmlFile.Read(path));
+            SystemDocument document = LoadCachedDocument(SystemReadCache, path, SystemDocument.FromXml);
             if (document == null)
             {
                 document = new SystemDocument
@@ -741,6 +820,7 @@ namespace RimBoundUniverse.RBUCore
                     document.PlanetNames.Add(RBUNames.PlanetName(document.Name, i));
                 }
                 if (!AtomicXmlFile.Write(path, document.ToXml())) return null;
+                SystemReadCache.Remove(path);
                 RBULog.Message("Created system file: " + path);
             }
             else
@@ -754,7 +834,10 @@ namespace RimBoundUniverse.RBUCore
         {
             if (document == null || string.IsNullOrEmpty(universeId)) return false;
             UniversePaths.EnsureUniverseDirectory(universeId);
-            return AtomicXmlFile.Write(UniversePaths.SystemFile(universeId, document.Id), document.ToXml());
+            string path = UniversePaths.SystemFile(universeId, document.Id);
+            bool ok = AtomicXmlFile.Write(path, document.ToXml());
+            if (ok) SystemReadCache.Remove(path);
+            return ok;
         }
 
         public static PlanetDocument LoadOrCreatePlanet(string universeId, string systemId, string planetId, int planetIndex)
@@ -763,7 +846,7 @@ namespace RimBoundUniverse.RBUCore
             UniversePaths.EnsureUniverseDirectory(universeId);
             string path = UniversePaths.PlanetFile(universeId, planetId);
 
-            PlanetDocument document = PlanetDocument.FromXml(AtomicXmlFile.Read(path));
+            PlanetDocument document = LoadCachedDocument(PlanetReadCache, path, PlanetDocument.FromXml);
             if (document != null && document.PlanetCoverage < 0.9999f)
             {
                 // v3.5 one-time catalog upgrade: old planets stored partial
@@ -775,6 +858,7 @@ namespace RimBoundUniverse.RBUCore
                 PlanetProfile upgrade = StellarCatalog.DerivePlanet(universeId, systemId ?? document.SystemId, index, legacySize: true);
                 upgrade.ApplyTo(document);
                 AtomicXmlFile.Write(path, document.ToXml());
+                PlanetReadCache.Remove(path);
                 RBULog.Message("Upgraded legacy planet catalog " + planetId + " to full-sphere size " +
                                upgrade.PlanetSizeClass + ".");
             }
@@ -792,6 +876,7 @@ namespace RimBoundUniverse.RBUCore
                     if (string.IsNullOrEmpty(document.StarTypeDefName))
                         document.StarTypeDefName = profile.StarTypeDefName;
                     AtomicXmlFile.Write(path, document.ToXml());
+                    PlanetReadCache.Remove(path);
                     RBULog.Message("[RBU] Repaired empty world type for " + planetId +
                                    " -> " + document.WorldTypeDefName);
                 }
@@ -827,6 +912,7 @@ namespace RimBoundUniverse.RBUCore
                     document.DisplayName = RBUNames.PlanetName(document.SystemName, planetIndex);
                 }
                 if (!AtomicXmlFile.Write(path, document.ToXml())) return null;
+                PlanetReadCache.Remove(path);
                 RBULog.Message("Created planet file: " + path);
             }
             return document;
@@ -839,15 +925,17 @@ namespace RimBoundUniverse.RBUCore
         {
             if (string.IsNullOrEmpty(universeId) || string.IsNullOrEmpty(planetId)) return null;
             string path = UniversePaths.PlanetFile(universeId, planetId);
-            if (!File.Exists(path)) return null;
-            return PlanetDocument.FromXml(AtomicXmlFile.Read(path));
+            return LoadCachedDocument(PlanetReadCache, path, PlanetDocument.FromXml);
         }
 
         public static bool SavePlanet(string universeId, PlanetDocument document)
         {
             if (document == null || string.IsNullOrEmpty(universeId)) return false;
             UniversePaths.EnsureUniverseDirectory(universeId);
-            return AtomicXmlFile.Write(UniversePaths.PlanetFile(universeId, document.Id), document.ToXml());
+            string path = UniversePaths.PlanetFile(universeId, document.Id);
+            bool ok = AtomicXmlFile.Write(path, document.ToXml());
+            if (ok) PlanetReadCache.Remove(path);
+            return ok;
         }
 
         /// <summary>v3.8: catalog a moon the same way a planet is catalogued.
@@ -859,7 +947,7 @@ namespace RimBoundUniverse.RBUCore
             UniversePaths.EnsureUniverseDirectory(universeId);
             string path = UniversePaths.MoonFile(universeId, moonId);
 
-            MoonDocument document = MoonDocument.FromXml(AtomicXmlFile.Read(path));
+            MoonDocument document = LoadCachedDocument(MoonReadCache, path, MoonDocument.FromXml);
             if (document == null && profile != null)
             {
                 document = new MoonDocument
@@ -871,6 +959,7 @@ namespace RimBoundUniverse.RBUCore
                 };
                 profile.ApplyTo(document);
                 if (!AtomicXmlFile.Write(path, document.ToXml())) return null;
+                MoonReadCache.Remove(path);
                 RBULog.Message("Created moon file: " + path);
             }
             else if (document != null && document.PlanetRadius <= 0f && profile != null)
@@ -878,6 +967,7 @@ namespace RimBoundUniverse.RBUCore
                 // Old/partial file: fill the physical fields once, then persist.
                 profile.ApplyTo(document);
                 AtomicXmlFile.Write(path, document.ToXml());
+                MoonReadCache.Remove(path);
             }
             return document;
         }
@@ -886,15 +976,17 @@ namespace RimBoundUniverse.RBUCore
         {
             if (string.IsNullOrEmpty(universeId) || string.IsNullOrEmpty(moonId)) return null;
             string path = UniversePaths.MoonFile(universeId, moonId);
-            if (!File.Exists(path)) return null;
-            return MoonDocument.FromXml(AtomicXmlFile.Read(path));
+            return LoadCachedDocument(MoonReadCache, path, MoonDocument.FromXml);
         }
 
         public static bool SaveMoon(string universeId, MoonDocument document)
         {
             if (document == null || string.IsNullOrEmpty(universeId)) return false;
             UniversePaths.EnsureUniverseDirectory(universeId);
-            return AtomicXmlFile.Write(UniversePaths.MoonFile(universeId, document.Id), document.ToXml());
+            string path = UniversePaths.MoonFile(universeId, document.Id);
+            bool ok = AtomicXmlFile.Write(path, document.ToXml());
+            if (ok) MoonReadCache.Remove(path);
+            return ok;
         }
 
         public static void ReplaceRelations(List<RelationRecord> target, List<RelationRecord> source)

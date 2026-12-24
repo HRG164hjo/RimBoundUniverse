@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <GameConditionDef>
     <defName>RBU_DarkStar</defName>
@@ -14,7 +14,7 @@
     <defName>RBU_RadioactiveStar</defName>
     <conditionClass>RimBoundUniverse.RBUDefs.GameCondition_RBUStarRadioactive</conditionClass>
     <label>radioactive star</label>
-    <description>This world orbits a radioactive star, radiation from the star is affecting everything, being outdoors in day can got sunburned, even enclosed room cannot be fully dark.</description>
+    <description>This world orbits a radioactive star. Radiation harms everything, daytime outdoor light reaches 150% and can burn exposed creatures and plants, and even enclosed rooms never drop below 30% light.</description>
     <canBePermanent>true</canBePermanent>
     <allowUnderground>false</allowUnderground>
     <canAffectAllPlanetLayers>true</canAffectAllPlanetLayers>

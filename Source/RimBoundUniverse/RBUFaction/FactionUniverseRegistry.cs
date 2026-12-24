@@ -177,10 +177,19 @@ namespace RimBoundUniverse.RBUFaction
             // Ideology back on can still restore it.
             if (!ModsConfig.IdeologyActive || !faction.def.humanlikeFaction) return;
             if (ideo == null) { record.IdeoFile = null; return; }
-            if (!UniversePaths.EnsureFactionDirectory(doc.Id)) return;
 
             string fileName = record.Guid + UniversePaths.IdeoExtension;
             string path = UniversePaths.FactionIdeoFile(doc.Id, fileName);
+            // Rewriting every faction's ideo on every save was pure I/O churn:
+            // non-player faction ideoligions are set at world generation and
+            // don't change in normal play. Keep the player's own ideo current
+            // (it can be edited/developed), and write others only when missing.
+            bool needsWrite = faction.IsPlayer
+                || string.IsNullOrEmpty(record.IdeoFile)
+                || !File.Exists(path);
+            if (!needsWrite) return;
+            if (!UniversePaths.EnsureFactionDirectory(doc.Id)) return;
+
             string previous = ideo.fileName;
             try
             {

@@ -128,8 +128,7 @@ namespace RimBoundUniverse.RBUTravel
             }
             result.Sort(delegate (Building_GravEngine a, Building_GravEngine b)
             {
-                int byId = ThingIdNumber(a).CompareTo(ThingIdNumber(b));
-                return byId != 0 ? byId : string.CompareOrdinal(a.ThingID, b.ThingID);
+                return a.thingIDNumber.CompareTo(b.thingIDNumber);
             });
 
             if (result.Count > 0)
@@ -159,17 +158,6 @@ namespace RimBoundUniverse.RBUTravel
                 }
             }
             return result;
-        }
-
-        private static int ThingIdNumber(Thing thing)
-        {
-            if (thing == null || string.IsNullOrEmpty(thing.ThingID)) return int.MaxValue;
-            string id = thing.ThingID;
-            int index = id.Length - 1;
-            while (index >= 0 && !char.IsDigit(id[index])) index--;
-            if (index < 0) return int.MaxValue;
-            int number;
-            return int.TryParse(id.Substring(index), out number) ? number : int.MaxValue;
         }
 
         public static Building_GravEngine Primary(Map map)
@@ -203,30 +191,59 @@ namespace RimBoundUniverse.RBUTravel
                 if (comp != null) comp.IsPrimary = engines[i] == engine;
             }
 
-            RelinkFacilities(map);
-            SyncVgeTracker(engine);
-            SyncGravship(map, engine);
-            Messages.Message(RBUText.T("Primary_SetMessage") + " " + engine.LabelCap,
+            RBUGravshipFacilityLinks.RelinkAll(map, "primary-changed");
+            InvalidateCache();
+            SyncPrimaryReferences(map);
+            Messages.Message(RBUText.T("Primary_SetMessage", engine.LabelCap),
                 MessageTypeDefOf.PositiveEvent, false);
         }
 
-        private static void RelinkFacilities(Map map)
+        /// <summary>
+        /// Keep the single-engine references owned by vanilla/VGE pointed at
+        /// the current primary (in-flight Gravship.Engine + VGE tracker).
+        /// </summary>
+        public static void SyncPrimaryReferences(Map map)
         {
-            try
+            if (map == null) return;
+            List<Building_GravEngine> engines = CollectCached(map);
+            if (engines == null || engines.Count == 0) return;
+            Building_GravEngine primary = engines[0];
+            if (primary == null) return;
+            SyncVgeTracker(primary);
+            SyncGravship(map, primary);
+            VgeCompat.CentralizeEngineState(map);
+        }
+
+        /// <summary>Primary of the active player drive array across maps (used by
+        /// VGE systems that resolve the engine globally via GravEngineTracker).</summary>
+        public static Building_GravEngine PrimaryForCurrentPlayer()
+        {
+            if (!AdvancedDone) return null;
+            Map current = Find.CurrentMap;
+            Building_GravEngine primary = PrimaryOnMapIfMultiple(current);
+            if (primary != null) return primary;
+            Gravship ship = Find.CurrentGravship;
+            if (ship != null && ship.Engine != null && ship.Engine.Map != null)
             {
-                MethodInfo relink = AccessTools.Method(typeof(CompFacility), "LinkToNearbyBuildings");
-                if (relink == null) return;
-                List<Thing> all = map.listerThings.AllThings;
-                for (int i = 0; i < all.Count; i++)
+                primary = PrimaryOnMapIfMultiple(ship.Engine.Map);
+                if (primary != null) return primary;
+            }
+            if (Find.Maps != null)
+            {
+                for (int i = 0; i < Find.Maps.Count; i++)
                 {
-                    CompFacility facility = all[i] == null ? null : all[i].TryGetComp<CompFacility>();
-                    if (facility is CompGravshipFacility) relink.Invoke(facility, null);
+                    primary = PrimaryOnMapIfMultiple(Find.Maps[i]);
+                    if (primary != null) return primary;
                 }
             }
-            catch (Exception ex)
-            {
-                RBULog.Warning("[RBU] Could not relink gravship facilities: " + ex.Message);
-            }
+            return null;
+        }
+
+        private static Building_GravEngine PrimaryOnMapIfMultiple(Map map)
+        {
+            if (map == null) return null;
+            List<Building_GravEngine> engines = Collect(map);
+            return engines != null && engines.Count > 1 ? engines[0] : null;
         }
 
         private static void SyncVgeTracker(Building_GravEngine engine)
@@ -240,7 +257,9 @@ namespace RimBoundUniverse.RBUTravel
             try
             {
                 Gravship ship = Find.CurrentGravship;
-                if (ship == null || ship.Engine == null || ship.Engine.Map != map) return;
+                if (ship == null) return;
+                Building_GravEngine current = ship.Engine;
+                if (current != null && current != engine && current.Map != null && current.Map != map) return;
                 FieldInfo field = AccessTools.Field(typeof(Gravship), "engine");
                 if (field != null) field.SetValue(ship, engine);
             }
@@ -269,46 +288,46 @@ namespace RimBoundUniverse.RBUTravel
         public static bool AllFull(List<Building_GravEngine> engines)
         {
             if (engines == null || engines.Count == 0) return false;
-            for (int i = 0; i < engines.Count; i++)
-            {
-                Building_GravEngine engine = engines[i];
-                if (!RBUGravshipJumpRules.IsFull(engine.TotalFuel, engine.MaxFuel)) return false;
-            }
-            return true;
+            // L1 centralization links all fuel facilities to the primary, so
+            // secondary engines legitimately report 0/0. Judge the ship as a
+            // whole (also correct for legacy split links because it sums all).
+            float maxFuel = TotalMaxFuel(engines);
+            if (maxFuel <= 0f) return false;
+            return RBUGravshipJumpRules.IsFull(TotalFuel(engines), maxFuel);
         }
 
-        /// <summary>Union of engines' valid substructure: shared hull cells count once.</summary>
+        /// <summary>L1: the primary's aggregated substructure is the ship
+        /// footprint; secondary engines alias it.</summary>
         public static HashSet<IntVec3> ShipCells(List<Building_GravEngine> engines)
         {
             HashSet<IntVec3> cells = new HashSet<IntVec3>();
-            if (engines == null) return cells;
-            for (int i = 0; i < engines.Count; i++)
-            {
-                HashSet<IntVec3> valid = engines[i].ValidSubstructure;
-                if (valid == null) continue;
-                foreach (IntVec3 cell in valid) cells.Add(cell);
-            }
+            if (engines == null || engines.Count == 0) return cells;
+            Building_GravEngine primary = engines[0];
+            if (primary == null) return cells;
+            HashSet<IntVec3> valid = primary.ValidSubstructure;
+            if (valid != null) cells.UnionWith(valid);
             return cells;
         }
 
-        /// <summary>Union without touching ValidSubstructure getters, safe to use
-        /// from a ValidSubstructure getter postfix.</summary>
+        /// <summary>Same as ShipCells without touching section-layer regen.</summary>
         public static HashSet<IntVec3> ShipCellsNoRegen(List<Building_GravEngine> engines)
         {
             HashSet<IntVec3> cells = new HashSet<IntVec3>();
-            if (engines == null) return cells;
-            for (int i = 0; i < engines.Count; i++)
-            {
-                HashSet<IntVec3> valid = engines[i].ValidSubstructureNoRegen;
-                if (valid == null) continue;
-                foreach (IntVec3 cell in valid) cells.Add(cell);
-            }
+            if (engines == null || engines.Count == 0) return cells;
+            Building_GravEngine primary = engines[0];
+            if (primary == null) return cells;
+            HashSet<IntVec3> valid = primary.ValidSubstructureNoRegen;
+            if (valid != null) cells.UnionWith(valid);
             return cells;
         }
 
         public static int ShipCellCount(List<Building_GravEngine> engines)
         {
-            return ShipCells(engines).Count;
+            if (engines == null || engines.Count == 0) return 0;
+            Building_GravEngine first = engines[0];
+            if (first == null || first.Map == null) return 0;
+            HashSet<IntVec3> cells = ShipCellsCached(first.Map);
+            return cells != null ? cells.Count : 0;
         }
 
         /// <summary>
@@ -325,6 +344,8 @@ namespace RimBoundUniverse.RBUTravel
         public static HashSet<IntVec3> ShipCellsCached(Map map)
         {
             RefreshCache(map);
+            if (cachedShipCells == null)
+                cachedShipCells = ShipCellsNoRegen(cachedEngines);
             return cachedShipCells;
         }
 
@@ -332,14 +353,21 @@ namespace RimBoundUniverse.RBUTravel
         /// loaded, so a stale engine list can never leak across saves.</summary>
         public static void ResetCache()
         {
-            cachedCacheMap = null;
-            cachedCacheTick = -1;
-            cachedEngines = null;
-            cachedShipCells = null;
+            InvalidateCache();
             cachedEngineDefs = null;
             researchResolved = false;
             advancedDef = null;
             interstellarDef = null;
+        }
+
+        /// <summary>Drop map/tick engine caches without re-resolving defs or
+        /// research (used after an engine/facility structure change).</summary>
+        public static void InvalidateCache()
+        {
+            cachedCacheMap = null;
+            cachedCacheTick = -1;
+            cachedEngines = null;
+            cachedShipCells = null;
         }
 
         private static void RefreshCache(Map map)
@@ -349,7 +377,7 @@ namespace RimBoundUniverse.RBUTravel
             cachedCacheMap = map;
             cachedCacheTick = tick;
             cachedEngines = Collect(map);
-            cachedShipCells = ShipCellsNoRegen(cachedEngines);
+            cachedShipCells = null;
         }
 
         public static float TotalRange(List<Building_GravEngine> engines)
@@ -391,14 +419,21 @@ namespace RimBoundUniverse.RBUTravel
         /// </summary>
         public static void ConsumeAllFuel(List<Building_GravEngine> engines)
         {
-            if (engines == null) return;
+            if (engines == null || engines.Count == 0) return;
             // v7.4: VGE handles live in VgeCompat and resolve once, not per jump.
             VgeCompat.ReportOnce();
+
+            // L1: all fuel facilities belong to the primary. Notify VGE once on
+            // the primary so its provider sweep cannot double-consume, then
+            // sweep every engine's linked fuel facilities as a fallback
+            // (secondary lists are empty after centralization).
+            Building_GravEngine primary = engines[0];
+            if (primary != null) VgeCompat.ConsumeFuel(primary);
 
             for (int i = 0; i < engines.Count; i++)
             {
                 Building_GravEngine engine = engines[i];
-                VgeCompat.ConsumeFuel(engine);
+                if (engine == null) continue;
                 List<CompGravshipFacility> comps = engine.GravshipComponents;
                 if (comps == null) continue;
                 for (int j = 0; j < comps.Count; j++)

@@ -14,11 +14,23 @@ namespace RimBoundUniverse.RBUHarmony
     internal static class Patch_SkyLightClamp
     {
         private static readonly FieldInfo MapField = AccessTools.Field(typeof(SkyManager), "map");
+        private static SkyManager cachedManager;
+        private static Map cachedMap;
 
         private static void Postfix(SkyManager __instance)
         {
             if (MapField == null || __instance == null) return;
-            Map map = MapField.GetValue(__instance) as Map;
+            Map map;
+            if (ReferenceEquals(__instance, cachedManager) && cachedMap != null && !cachedMap.Disposed)
+            {
+                map = cachedMap;
+            }
+            else
+            {
+                map = MapField.GetValue(__instance) as Map;
+                cachedManager = __instance;
+                cachedMap = map;
+            }
             if (!RBUDarkness.IsDark(map)) return;
             __instance.ForceSetCurSkyGlow(0f);
         }

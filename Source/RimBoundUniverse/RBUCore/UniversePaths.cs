@@ -105,6 +105,37 @@ namespace RimBoundUniverse.RBUCore
             return Directory.Exists(directory);
         }
 
+        public static bool UniverseDirectoryExists(string universeId)
+        {
+            return !string.IsNullOrEmpty(universeId) &&
+                   Directory.Exists(UniverseDirectory(universeId));
+        }
+
+        /// <summary>v7.48: recursive delete used when a same-seed universe is overwritten.</summary>
+        public static bool DeleteUniverseDirectory(string universeId)
+        {
+            if (string.IsNullOrEmpty(universeId)) return false;
+            try
+            {
+                string root = Path.GetFullPath(Root);
+                string directory = Path.GetFullPath(UniverseDirectory(universeId));
+                string rootPrefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
+                                    Path.DirectorySeparatorChar;
+                if (!directory.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    RBULog.Warning("Refusing to delete universe directory outside RBU root: " + directory);
+                    return false;
+                }
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+                return !Directory.Exists(directory);
+            }
+            catch (Exception ex)
+            {
+                RBULog.Warning("Could not delete universe directory " + universeId + ": " + ex.Message);
+                return false;
+            }
+        }
+
         /// <summary>
         /// One-time, non-destructive copy of universes stored under the old
         /// "Universes" folder into RBU_Universes. Files that already exist at

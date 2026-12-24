@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- RBU water roles for AWF's fairy ocean/lake, using Dreamworld's terrains. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="DreamworldFairyOcean"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>DreamworldFairyWaterOceanDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>DreamworldFairyWaterOceanShallow</coastalOceanShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="DreamworldFairyLake"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredLake>true</consideredLake>
+        <coastalLakeDeepTerrain>DreamworldFairyWaterDeep</coastalLakeDeepTerrain>
+        <coastalLakeShallowTerrain>DreamworldFairyWaterShallow</coastalLakeShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="DreamworldFairyOcean" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>DreamworldFairyWaterOceanShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>DreamworldFairyWaterOceanDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="DreamworldFairyLake" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>DreamworldFairyWaterShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>DreamworldFairyWaterDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+
+  <!-- Keep the RBU cavern layer scoreable while Dreamworld is active. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienDreamworld</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienDreamworld</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+</Patch>

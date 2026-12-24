@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbucore\\universestore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|solutionrelative:rbucore\\universestore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbuui\\rbustarsystemview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|solutionrelative:rbuui\\rbustarsystemview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A1B2C3D4-5E6F-4789-9ABC-DEF012345678}|RimBoundUniverse.csproj|c:\\applications\\steam\\steamapps\\common\\rimworld\\mods\\rimbounduniverse\\source\\rimbounduniverse\\rbumod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -23,14 +23,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "UniverseStore.cs",
-              "DocumentMoniker": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUCore\\UniverseStore.cs",
-              "RelativeDocumentMoniker": "RBUCore\\UniverseStore.cs",
-              "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUCore\\UniverseStore.cs",
-              "RelativeToolTip": "RBUCore\\UniverseStore.cs",
-              "ViewState": "AgIAAE4AAAAAAAAAAAAwwGwAAAAJAAAAAAAAAA==",
+              "Title": "RBUStarSystemView.cs",
+              "DocumentMoniker": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUUI\\RBUStarSystemView.cs",
+              "RelativeDocumentMoniker": "RBUUI\\RBUStarSystemView.cs",
+              "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUUI\\RBUStarSystemView.cs",
+              "RelativeToolTip": "RBUUI\\RBUStarSystemView.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAA7AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-09T02:39:36.278Z",
+              "WhenOpened": "2026-12-24T03:00:36.038Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
@@ -42,14 +42,11 @@
               "RelativeDocumentMoniker": "RBUMod.cs",
               "ToolTip": "C:\\Applications\\Steam\\steamapps\\common\\RimWorld\\Mods\\RimBoundUniverse\\Source\\RimBoundUniverse\\RBUMod.cs",
               "RelativeToolTip": "RBUMod.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAJIAAAAAAAAAAAAcwLIAAAARAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T16:20:43.929Z",
+              "WhenOpened": "2026-12-24T02:58:56.663Z",
+              "EditorCaption": "",
               "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
             },
             {
               "$type": "Bookmark",

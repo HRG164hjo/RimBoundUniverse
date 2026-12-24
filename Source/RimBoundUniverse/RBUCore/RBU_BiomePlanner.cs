@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using RimBoundUniverse.RBUDefs;
 using RimWorld;
@@ -57,7 +57,9 @@ namespace RimBoundUniverse.RBUCore
         /// </summary>
         private sealed class Session
         {
-            public string Key;
+            public string PlanetId;
+            public string WorldTypeDefName;
+            public string LayerTag;
             public bool Ready;
             public bool Usable;
             public int PoolCount;
@@ -65,6 +67,8 @@ namespace RimBoundUniverse.RBUCore
             public BiomeDef[] Defs;
             public float[] Weights;
             public ModuleBase[] Noise;
+            public HashSet<BiomeDef> Eligible;
+            public string TileHashPrefix;
         }
 
         private static Session session;
@@ -136,7 +140,7 @@ namespace RimBoundUniverse.RBUCore
             // content loss, not a fix. An airless planet should still LOOK like
             // the desert it is; only the air should be gone.
             //
-            // The vacuum is therefore expressed by RBUAirlessUtility and the two
+            // The vacuum is therefore expressed by RBUVacuumState/RBUAirlessUtility and
             // patches built on it (VacuumUtility.EverInVacuum, Room.Vacuum), which
             // make every layer of such a body read as airless while leaving the
             // biome pools untouched.
@@ -150,8 +154,13 @@ namespace RimBoundUniverse.RBUCore
         {
             Session built = new Session
             {
-                Key = SessionKey(worldType, layerTag),
-                Ready = true
+                PlanetId = RBUWorldGenContext.TargetPlanetId ?? string.Empty,
+                WorldTypeDefName = worldType != null ? worldType.DefName ?? string.Empty : string.Empty,
+                LayerTag = layerTag ?? string.Empty,
+                TileHashPrefix = "RBU:BIOME:" + (RBUWorldGenContext.TargetPlanetId ?? string.Empty) +
+                                 ":" + (layerTag ?? string.Empty) + ":PICK:",
+                Ready = true,
+                Eligible = new HashSet<BiomeDef>()
             };
             List<RBUWeightedDef> pool = PoolFor(worldType, layerTag);
             int declared = pool != null ? pool.Count : 0;
@@ -173,6 +182,7 @@ namespace RimBoundUniverse.RBUCore
                 if (entry == null || string.IsNullOrEmpty(entry.DefName) || !entry.CanHaveWeight) continue;
                 BiomeDef def = DefDatabase<BiomeDef>.GetNamedSilentFail(entry.DefName);
                 if (!IsEligible(def, entry.DefName, layer, worldType, layerTag)) continue;
+                built.Eligible.Add(def);
                 float weight = RBUTypeCatalog.WeightFor(entry, RBUWorldGenContext.TargetPlanetId, weightScope);
                 if (weight <= 0f) continue;
                 defs.Add(def);
@@ -187,10 +197,21 @@ namespace RimBoundUniverse.RBUCore
             return built;
         }
 
-        private static string SessionKey(RBUWorldTypeData worldType, string layerTag)
+        /// <summary>
+        /// Returns the cached session for the current planet/world/layer without
+        /// allocating a key string per tile (Choose/InPool run for every tile of
+        /// every layer during world generation).
+        /// </summary>
+        private static Session EnsureSession(RBUWorldTypeData worldType, PlanetLayer layer, string layerTag)
         {
-            return (RBUWorldGenContext.TargetPlanetId ?? string.Empty) + "|" +
-                   (worldType != null ? worldType.DefName : string.Empty) + "|" + layerTag;
+            Session current = session;
+            if (current != null && current.Ready &&
+                string.Equals(current.PlanetId, RBUWorldGenContext.TargetPlanetId ?? string.Empty, StringComparison.Ordinal) &&
+                string.Equals(current.WorldTypeDefName,
+                    worldType != null ? worldType.DefName ?? string.Empty : string.Empty, StringComparison.Ordinal) &&
+                string.Equals(current.LayerTag, layerTag ?? string.Empty, StringComparison.Ordinal))
+                return current;
+            return BuildSession(worldType, layer, layerTag);
         }
 
         private static string WeightScope(RBUWorldTypeData worldType, string layerTag)
@@ -227,17 +248,13 @@ namespace RimBoundUniverse.RBUCore
         /// BiomeFrom result (Surface) or the layer's current biome (other
         /// layers); it is returned unchanged whenever no RBU rule applies.</summary>
         public static BiomeDef Choose(BiomeDef fallback, Tile ws, PlanetTile tile, PlanetLayer layer,
-            RBUWorldTypeData worldType, string layerTag)
+            RBUWorldTypeData worldType, string layerTag, Vector3? centerOverride = null)
         {
             if (!RBUWorldGenContext.Active) return fallback;
             if (worldType == null) return fallback;
             if (RBUWorldGenContext.BiomeMode == RBU_BiomeDistributionMode.VanillaPure) return fallback;
 
-            string sessionKey = (RBUWorldGenContext.TargetPlanetId ?? string.Empty) + "|" +
-                                (worldType.DefName ?? string.Empty) + "|" + layerTag;
-            Session current = session;
-            if (current == null || !current.Ready || !string.Equals(current.Key, sessionKey, StringComparison.Ordinal))
-                current = BuildSession(worldType, layer, layerTag);
+            Session current = EnsureSession(worldType, layer, layerTag);
             if (!current.Usable) return fallback;
 
             BiomeDef preferred = current.Preferred;
@@ -268,9 +285,8 @@ namespace RimBoundUniverse.RBUCore
                     viableDefs.Add(def);
                     viableWeights.Add(weights[i]);
                 }
-                if (viableDefs.Count == 0) return HighestRawScore(current, ws, tile);
-                ulong hash = RBU_BiomeDistribution.TileHash(
-                    RBUWorldGenContext.TargetPlanetId, layerTag + ":PICK", tile.tileId);
+                if (viableDefs.Count == 0) return fallback;
+                ulong hash = UniverseIds.Hash64(current.TileHashPrefix, tile.tileId);
                 return PickWeighted(viableDefs, viableWeights, hash);
             }
 
@@ -289,9 +305,9 @@ namespace RimBoundUniverse.RBUCore
                     Noise = current.Noise[i]
                 });
             }
-            if (scored.Count == 0) return HighestRawScore(current, ws, tile);
+            if (scored.Count == 0) return fallback;
 
-            Vector3 center = Find.WorldGrid.GetTileCenter(tile);
+            Vector3 center = centerOverride ?? (layer != null ? layer.GetTileCenter(tile) : Find.WorldGrid.GetTileCenter(tile));
             BiomeDef best = null;
             float bestEffective = float.NegativeInfinity;
             float boost = preferred != null && bias > 0.0 ? 1f + (float)bias : 1f;
@@ -326,7 +342,7 @@ namespace RimBoundUniverse.RBUCore
                 best = def;
                 bestEffective = effective;
             }
-            return best != null ? best : HighestRawScore(current, ws, tile);
+            return best != null ? best : fallback;
         }
 
 
@@ -346,30 +362,8 @@ namespace RimBoundUniverse.RBUCore
             List<RBUWeightedDef> pool = PoolFor(worldType, layerTag);
             // No pool at all: nothing to enforce, keep whatever is there.
             if (pool == null) return true;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                RBUWeightedDef entry = pool[i];
-                if (entry == null || !string.Equals(entry.DefName, biome.defName, StringComparison.Ordinal)) continue;
-                return entry.CanHaveWeight && IsEligible(biome, entry.DefName, layer, worldType, layerTag);
-            }
-            return false;
-        }
-
-        private static BiomeDef HighestRawScore(Session current, Tile ws, PlanetTile tile)
-        {
-            BiomeDef best = null;
-            float bestScore = float.NegativeInfinity;
-            for (int i = 0; i < current.Defs.Length; i++)
-            {
-                BiomeDef def = current.Defs[i];
-                float score = def.Worker.GetScore(def, ws, tile) + current.Weights[i] * 0.0001f;
-                if (best == null || score > bestScore)
-                {
-                    best = def;
-                    bestScore = score;
-                }
-            }
-            return best;
+            Session current = EnsureSession(worldType, layer, layerTag);
+            return current.Eligible != null && current.Eligible.Contains(biome);
         }
 
         private static BiomeDef PickWeighted(List<BiomeDef> defs, List<float> weights, ulong hash)

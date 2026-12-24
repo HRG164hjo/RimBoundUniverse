@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Alien Worlds - Nightworld (7f.alienworlds.nightworld). AWF swaps the
+       textures/workers of these biomes on activation and adds the eternal
+       night map condition through its global biome config. -->
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_AlienNightworld</defName>
+    <label>nightworld</label>
+    <worldKind>Planet</worldKind>
+    <tier>3</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>Ocean</def><weightRange>(4,6)</weightRange></li>
+      <li><def>Lake</def><weightRange>(1,3)</weightRange></li>
+      <li><def>SeaIce</def><weightRange>(1,3)</weightRange></li>
+      <li><def>AB_RockyCrags</def><weightRange>(3,6)</weightRange></li>
+      <li><def>pphhyy_LightlessEmpyrean_Biome</def><weightRange>(2,5)</weightRange></li>
+      <li><def>Glowforest</def><weightRange>(0.5,1.5)</weightRange></li>
+    </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>Ocean</def><weightRange>(4,6)</weightRange></li>
+          <li><def>Lake</def><weightRange>(1,3)</weightRange></li>
+          <li><def>SeaIce</def><weightRange>(1,3)</weightRange></li>
+          <li><def>AB_RockyCrags</def><weightRange>(3,6)</weightRange></li>
+          <li><def>pphhyy_LightlessEmpyrean_Biome</def><weightRange>(2,5)</weightRange></li>
+          <li><def>Glowforest</def><weightRange>(0.5,1.5)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>Orbit</layer></li>
+    </allowedBiomesByLayer>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>0</temperatureOffsetMax>
+    <rainfallShift>0</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</Defs>

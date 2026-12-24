@@ -11,6 +11,27 @@
       </li>
     </value>
   </Operation>
+  <!-- Water biomes need terrainsByFertility for map generation: TerrainFrom
+       selects a TerrainThreshold by fertility, and with the list empty it
+       falls back to Sand (which is why camping on an ocean tile produced an
+       all-sand map). Only add when no other mod already supplied one. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="Lake" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>WaterShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>WaterDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
   <Operation Class="PatchOperationAddModExtension">
     <xpath>Defs/BiomeDef[defName="Ocean"]</xpath>
     <value>
@@ -24,6 +45,23 @@
       <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
         <consideredOcean>true</consideredOcean>
       </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="Ocean" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>WaterOceanShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>WaterOceanDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
     </value>
   </Operation>
 </Patch>

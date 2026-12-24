@@ -5,7 +5,6 @@
     <value>
       <worldGenSteps>
         <li>Terrain</li>
-        <li>RBU_BiomePlan</li>
         <li>Lakes</li>
         <li>Rivers</li>
         <li>Mutators</li>

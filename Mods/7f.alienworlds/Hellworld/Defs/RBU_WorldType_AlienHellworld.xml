@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Alien Worlds - Hellworld (7f.alienworlds.hellworld). AWF's global biome
+       config supplies the lava/solidified-lava terrains and the hot latitude
+       curve; the RBU def limits the surface pool to its three biomes. -->
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_AlienHellworld</defName>
+    <label>hellworld</label>
+    <worldKind>Planet</worldKind>
+    <tier>4</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>AB_PyroclasticConflagration</def><weightRange>(3,6)</weightRange></li>
+      <li><def>HellworldLavaOcean</def><weightRange>(4,6)</weightRange></li>
+      <li><def>HellworldLavaLake</def><weightRange>(1,3)</weightRange></li>
+    </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>AB_PyroclasticConflagration</def><weightRange>(3,6)</weightRange></li>
+          <li><def>HellworldLavaOcean</def><weightRange>(4,6)</weightRange></li>
+          <li><def>HellworldLavaLake</def><weightRange>(1,3)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>Orbit</layer></li>
+    </allowedBiomesByLayer>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>0</temperatureOffsetMax>
+    <rainfallShift>0</rainfallShift>
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</Defs>

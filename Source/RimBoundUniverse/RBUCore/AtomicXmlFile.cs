@@ -4,14 +4,6 @@ using System.Xml.Linq;
 
 namespace RimBoundUniverse.RBUCore
 {
-    /// <summary>
-    /// Single-file atomic writer with a .bak rollback copy.
-    ///
-    /// RimWorld's SafeSaver only protects one .rws file; RBU has to coordinate
-    /// universe/system/planet files with the save without a shared transaction.
-    /// Strategy (docs section 3.9): write external files first, keep the previous
-    /// revision as .bak, and treat the native .rws as the final commit point.
-    /// </summary>
     public static class AtomicXmlFile
     {
         public static string BackupSuffix => ".bak";
@@ -20,7 +12,6 @@ namespace RimBoundUniverse.RBUCore
         {
             return !string.IsNullOrEmpty(path) && File.Exists(path);
         }
-
         public static XDocument Read(string path)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
@@ -37,11 +28,6 @@ namespace RimBoundUniverse.RBUCore
                 return null;
             }
         }
-
-        /// <summary>
-        /// Atomically write a document. Returns true on success. On failure the previous
-        /// version is restored from the .bak copy when one existed.
-        /// </summary>
         public static bool Write(string path, XDocument document)
         {
             if (document == null) throw new ArgumentNullException(nameof(document));
@@ -53,13 +39,9 @@ namespace RimBoundUniverse.RBUCore
             if (string.IsNullOrEmpty(path)) throw new ArgumentNullException(nameof(path));
             if (root == null) throw new ArgumentNullException(nameof(root));
             XDocument document = new XDocument(root);
-
             string directory = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
                 Directory.CreateDirectory(directory);
-            }
-
             string tempPath = path + ".tmp";
             string backupPath = path + BackupSuffix;
             bool hadPrevious = File.Exists(path);
@@ -67,13 +49,11 @@ namespace RimBoundUniverse.RBUCore
 
             try
             {
-                // Write and flush to disk before touching the live file.
                 using (FileStream stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
                     document.Save(stream, SaveOptions.None);
                     stream.Flush(flushToDisk: true);
                 }
-
                 if (hadPrevious)
                 {
                     File.Copy(path, backupPath, overwrite: true);
@@ -84,16 +64,11 @@ namespace RimBoundUniverse.RBUCore
                     }
                     catch (IOException)
                     {
-                        // Some virtualised/protected folders refuse ReplaceFile even though
-                        // copy-overwrite is allowed. The .bak copy keeps rollback possible.
                         File.Copy(tempPath, path, overwrite: true);
                     }
                 }
                 else
-                {
                     File.Move(tempPath, path);
-                }
-
                 return true;
             }
             catch (Exception ex)
@@ -107,8 +82,6 @@ namespace RimBoundUniverse.RBUCore
                 TryDelete(tempPath);
             }
         }
-
-        /// <summary>Explicit rollback helper; returns true when a valid backup was restored.</summary>
         public static bool RestoreFromBackup(string path)
         {
             string backupPath = path + BackupSuffix;
@@ -132,9 +105,7 @@ namespace RimBoundUniverse.RBUCore
             try
             {
                 if (backupCreated && File.Exists(backupPath))
-                {
                     if (!File.Exists(path)) File.Copy(backupPath, path, overwrite: false);
-                }
             }
             catch (Exception ex)
             {

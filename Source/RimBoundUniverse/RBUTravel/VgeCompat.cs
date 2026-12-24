@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using RimBoundUniverse.RBUCore;
@@ -41,6 +42,14 @@ namespace RimBoundUniverse.RBUTravel
         private static FieldInfo extendedLaunchInfos;
         private static FieldInfo launchSourceTile;
         private static MethodInfo extendedInfoMethod;
+
+        // L2: VGE per-engine state centralized on the primary.
+        private static Type heatManagerType;
+        private static FieldInfo heatUnitsField;
+        private static FieldInfo heatApplyField;
+        private static MethodInfo heatAddMethod;
+        private static bool heatResolved;
+        private static bool heatWarned;
 
         internal static bool VgeActive { get { return ModsConfig.IsActive(VgeId); } }
         internal static bool Vge2Active { get { return ModsConfig.IsActive(Vge2Id); } }
@@ -108,11 +117,131 @@ namespace RimBoundUniverse.RBUTravel
                 if (extendedType != null)
                     launchSourceTile = extendedType.GetField("launchSourceTile",
                         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                heatManagerType = AccessTools.TypeByName("VanillaGravshipExpanded.CompHeatManager");
             }
             catch (Exception ex)
             {
                 RBULog.Warning("[RBU] VGE compatibility probe failed: " + ex.Message);
             }
+        }
+
+        internal static ThingComp FindHeatManager(Building_GravEngine engine)
+        {
+            if (engine == null || heatManagerType == null) return null;
+            List<ThingComp> comps = engine.AllComps;
+            for (int i = 0; i < comps.Count; i++)
+            {
+                ThingComp comp = comps[i];
+                if (comp != null && heatManagerType.IsInstanceOfType(comp)) return comp;
+            }
+            return null;
+        }
+
+        private static bool EnsureHeatHandles(ThingComp manager)
+        {
+            if (heatResolved) return heatUnitsField != null && heatApplyField != null;
+            heatResolved = true;
+            if (manager == null || heatManagerType == null) return false;
+            try
+            {
+                heatUnitsField = AccessTools.Field(heatManagerType, "heatUnits");
+                heatApplyField = AccessTools.Field(heatManagerType, "shouldApplyHeat");
+                heatAddMethod = AccessTools.Method(heatManagerType, "AddHeat",
+                    new[] { typeof(float), typeof(bool), typeof(bool), typeof(bool) });
+            }
+            catch (Exception ex)
+            {
+                if (!heatWarned)
+                {
+                    heatWarned = true;
+                    RBULog.Warning("[RBU] VGE heat manager reflection failed: " + ex.Message);
+                }
+            }
+            if ((heatUnitsField == null || heatApplyField == null) && !heatWarned)
+            {
+                heatWarned = true;
+                RBULog.Warning("[RBU] VGE heat manager fields not found; secondary heat transfer skipped.");
+            }
+            return heatUnitsField != null && heatApplyField != null;
+        }
+
+        /// <summary>
+        /// L2: merge any heat held by secondary engines' heat managers into the
+        /// primary engine and clear the secondary copies. All linked heatsinks
+        /// already belong to the primary, so the whole ship heat pool lives on
+        /// one manager.
+        /// </summary>
+        internal static void CentralizeEngineState(Map map)
+        {
+            EnsureResolved();
+            if (!VgeActive || map == null || !RBUGravEngineSet.AdvancedDone) return;
+            List<Building_GravEngine> engines = RBUGravEngineSet.Collect(map);
+            if (engines == null || engines.Count <= 1) return;
+            ThingComp primaryHeat = FindHeatManager(engines[0]);
+            if (primaryHeat == null || !EnsureHeatHandles(primaryHeat)) return;
+            try
+            {
+                float total = (float)heatUnitsField.GetValue(primaryHeat);
+                bool apply = (bool)heatApplyField.GetValue(primaryHeat);
+                bool changed = false;
+                for (int i = 1; i < engines.Count; i++)
+                {
+                    ThingComp other = FindHeatManager(engines[i]);
+                    if (other == null || other == primaryHeat) continue;
+                    float units = (float)heatUnitsField.GetValue(other);
+                    bool otherApply = (bool)heatApplyField.GetValue(other);
+                    if (units == 0f && !otherApply) continue;
+                    total += units;
+                    if (otherApply) apply = true;
+                    heatUnitsField.SetValue(other, 0f);
+                    heatApplyField.SetValue(other, false);
+                    changed = true;
+                }
+                if (changed)
+                {
+                    heatUnitsField.SetValue(primaryHeat, total);
+                    heatApplyField.SetValue(primaryHeat, apply);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!heatWarned)
+                {
+                    heatWarned = true;
+                    RBULog.Warning("[RBU] Could not centralize VGE heat managers: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>Redirect heat added to a secondary engine's manager to the
+        /// primary. Returns true when the call was handled by this redirect.</summary>
+        internal static bool TryRedirectHeatAdd(ThingComp source, float amount,
+            bool applyHeatMultiplier, bool applyToShip, bool storeExcess, out float result)
+        {
+            result = 0f;
+            EnsureResolved();
+            if (!VgeActive || source == null) return false;
+            Building_GravEngine engine = source.parent as Building_GravEngine;
+            List<Building_GravEngine> engines;
+            if (!RBUGravshipLinkRules.TryGetCentralizedEngines(engine, out engines)) return false;
+            if (engines[0] == engine) return false;
+            ThingComp primaryHeat = FindHeatManager(engines[0]);
+            if (primaryHeat == null || !EnsureHeatHandles(primaryHeat) || heatAddMethod == null)
+                return true; // secondary manager is inert after centralization
+            try
+            {
+                result = (float)heatAddMethod.Invoke(primaryHeat,
+                    new object[] { amount, applyHeatMultiplier, applyToShip, storeExcess });
+            }
+            catch (Exception ex)
+            {
+                if (!heatWarned)
+                {
+                    heatWarned = true;
+                    RBULog.Warning("[RBU] Could not redirect VGE heat addition: " + ex.Message);
+                }
+            }
+            return true;
         }
 
         /// <summary>Log the integration state once per process.</summary>
@@ -147,8 +276,7 @@ namespace RimBoundUniverse.RBUTravel
             }
             catch (Exception ex)
             {
-                RBULog.Warning("[RBU] VGE fuel consumption failed on " + engine.LabelCap +
-                               RBUText.T("Layer_Colon") + ex.Message);
+                RBULog.Warning(RBUText.T("Vge_FuelConsumeFailed", engine.LabelCap, ex.Message));
                 return false;
             }
         }

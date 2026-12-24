@@ -30,11 +30,26 @@ namespace RimBoundUniverse.RBUHarmony
             VgeCompat.ReportOnce();
         }
 
+        private static Gravship cachedWorldShip;
+        private static int cachedWorldShipTick = -1;
+        private static List<Gizmo> cachedWorldShipGizmos;
+
         private static void Postfix(WorldObject __instance, ref IEnumerable<Gizmo> __result)
         {
             Gravship ship = __instance as Gravship;
             if (ship == null || ship.Faction != Faction.OfPlayer) return;
-            AddJumpGizmos(ref __result, PrimaryEngine());
+            if (cachedWorldShip == ship && cachedWorldShipTick == GenTicks.TicksGame &&
+                cachedWorldShipGizmos != null)
+            {
+                __result = cachedWorldShipGizmos;
+                return;
+            }
+            IEnumerable<Gizmo> source = __result;
+            AddJumpGizmos(ref source, PrimaryEngine());
+            cachedWorldShipGizmos = source as List<Gizmo> ?? new List<Gizmo>(source);
+            cachedWorldShip = ship;
+            cachedWorldShipTick = GenTicks.TicksGame;
+            __result = cachedWorldShipGizmos;
         }
 
         internal static void AddJumpGizmos(ref IEnumerable<Gizmo> result, Building_GravEngine engine)
@@ -89,7 +104,7 @@ namespace RimBoundUniverse.RBUHarmony
             else if (mode == RBUJumpMode.Interstellar && !RBUGravEngineSet.InterstellarDone)
                 reason = RBUText.T("Gizmo_NeedInterstellar");
             else if (engines.Count < RBUGravshipJumpRules.MinEngines(mode))
-                reason = RBUText.T("Gizmo_Require") + RBUGravshipJumpRules.MinEngines(mode) + RBUText.T("Gizmo_Engines");
+                reason = RBUText.T("Gizmo_Require", RBUGravshipJumpRules.MinEngines(mode));
             else if (RBUGravEngineSet.EngineLockedRemotely())
                 reason = RBUText.T("Gizmo_Locked");
             else
@@ -102,9 +117,9 @@ namespace RimBoundUniverse.RBUHarmony
                 WorldComponent_RBUJumpChargeState charge = WorldComponent_RBUJumpChargeState.Instance;
                 if (charge != null && charge.IsCharging)
                 {
-                    reason = RBUText.T("Gizmo_Charging");
-                    if (charge.DaysLeft > 0)
-                        reason += " (" + charge.DaysLeft + RBUText.T("Charge_Left") + ")";
+                    reason = charge.DaysLeft > 0
+                        ? RBUText.T("Gizmo_ChargingLeft", charge.DaysLeft)
+                        : RBUText.T("Gizmo_Charging");
                 }
                 else
                 {

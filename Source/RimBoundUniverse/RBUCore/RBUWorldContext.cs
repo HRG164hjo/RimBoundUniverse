@@ -1,3 +1,6 @@
+using RimBoundUniverse.RBUTravel;
+using Verse;
+
 namespace RimBoundUniverse.RBUCore
 {
     /// <summary>
@@ -7,7 +10,19 @@ namespace RimBoundUniverse.RBUCore
     /// </summary>
     public static class RBUWorldContext
     {
-        public static bool AllowWnaMaintenance = true;
+        public static bool AllowWnaMaintenance
+        {
+            get
+            {
+                // Cross-scene travel: either the source game is being torn down
+                // or the destination game has not yet adopted its planet.
+                if (TravelBridge.Migrating || RBUJumpTransitionState.HasPending) return false;
+                GameComponent_UniverseAnchor anchor = GameComponent_UniverseAnchor.Current;
+                if (Current.Game != null && anchor != null && string.IsNullOrEmpty(anchor.ActivePlanetId))
+                    return false;
+                return true;
+            }
+        }
 
         public static bool IsActivePlanet(string planetId)
         {

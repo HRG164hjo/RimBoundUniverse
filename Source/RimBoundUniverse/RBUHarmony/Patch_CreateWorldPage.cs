@@ -21,7 +21,9 @@ namespace RimBoundUniverse.RBUHarmony
             Page current = __result;
             while (current != null)
             {
-                if (current is Page_CreateWorldParams)
+                // Match the exact vanilla type only: a subclass from another mod
+                // customising world creation keeps its own page.
+                if (current.GetType() == typeof(Page_CreateWorldParams))
                 {
                     Page_RBUCreateWorld replacement = new Page_RBUCreateWorld
                     {

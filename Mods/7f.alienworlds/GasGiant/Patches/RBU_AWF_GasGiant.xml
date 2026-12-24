@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- The gas giant's single ocean-like atmosphere biome still needs an RBU
+       water role so RBU worldgen treats every tile as ocean. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="GasGiantAtmosphere"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>WaterOceanDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>WaterOceanShallow</coastalOceanShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="GasGiantAtmosphere" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>WaterOceanShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>WaterOceanDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+
+  <!-- Gas giants orbiting any star are rare but realistic; low weight. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Frozen"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Fiery"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Radioactive"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Dark"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.1,0.3)</weightRange></li>
+    </value>
+  </Operation>
+</Patch>

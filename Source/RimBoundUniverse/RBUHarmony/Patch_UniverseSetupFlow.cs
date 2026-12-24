@@ -22,8 +22,10 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static void Postfix(Window window)
         {
-            Page_SelectScenario scenario = window as Page_SelectScenario;
-            if (scenario == null) return;
+            // Only intercept the exact vanilla page: a subclass from another mod
+            // customising scenario selection keeps its own flow.
+            if (window == null || window.GetType() != typeof(Page_SelectScenario)) return;
+            Page_SelectScenario scenario = (Page_SelectScenario)window;
             if (RBUUniverseSetupState.SetupPageShown || RBUUniverseSetupState.Completed) return;
 
             RBUUniverseSetupState.SetupPageShown = true;
@@ -51,6 +53,8 @@ namespace RimBoundUniverse.RBUHarmony
         private static void Postfix()
         {
             RBUUniverseSetupState.Reset();
+            RBUWorldGenContext.ClearSnapshots();
+            RBUVacuumState.Apply(false);
         }
     }
 }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Tidally locked worlds fit any ordinary star; keep the roll modest so they
+       stay a special find. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienTidallyLocked</def><weightRange>(0.4,1.2)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienTidallyLocked</def><weightRange>(0.4,1.2)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Frozen"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienTidallyLocked</def><weightRange>(0.4,1.2)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Fiery"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienTidallyLocked</def><weightRange>(0.4,1.2)</weightRange></li>
+    </value>
+  </Operation>
+</Patch>

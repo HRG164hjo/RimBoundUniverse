@@ -39,6 +39,44 @@ namespace RimBoundUniverse.RBUCore
             return Hash64(buffer, byteCount, text.Length);
         }
 
+        /// <summary>
+        /// Allocation-free equivalent of Hash64(prefix + value) for hot loops
+        /// (e.g. per-tile biome hashing). Produces exactly the same 64-bit
+        /// result as the string overload, including the historical character
+        /// count mixing.
+        /// </summary>
+        public static ulong Hash64(string prefix, int value)
+        {
+            if (prefix == null) prefix = string.Empty;
+            long number = value < 0 ? -(long)value : value;
+            int digitCount = value < 0 ? 1 : 0;
+            long count = number;
+            do
+            {
+                digitCount++;
+                count /= 10;
+            } while (count > 0);
+            int needed = Encoding.UTF8.GetMaxByteCount(prefix.Length) + digitCount;
+            byte[] buffer = utf8Scratch;
+            if (buffer == null || buffer.Length < needed)
+            {
+                buffer = new byte[Math.Max(needed, 256)];
+                utf8Scratch = buffer;
+            }
+            int byteCount = Encoding.UTF8.GetBytes(prefix, 0, prefix.Length, buffer, 0);
+            int digitStart = byteCount;
+            if (value < 0) buffer[byteCount++] = (byte)'-';
+            int end = digitStart + digitCount;
+            int pos = end;
+            long digits = number;
+            do
+            {
+                buffer[--pos] = (byte)('0' + (int)(digits % 10));
+                digits /= 10;
+            } while (digits > 0);
+            return Hash64(buffer, end, (long)prefix.Length + digitCount);
+        }
+
         public static ulong Hash64(long a, long b)
         {
             byte[] buffer = longScratch ?? (longScratch = new byte[8 * 4]);
@@ -163,10 +201,26 @@ namespace RimBoundUniverse.RBUCore
             return h1;
         }
 
+        /// <summary>
+        /// v7.48: actual user seed for a new universe. Same seed text is
+        /// reproducible by default; timeDifferential mixes in the caller's
+        /// machine ticks so otherwise identical seeds diverge.
+        /// </summary>
+        public static ulong UserSeed(string seedText, bool timeDifferential, long utcTicks)
+        {
+            ulong seed = Hash64("RBU:USERSEED:" + (seedText ?? string.Empty));
+            if (!timeDifferential) return seed;
+            return Hash64(unchecked((long)seed), utcTicks);
+        }
+
         public static string NewUniverseId(string seedText)
         {
-            ulong h = Hash64("RBU:UNIVERSE:" + (seedText ?? string.Empty) + ":" + DateTime.UtcNow.Ticks);
-            return "U-" + h.ToString("x16");
+            return NewUniverseId(seedText, false, 0L);
+        }
+
+        public static string NewUniverseId(string seedText, bool timeDifferential, long utcTicks)
+        {
+            return "U-" + UserSeed(seedText, timeDifferential, utcTicks).ToString("x16");
         }
 
         public static ulong UniverseSeed(string universeId)

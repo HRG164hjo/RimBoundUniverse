@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- RBU evolves its own layer chain (Surface -> atmosphere/vacuum -> Orbit,
+       plus the drill-only cavern branch). Give those layers the LAO metadata
+       needed by LAO's visibility/selection/route helpers, without adding any
+       LAO PlanetLayerDef to RBU worlds. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/PlanetLayerDef[defName="RBU_Atmosphere"]</xpath>
+    <value>
+      <li Class="LayeredAtmosphereOrbit.LayeredAtmosphereOrbitDefModExtension">
+        <elevation>50</elevation>
+        <planetLayerGroup>LAO_Atmosphere</planetLayerGroup>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/PlanetLayerDef[defName="RBU_VacuumAtmosphere"]</xpath>
+    <value>
+      <li Class="LayeredAtmosphereOrbit.LayeredAtmosphereOrbitDefModExtension">
+        <elevation>200</elevation>
+        <planetLayerGroup>LAO_Orbit</planetLayerGroup>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/PlanetLayerDef[defName="RBU_Caverns"]</xpath>
+    <value>
+      <li Class="LayeredAtmosphereOrbit.LayeredAtmosphereOrbitDefModExtension">
+        <elevation>-50</elevation>
+        <planetLayerGroup>RBU_LAO_Caverns</planetLayerGroup>
+      </li>
+    </value>
+  </Operation>
+
+  <!-- When LAO is active, the RBU atmosphere layer uses LAO's atmosphere world
+       object; the vacuum shell keeps the vanilla Orbit layer's world object. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/PlanetLayerDef[defName="RBU_Atmosphere"]</xpath>
+    <value>
+      <defaultMapWorldObject>LAO_Atmosphere</defaultMapWorldObject>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/PlanetLayerDef[defName="RBU_VacuumAtmosphere"]</xpath>
+    <value>
+      <defaultMapWorldObject>Space</defaultMapWorldObject>
+    </value>
+  </Operation>
+
+  <!-- LAO_Atmosphere inherits SpaceBase's mapGenerator (Space). Point the
+       world object at LAO's atmosphere map generator so an RBU atmosphere
+       layer map is not generated as empty orbit space. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/WorldObjectDef[defName="LAO_Atmosphere"]/mapGenerator</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>Defs/WorldObjectDef[defName="LAO_Atmosphere"]/mapGenerator</xpath>
+      <value>
+        <mapGenerator>LAO_Atmosphere</mapGenerator>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/WorldObjectDef[defName="LAO_Atmosphere"]</xpath>
+      <value>
+        <mapGenerator>LAO_Atmosphere</mapGenerator>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <!-- LAO binds its floating-island generated locations to its three
+       atmosphere PlanetLayers. RBU normal worlds use a single RBU_Atmosphere
+       layer instead, so bind the same atmospheric world objects to it too. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/GeneratedLocationDef[defName="LAO_FloatingIslandGiantMountain" or defName="LAO_FloatingIslandGiantCrust" or defName="LAO_FloatingIslandGiantFlat" or defName="LAO_FloatingIslandHill" or defName="LAO_FloatingIslandFlat" or defName="LAO_FloatingIslandCollapsing"]/layerDefs</xpath>
+    <value>
+      <li>RBU_Atmosphere</li>
+    </value>
+  </Operation>
+
+</Patch>

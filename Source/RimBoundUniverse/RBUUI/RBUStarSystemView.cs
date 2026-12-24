@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using RimBoundUniverse.RBUCore;
 using RimWorld;
@@ -7,15 +7,9 @@ using Verse;
 
 namespace RimBoundUniverse.RBUUI
 {
-    /// <summary>
-    /// Starbound-inspired star-system navigator used by the RBU world-creation
-    /// page. It is intentionally a lightweight 2D view: central star, concentric
-    /// orbits, deterministic planet positions, click-to-select and a side info
-    /// card. No world generation is triggered while browsing.
-    /// </summary>
     internal static class RBUStarSystemView
     {
-        private static readonly Dictionary<int, Texture2D> CircleCache = new Dictionary<int, Texture2D>();
+        private static readonly Dictionary<Color, Texture2D> CircleCache = new Dictionary<Color, Texture2D>();
         private static readonly Dictionary<string, Texture2D> IconCache = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         private static readonly HashSet<string> MissingIcons = new HashSet<string>(StringComparer.Ordinal);
 
@@ -65,10 +59,7 @@ namespace RimBoundUniverse.RBUUI
             new Dictionary<string, ulong>(StringComparer.Ordinal);
         private static readonly Dictionary<string, float> orbitSpeedCache =
             new Dictionary<string, float>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, string> moonWorldTypeCache =
-            new Dictionary<string, string>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, float> moonIconCache =
-            new Dictionary<string, float>(StringComparer.Ordinal);
+        private const int OrbitCacheLimit = 2048;
 
         internal static void Draw(Rect rect, string systemId, IList<PlanetProfile> planets,
             int selectedIndex, Action<int> onSelect,
@@ -90,55 +81,62 @@ namespace RimBoundUniverse.RBUUI
                 Text.Font = GameFont.Small;
             }
 
-            Color starColor = StarColor(systemId);
-            DrawBodyIcon(center, 15f, Icon(StarIconPath(systemId)), starColor);
+            SystemVisualData visuals = GetSystemVisual(systemId, planets);
+            bool repaint = RepaintEvent();
+            if (repaint) DrawBodyIcon(center, 15f, visuals.StarTexture, visuals.Star.Color);
 
             // v6.16: continuous orbital motion. Each body keeps a deterministic
             // phase but its angle advances with real time, so crowded systems
             // do not stay overlapped indefinitely.
             float orbitTime = OrbitTime;
             int count = planets != null ? planets.Count : 0;
+            if (visuals.Planets == null) return;
+            if (count > visuals.Planets.Length) count = visuals.Planets.Length;
             for (int i = 0; i < count; i++)
             {
                 bool clickHandled = false;
                 float radius = Mathf.Lerp(48f, maxRadius, count <= 1 ? 1f : (float)(i + 1) / count);
-                DrawOrbit(center, radius);
+                if (repaint) DrawOrbit(center, radius);
 
-                ulong h = OrbitHash(planets[i].PlanetId, i);
+                PlanetProfile planet = planets[i];
+                PlanetVisual pv = visuals.Planets[i];
+                ulong h = OrbitHash(planet.PlanetId, i);
                 float jitter = (float)(h % 41UL) - 20f;
                 float phase = (360f / Mathf.Max(1, count)) * i + jitter + (float)((h >> 8) % 15UL);
-                float angle = phase + orbitTime * PlanetOrbitSpeed(planets[i].PlanetId, i, count);
+                float angle = phase + orbitTime * PlanetOrbitSpeed(planet.PlanetId, i, count);
                 Vector2 pos = center + DegreeVector(angle, radius);
 
-                Color planetColor = PlanetColor(planets[i]);
                 // v3.9: icon radius follows the named size tier so the star map
                 // matches Small/Medium/Large/Huge. Legacy profiles use the
                 // physical-radius mapping from v3.5.
-                float size = IconRadius(planets[i].PlanetSizeClass, planets[i].PlanetRadius);
-
-                DrawBodyIcon(pos, size, WorldIcon(planets[i].WorldTypeDefName), planetColor);
-
-                // v4.4: draw the reticle above the body icon, not behind it.
-                if (i == selectedIndex) DrawSelectionReticle(pos);
-                // v7.14: the badge is centred on the body itself, not pinned to
-                // its upper-right corner. It is scaled down for small moons so
-                // the artwork underneath stays readable.
-                if (i == currentPlanetIndex && currentMoonIndex < 0)
-                    DrawPlayerBadge(pos, size);
-
-                if (planets[i].MoonCount > 0)
+                float size = pv.IconRadius;
+                if (repaint)
                 {
-                    for (int m = 0; m < planets[i].MoonCount; m++)
+                    DrawWorldIcon(pos, size, pv.World);
+                    // v4.4: draw the reticle above the body icon, not behind it.
+                    if (i == selectedIndex) DrawSelectionReticle(pos);
+                    // v7.14: the badge is centred on the body itself, not pinned to
+                    // its upper-right corner. It is scaled down for small moons so
+                    // the artwork underneath stays readable.
+                    if (i == currentPlanetIndex && currentMoonIndex < 0)
+                        DrawPlayerBadge(pos, size);
+                }
+
+                if (pv.MoonCount > 0 && pv.Moons != null)
+                {
+                    for (int m = 0; m < pv.MoonCount && m < pv.Moons.Length; m++)
                     {
+                        MoonVisual moon = pv.Moons[m];
                         float moonAngle = angle + MoonPhase(h, m) + orbitTime * MoonOrbitSpeed(h, m);
                         float moonDist = size + 13f + m * 6f;
                         Vector2 moonPos = pos + DegreeVector(moonAngle, moonDist);
-                        float moonSize = MoonIconRadius(systemId, planets[i].Index, m);
-                        DrawBodyIcon(moonPos, moonSize,
-                            WorldIcon(MoonWorldType(systemId, planets[i].Index, m)), new Color(0.75f, 0.75f, 0.78f));
-                        if (i == selectedIndex && m == selectedMoonIndex) DrawSelectionReticle(moonPos);
-                        if (i == currentPlanetIndex && m == currentMoonIndex)
-                            DrawPlayerBadge(moonPos, moonSize);
+                        if (repaint)
+                        {
+                            DrawWorldIcon(moonPos, moon.IconRadius, moon.World);
+                            if (i == selectedIndex && m == selectedMoonIndex) DrawSelectionReticle(moonPos);
+                            if (i == currentPlanetIndex && m == currentMoonIndex)
+                                DrawPlayerBadge(moonPos, moon.IconRadius);
+                        }
                         Rect moonHit = new Rect(moonPos.x - 10f, moonPos.y - 10f, 20f, 20f);
                         if (!clickHandled && onSelectMoon != null && MouseDownOver(moonHit))
                         {
@@ -163,6 +161,123 @@ namespace RimBoundUniverse.RBUUI
                     ConsumeClick();
                 }
             }
+        }
+
+        private static bool RepaintEvent()
+        {
+            Event current = Event.current;
+            return current == null || current.type == EventType.Repaint;
+        }
+
+        private static SystemVisualData GetSystemVisual(string systemId, IList<PlanetProfile> planets)
+        {
+            string key = systemId ?? string.Empty;
+            SystemVisualData data;
+            if (!SystemVisualCache.TryGetValue(key, out data) || !data.Matches(planets))
+            {
+                data = BuildSystemVisual(key, planets);
+                if (SystemVisualCache.Count >= SystemVisualCacheLimit) SystemVisualCache.Clear();
+                SystemVisualCache[key] = data;
+            }
+            return data;
+        }
+
+        private static SystemVisualData BuildSystemVisual(string systemId, IList<PlanetProfile> planets)
+        {
+            StarLook starLook = LookFor(systemId);
+            int count = planets != null ? planets.Count : 0;
+            PlanetVisual[] result = new PlanetVisual[count];
+            for (int i = 0; i < count; i++)
+            {
+                PlanetProfile profile = planets[i];
+                PlanetVisual pv = new PlanetVisual();
+                if (profile == null)
+                {
+                    pv.World = ResolveWorldVisual(null);
+                    result[i] = pv;
+                    continue;
+                }
+                pv.Index = profile.Index;
+                pv.MoonCount = Mathf.Max(0, profile.MoonCount);
+                pv.WorldTypeDefName = profile.WorldTypeDefName;
+                pv.PlanetRadius = profile.PlanetRadius;
+                pv.IconRadius = IconRadius(profile.PlanetSizeClass, profile.PlanetRadius);
+                pv.World = ResolveWorldVisual(profile.WorldTypeDefName);
+                if (pv.MoonCount > 0)
+                {
+                    pv.Moons = new MoonVisual[pv.MoonCount];
+                    ulong planetSeed = UniverseIds.PlanetSeed(systemId, profile.Index);
+                    for (int m = 0; m < pv.MoonCount; m++)
+                    {
+                        string moonWorldType;
+                        try
+                        {
+                            moonWorldType = StellarCatalog.DeriveMoon(null, systemId,
+                                profile.Index, m).WorldTypeDefName;
+                        }
+                        catch (Exception)
+                        {
+                            moonWorldType = string.Empty;
+                        }
+                        string moonId = UniverseIds.MoonId(planetSeed, m);
+                        PlanetSize moonSize = MoonSizeRules.Pick(moonId);
+                        float iconRadius = Mathf.Lerp(5f, 7f, Mathf.Clamp01((moonSize.Radius - 40f) / 20f));
+                        pv.Moons[m] = new MoonVisual
+                        {
+                            IconRadius = iconRadius,
+                            World = ResolveWorldVisual(moonWorldType)
+                        };
+                    }
+                }
+                result[i] = pv;
+            }
+            return new SystemVisualData
+            {
+                Star = starLook,
+                StarTexture = starLook.FullTexture,
+                Planets = result
+            };
+        }
+
+        /// <summary>
+        /// v7.47: planet/moon icon precedence:
+        /// texture (+ optional tint) > declared colour with procedural circle
+        /// > neutral #CECECE sphere. Bodies without an RBU WorldTypeDef use
+        /// vanilla world generation and always get the #766B39 sphere.
+        /// </summary>
+        private static WorldVisual ResolveWorldVisual(string worldTypeDefName)
+        {
+            RBUWorldTypeData world = string.IsNullOrEmpty(worldTypeDefName)
+                ? null
+                : RBUTypeCatalog.ResolveWorld(worldTypeDefName);
+            if (world == null)
+                return new WorldVisual { Color = VanillaWorldColor };
+            if (!string.IsNullOrEmpty(world.IconPath))
+            {
+                Texture2D texture = Icon(world.IconPath);
+                if (texture != null)
+                {
+                    return new WorldVisual
+                    {
+                        Texture = texture,
+                        Color = world.HasIconColor
+                            ? new Color(world.IconR, world.IconG, world.IconB, world.IconA)
+                            : Color.white,
+                        TintTexture = world.HasIconColor
+                    };
+                }
+            }
+            if (world.HasIconColor)
+                return new WorldVisual
+                {
+                    Color = new Color(world.IconR, world.IconG, world.IconB, world.IconA)
+                };
+            return new WorldVisual { Color = UndefinedWorldColor };
+        }
+
+        private static void DrawWorldIcon(Vector2 center, float radius, WorldVisual visual)
+        {
+            DrawBodyIcon(center, radius, visual.Texture, visual.Color, 1f, 0f, visual.TintTexture);
         }
 
         /// <summary>
@@ -196,6 +311,7 @@ namespace RimBoundUniverse.RBUUI
             {
                 ulong h = UniverseIds.Hash64("RBU:ORBIT_SPEED:" + key);
                 baseSpeed = 3f + (float)(h % 51UL) / 10f;     // 3.0 .. 8.0 deg/s
+                if (orbitSpeedCache.Count >= OrbitCacheLimit) orbitSpeedCache.Clear();
                 orbitSpeedCache[key] = baseSpeed;
             }
             float innerBoost = count <= 1
@@ -211,6 +327,7 @@ namespace RimBoundUniverse.RBUUI
             if (!orbitHashCache.TryGetValue(key, out hash))
             {
                 hash = UniverseIds.Hash64("RBU:ORBIT:" + key);
+                if (orbitHashCache.Count >= OrbitCacheLimit) orbitHashCache.Clear();
                 orbitHashCache[key] = hash;
             }
             return hash;
@@ -248,17 +365,87 @@ namespace RimBoundUniverse.RBUUI
             public ulong Hash;
             /// <summary>v7.4: position inside its star cell, relative to the cell centre.</summary>
             public Vector2 Local;
+            /// <summary>v7.47: cached star visuals, resolved once per cell.</summary>
+            public StarLook Look;
         }
 
         private struct StarLook
         {
             public string IconPath;
+            /// <summary>v7.4: tiny icon used on the universe-level star map.</summary>
+            public string TinyIconPath;
             public Color Color;
+            /// <summary>v7.47: resolved once with the look so drawing never
+            /// touches IconCache through a dictionary lookup per star.
+            /// Texture is the tiny universe-map icon; FullTexture is used by
+            /// the system-level star view.</summary>
+            public Texture2D Texture;
+            public Texture2D FullTexture;
             /// <summary>v7.8: fixed 0..90 degree tilt, independent of the breathing pulse.</summary>
             public float Angle;
             /// <summary>v7.8: fixed 0.90..1.20 size multiplier.</summary>
             public float Scale;
         }
+
+        private static readonly Color UndefinedWorldColor = new Color32(0xCE, 0xCE, 0xCE, 0xFF);
+        private static readonly Color VanillaWorldColor = new Color32(0x76, 0x6B, 0x39, 0xFF);
+
+        private struct WorldVisual
+        {
+            public Texture2D Texture;
+            public Color Color;
+            public bool TintTexture;
+        }
+
+        private struct MoonVisual
+        {
+            public float IconRadius;
+            public WorldVisual World;
+        }
+
+        private struct PlanetVisual
+        {
+            public float IconRadius;
+            public int Index;
+            public int MoonCount;
+            public string WorldTypeDefName;
+            public float PlanetRadius;
+            public WorldVisual World;
+            public MoonVisual[] Moons;
+        }
+
+        private sealed class SystemVisualData
+        {
+            public StarLook Star;
+            public Texture2D StarTexture;
+            public PlanetVisual[] Planets;
+
+            public bool Matches(IList<PlanetProfile> planets)
+            {
+                int count = planets != null ? planets.Count : 0;
+                if (Planets == null || Planets.Length != count) return false;
+                for (int i = 0; i < count; i++)
+                {
+                    PlanetProfile profile = planets[i];
+                    PlanetVisual visual = Planets[i];
+                    if (profile == null)
+                    {
+                        if (visual.WorldTypeDefName != null) return false;
+                        continue;
+                    }
+                    if (!string.Equals(visual.WorldTypeDefName, profile.WorldTypeDefName, StringComparison.Ordinal) ||
+                        visual.Index != profile.Index ||
+                        visual.MoonCount != profile.MoonCount ||
+                        visual.PlanetRadius != profile.PlanetRadius)
+                        return false;
+                }
+                return true;
+            }
+        }
+
+        private const int SystemVisualCacheLimit = 64;
+        private static readonly Dictionary<string, SystemVisualData> SystemVisualCache =
+            new Dictionary<string, SystemVisualData>(StringComparer.Ordinal);
 
         // v7.8: every star gets a stable orientation/size so a star cluster looks
         // varied without any per-frame randomness. The ranges are intentionally
@@ -274,6 +461,8 @@ namespace RimBoundUniverse.RBUUI
         /// <summary>v7.4: icon/colour cache; OnGUI must never call PickStar.</summary>
         private static readonly Dictionary<string, StarLook> StarLookCache =
             new Dictionary<string, StarLook>(StringComparer.Ordinal);
+        private static readonly Queue<string> StarLookOrder = new Queue<string>();
+        private const int StarLookCacheLimit = 2048;
 
         private static StarLook LookFor(string systemId)
         {
@@ -283,12 +472,14 @@ namespace RimBoundUniverse.RBUUI
             RBUStarTypeData star = RBUTypeCatalog.PickStar(key);
             if (star != null)
             {
-                look.IconPath = string.IsNullOrEmpty(star.TinyIconPath) ? star.IconPath : star.TinyIconPath;
+                look.IconPath = star.IconPath;
+                look.TinyIconPath = string.IsNullOrEmpty(star.TinyIconPath) ? star.IconPath : star.TinyIconPath;
                 look.Color = new Color(star.IconR, star.IconG, star.IconB, star.IconA);
             }
             else
             {
                 look.IconPath = null;
+                look.TinyIconPath = null;
                 switch (UniverseIds.Hash64("RBU:STAR:" + key) % 5UL)
                 {
                     case 0: look.Color = new Color(0.95f, 0.38f, 0.28f); break;
@@ -304,7 +495,12 @@ namespace RimBoundUniverse.RBUUI
             look.Angle = (float)(tilt % 3600UL) / 3599f * StarMaxTiltDegrees;
             look.Scale = StarMinScale +
                          (float)((tilt >> 12) % 1000UL) / 999f * (StarMaxScale - StarMinScale);
+            look.Texture = Icon(look.TinyIconPath);
+            look.FullTexture = Icon(look.IconPath);
+            if (StarLookCache.Count >= StarLookCacheLimit && StarLookOrder.Count > 0)
+                StarLookCache.Remove(StarLookOrder.Dequeue());
             StarLookCache[key] = look;
+            StarLookOrder.Enqueue(key);
             return look;
         }
 
@@ -362,10 +558,15 @@ namespace RimBoundUniverse.RBUUI
         private const int StarCellCacheLimit = 768;
         private static readonly Dictionary<StarCellKey, List<StarVisual>> StarCells =
             new Dictionary<StarCellKey, List<StarVisual>>();
+        private static readonly Queue<StarCellKey> StarCellOrder = new Queue<StarCellKey>();
         private static readonly List<StarVisual> visibleStars = new List<StarVisual>();
         private static readonly List<Vector2> visiblePositions = new List<Vector2>();
         private static readonly List<int> constellationPairs = new List<int>();
         private static readonly List<int> brightIndices = new List<int>();
+        private static Texture2D constellationTexture;
+        private static int constellationWidth;
+        private static int constellationHeight;
+        private static bool constellationValid;
 
         private static StarWindowKey starCacheKey;
         private static bool starCacheValid;
@@ -375,15 +576,18 @@ namespace RimBoundUniverse.RBUUI
         internal static void ResetCaches()
         {
             StarCells.Clear();
+            StarCellOrder.Clear();
             StarLookCache.Clear();
+            StarLookOrder.Clear();
+            SystemVisualCache.Clear();
+            OrbitRingCache.Clear();
             visibleStars.Clear();
             visiblePositions.Clear();
             constellationPairs.Clear();
             brightIndices.Clear();
+            constellationValid = false;
             orbitHashCache.Clear();
             orbitSpeedCache.Clear();
-            moonWorldTypeCache.Clear();
-            moonIconCache.Clear();
             starCacheValid = false;
         }
 
@@ -395,19 +599,10 @@ namespace RimBoundUniverse.RBUUI
         {
             Widgets.DrawBoxSolid(rect, new Color(0.015f, 0.02f, 0.045f, 0.96f));
 
-            if (showTitle)
-            {
-                Text.Font = GameFont.Medium;
-                Text.Anchor = TextAnchor.UpperCenter;
-                Widgets.Label(new Rect(rect.x, rect.y + 8f, rect.width, 28f),
-                    "Universe map - drag to pan, click to select, double-click to enter");
-                Text.Anchor = TextAnchor.UpperLeft;
-                Text.Font = GameFont.Small;
-            }
-
-            // v4.9: clamp all map content to the black pane so dragging never
-            // leaks jittered/brightening stars outside the window.
-            Rect map = new Rect(rect.x, rect.y + 36f, rect.width, rect.height - 36f);
+            // v7.47: the in-pane instruction title was removed; the map owns
+            // the full rect and callers keep their own window/page headings.
+            Rect map = rect;
+            bool repaint = RepaintEvent();
             GUI.BeginGroup(map);
             try
             {
@@ -453,26 +648,29 @@ namespace RimBoundUniverse.RBUUI
                 const float breathOmega = 6.28318f * 0.25f;
                 float hitSize = Mathf.Max(20f, UniverseCell / Mathf.Max(1f, stride * 0.5f));
 
-                if (stride > 1 && constellations) DrawConstellations(origin, offset);
+                if (repaint && stride > 1 && constellations)
+                    DrawConstellations(origin, offset, Mathf.CeilToInt(map.width), Mathf.CeilToInt(map.height));
 
                 float now = Time.realtimeSinceStartup;
                 for (int i = 0; i < visibleStars.Count; i++)
                 {
                     StarVisual star = visibleStars[i];
                     Vector2 pos = origin + visiblePositions[i] + offset;
-                    float phase = (float)((star.Hash >> 40) % 1000UL) / 1000f * 6.28318f;
-                    float localPulse = Mathf.Sin(now * breathOmega + phase) * 0.5f + 0.5f;
-                    float radius = (stride > 1 ? 6.5f : 9f) * (0.9f + 0.16f * localPulse);
-                    float alpha = 0.78f + 0.22f * localPulse;
-                    StarLook look = LookFor(star.Id);
-                    radius *= look.Scale;
-                    // A fixed tilt is only visible on a sufficiently large icon;
-                    // tiny galaxy-zoom stars skip the matrix work entirely.
-                    float tilt = radius >= StarTiltMinRadius ? look.Angle : 0f;
-                    DrawBodyIcon(pos, radius, Icon(look.IconPath), look.Color, alpha, tilt);
-                    if (star.X == focusX && star.Y == focusY) DrawSelectionReticle(pos);
+                    float baseRadius = (stride > 1 ? 6.5f : 9f) * star.Look.Scale;
+                    if (repaint)
+                    {
+                        float phase = (float)((star.Hash >> 40) % 1000UL) / 1000f * 6.28318f;
+                        float localPulse = Mathf.Sin(now * breathOmega + phase) * 0.5f + 0.5f;
+                        float radius = (stride > 1 ? 6.5f : 9f) * (0.9f + 0.16f * localPulse) * star.Look.Scale;
+                        float alpha = 0.78f + 0.22f * localPulse;
+                        // A fixed tilt is only visible on a sufficiently large icon;
+                        // tiny galaxy-zoom stars skip the matrix work entirely.
+                        float tilt = radius >= StarTiltMinRadius ? star.Look.Angle : 0f;
+                        DrawBodyIcon(pos, radius, star.Look.Texture, star.Look.Color, alpha, tilt);
+                        if (star.X == focusX && star.Y == focusY) DrawSelectionReticle(pos);
+                    }
 
-                    float effectiveHit = Mathf.Max(hitSize, radius * 2f);
+                    float effectiveHit = Mathf.Max(hitSize, baseRadius * 2.12f);
                     Rect hit = new Rect(pos.x - effectiveHit * 0.5f, pos.y - effectiveHit * 0.5f,
                         effectiveHit, effectiveHit);
                     if (onFocus != null && MouseDownOver(hit))
@@ -482,7 +680,7 @@ namespace RimBoundUniverse.RBUUI
                     }
                 }
 
-                if (showCurrentSystemMarker)
+                if (repaint && showCurrentSystemMarker)
                 {
                     int homeX = currentSystemX == int.MinValue ? centerX : currentSystemX;
                     int homeY = currentSystemY == int.MinValue ? centerY : currentSystemY;
@@ -548,6 +746,7 @@ namespace RimBoundUniverse.RBUUI
             visiblePositions.Clear();
             brightIndices.Clear();
             constellationPairs.Clear();
+            constellationValid = false;
 
             int stride = key.Stride;
             for (int gy = 0; gy < key.Rows; gy++)
@@ -620,8 +819,10 @@ namespace RimBoundUniverse.RBUUI
             List<StarVisual> list;
             if (StarCells.TryGetValue(cellKey, out list)) return list;
             list = BuildCell(universeId, cellKey);
-            if (StarCells.Count >= StarCellCacheLimit) StarCells.Clear();
+            if (StarCells.Count >= StarCellCacheLimit && StarCellOrder.Count > 0)
+                StarCells.Remove(StarCellOrder.Dequeue());
             StarCells[cellKey] = list;
+            StarCellOrder.Enqueue(cellKey);
             return list;
         }
 
@@ -645,7 +846,8 @@ namespace RimBoundUniverse.RBUUI
                     Y = key.CellY,
                     Id = sid,
                     Hash = visual,
-                    Local = LocalForLegacy(visual)
+                    Local = LocalForLegacy(visual),
+                    Look = LookFor(sid)
                 });
                 return list;
             }
@@ -661,13 +863,15 @@ namespace RimBoundUniverse.RBUUI
                     if (wx < -key.Limit || wx > key.Limit) continue;
                     ulong h = StarMapGenerator.CoordinateHash((ulong)key.Seed, wx, wy);
                     if (!StarMapGenerator.CoordinateHasStar(h, key.Threshold)) continue;
+                    string sid = UniverseIds.SystemId(universeId, wx, wy);
                     list.Add(new StarVisual
                     {
                         X = wx,
                         Y = wy,
-                        Id = UniverseIds.SystemId(universeId, wx, wy),
+                        Id = sid,
                         Hash = h,
-                        Local = LocalForScaled(h, stride, ox, oy)
+                        Local = LocalForScaled(h, stride, ox, oy),
+                        Look = LookFor(sid)
                     });
                 }
             }
@@ -729,13 +933,15 @@ namespace RimBoundUniverse.RBUUI
             Vector2 cellBase = new Vector2(
                 (gx - (key.Cols - 1) * 0.5f) * UniverseCell,
                 (gy - (key.Rows - 1) * 0.5f) * UniverseCell);
+            string forcedId = UniverseIds.SystemId(universeId, wx, wy);
             visibleStars.Add(new StarVisual
             {
                 X = wx,
                 Y = wy,
-                Id = UniverseIds.SystemId(universeId, wx, wy),
+                Id = forcedId,
                 Hash = h,
-                Local = LocalForForced(wx, wy, cellX, cellY, key.Stride)
+                Local = LocalForForced(wx, wy, cellX, cellY, key.Stride),
+                Look = LookFor(forcedId)
             });
             visiblePositions.Add(cellBase + LocalForForced(wx, wy, cellX, cellY, key.Stride));
         }
@@ -763,70 +969,123 @@ namespace RimBoundUniverse.RBUUI
             return true;
         }
 
-        private static void DrawConstellations(Vector2 origin, Vector2 offset)
+        private static void DrawConstellations(Vector2 origin, Vector2 offset, int width, int height)
         {
-            // v6.1: Starbound-style bright green; alpha raised for visibility,
-            // line width stays at 1f as requested.
-            Color lineColor = new Color(0f, 1f, 0f, 0.5f);
+            if (constellationPairs.Count == 0) return;
+            if (!constellationValid || constellationTexture == null ||
+                constellationWidth != width || constellationHeight != height)
+            {
+                BuildConstellationTexture(origin, width, height);
+            }
+            if (constellationTexture == null) return;
+            Color previous = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(offset.x, offset.y, width, height), constellationTexture);
+            GUI.color = previous;
+        }
+
+        private static void BuildConstellationTexture(Vector2 origin, int width, int height)
+        {
+            if (width <= 0 || height <= 0) return;
+            if (constellationTexture == null ||
+                constellationWidth != width || constellationHeight != height)
+            {
+                constellationTexture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                constellationWidth = width;
+                constellationHeight = height;
+            }
+            Color32[] pixels = new Color32[width * height];
+            Color32 lineColor = new Color32(0, 255, 0, 128);
             for (int p = 0; p + 1 < constellationPairs.Count; p += 2)
             {
-                Vector2 a = origin + visiblePositions[constellationPairs[p]] + offset;
-                Vector2 b = origin + visiblePositions[constellationPairs[p + 1]] + offset;
-                Widgets.DrawLine(a, b, lineColor, 1f);
+                Vector2 a = origin + visiblePositions[constellationPairs[p]];
+                Vector2 b = origin + visiblePositions[constellationPairs[p + 1]];
+                RasterizeLine(pixels, width, height, a, b, lineColor);
+            }
+            constellationTexture.SetPixels32(pixels);
+            constellationTexture.filterMode = FilterMode.Bilinear;
+            constellationTexture.wrapMode = TextureWrapMode.Clamp;
+            constellationTexture.Apply();
+            constellationValid = true;
+        }
+
+        private static void RasterizeLine(Color32[] pixels, int width, int height,
+            Vector2 a, Vector2 b, Color32 color)
+        {
+            int x0 = Mathf.RoundToInt(a.x);
+            int y0 = height - 1 - Mathf.RoundToInt(a.y);
+            int x1 = Mathf.RoundToInt(b.x);
+            int y1 = height - 1 - Mathf.RoundToInt(b.y);
+            int dx = Mathf.Abs(x1 - x0);
+            int dy = Mathf.Abs(y1 - y0);
+            int sx = x0 < x1 ? 1 : -1;
+            int sy = y0 < y1 ? 1 : -1;
+            int err = dx - dy;
+            while (true)
+            {
+                if (x0 >= 0 && x0 < width && y0 >= 0 && y0 < height)
+                    pixels[y0 * width + x0] = color;
+                if (x0 == x1 && y0 == y1) break;
+                int e2 = err * 2;
+                if (e2 > -dy) { err -= dy; x0 += sx; }
+                if (e2 < dx) { err += dx; y0 += sy; }
             }
         }
 
+        private static readonly Color OrbitColor = new Color(0.55f, 0.68f, 0.68f, 0.32f);
+        private static readonly Dictionary<int, Texture2D> OrbitRingCache =
+            new Dictionary<int, Texture2D>();
+        private const int OrbitRingCacheLimit = 32;
+
         private static void DrawOrbit(Vector2 center, float radius)
         {
-            const int segments = 48;
-            Color orbit = new Color(0.55f, 0.68f, 0.68f, 0.32f);
-            Vector2 prev = center + DegreeVector(0f, radius);
-            for (int i = 1; i <= segments; i++)
+            int pixelRadius = Mathf.Max(1, Mathf.RoundToInt(radius));
+            Texture2D ring;
+            if (!OrbitRingCache.TryGetValue(pixelRadius, out ring))
             {
-                Vector2 next = center + DegreeVector(360f * i / segments, radius);
-                Widgets.DrawLine(prev, next, orbit, 1f);
-                prev = next;
+                ring = BuildOrbitRing(pixelRadius);
+                if (OrbitRingCache.Count >= OrbitRingCacheLimit) OrbitRingCache.Clear();
+                OrbitRingCache[pixelRadius] = ring;
             }
+            float size = pixelRadius * 2f + 4f;
+            Color previous = GUI.color;
+            GUI.color = OrbitColor;
+            GUI.DrawTexture(new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size), ring);
+            GUI.color = previous;
+        }
+
+        private static Texture2D BuildOrbitRing(int pixelRadius)
+        {
+            int size = pixelRadius * 2 + 4;
+            float center = size * 0.5f;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color32[] pixels = new Color32[size * size];
+            Color32 clear = new Color32(255, 255, 255, 0);
+            float ringRadius = pixelRadius + 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x + 0.5f - center;
+                    float dy = y + 0.5f - center;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float alpha = Mathf.Clamp01(1.1f - Mathf.Abs(d - ringRadius));
+                    pixels[y * size + x] = alpha > 0f
+                        ? new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f))
+                        : clear;
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.Apply();
+            return tex;
         }
 
         private static Vector2 DegreeVector(float degrees, float radius)
         {
             float radians = degrees * Mathf.Deg2Rad;
             return new Vector2(Mathf.Cos(radians) * radius, Mathf.Sin(radians) * radius);
-        }
-
-        private static string StarIconPath(string systemId)
-        {
-            RBUStarTypeData star = RBUTypeCatalog.PickStar(systemId);
-            return star != null ? star.IconPath : null;
-        }
-
-        /// <summary>
-        /// v4.7: tiny icon for the universe-level map. Falls back to the full
-        /// icon when a StarType has no tiny path (older saves / custom defs).
-        /// </summary>
-        private static string StarTinyIconPath(string systemId)
-        {
-            RBUStarTypeData star = RBUTypeCatalog.PickStar(systemId);
-            if (star == null) return null;
-            return string.IsNullOrEmpty(star.TinyIconPath) ? star.IconPath : star.TinyIconPath;
-        }
-
-        private static string MoonWorldType(string systemId, int planetIndex, int moonIndex)
-        {
-            string key = (systemId ?? string.Empty) + ":" + planetIndex + ":" + moonIndex;
-            string worldType;
-            if (moonWorldTypeCache.TryGetValue(key, out worldType)) return worldType;
-            try
-            {
-                worldType = StellarCatalog.DeriveMoon(null, systemId, planetIndex, moonIndex).WorldTypeDefName;
-            }
-            catch (Exception)
-            {
-                worldType = string.Empty;
-            }
-            moonWorldTypeCache[key] = worldType;
-            return worldType;
         }
 
         private static float IconRadius(string sizeClass, float radius)
@@ -837,24 +1096,6 @@ namespace RimBoundUniverse.RBUUI
             // 12..24 px. Old saves whose SizeClass still reads "Small".."Huge"
             // get the same result because their radius came from the same tiers.
             return Mathf.Lerp(12f, 24f, Mathf.Clamp01((radius - 60f) / 60f));
-        }
-
-        private static float MoonIconRadius(string systemId, int planetIndex, int moonIndex)
-        {
-            // v7.3: derive the tier from the REAL moon id. The old code fed a
-            // fake icon-only system id, so the icon tier could disagree with the
-            // moon's actual size class and with its world-type icon.
-            string key = (systemId ?? string.Empty) + ":" + planetIndex + ":" + moonIndex;
-            float cached;
-            if (moonIconCache.TryGetValue(key, out cached)) return cached;
-            ulong planetSeed = UniverseIds.PlanetSeed(systemId, planetIndex);
-            string moonId = UniverseIds.MoonId(planetSeed, moonIndex);
-            PlanetSize size = MoonSizeRules.Pick(moonId);
-            // v7.4: map the 40..60 radius tiers onto 5..7 px instead of naming
-            // individual labels.
-            float icon = Mathf.Lerp(5f, 7f, Mathf.Clamp01((size.Radius - 40f) / 20f));
-            moonIconCache[key] = icon;
-            return icon;
         }
 
         private static Texture2D Icon(string path)
@@ -871,13 +1112,6 @@ namespace RimBoundUniverse.RBUUI
             }
             IconCache[path] = texture;
             return texture;
-        }
-
-        private static Texture2D WorldIcon(string worldTypeDefName)
-        {
-            if (string.IsNullOrEmpty(worldTypeDefName)) return null;
-            RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(worldTypeDefName);
-            return world != null ? Icon(world.IconPath) : null;
         }
 
         /// <summary>
@@ -899,11 +1133,14 @@ namespace RimBoundUniverse.RBUUI
         }
 
         private static void DrawBodyIcon(Vector2 center, float radius, Texture2D texture, Color fallbackColor,
-            float alpha = 1f, float angleDegrees = 0f)
+            float alpha = 1f, float angleDegrees = 0f, bool tintTexture = false)
         {
             if (texture != null)
             {
-                GUI.color = new Color(1f, 1f, 1f, alpha);
+                Color tint = tintTexture
+                    ? new Color(fallbackColor.r, fallbackColor.g, fallbackColor.b, fallbackColor.a * alpha)
+                    : new Color(1f, 1f, 1f, alpha);
+                GUI.color = tint;
                 Rect rect = new Rect(center.x - radius, center.y - radius, radius * 2f, radius * 2f);
                 if (angleDegrees == 0f)
                 {
@@ -928,39 +1165,10 @@ namespace RimBoundUniverse.RBUUI
             GUI.color = Color.white;
         }
 
-        private static Color StarColor(string systemId)
-        {
-            RBUStarTypeData star = RBUTypeCatalog.PickStar(systemId);
-            if (star != null)
-                return new Color(star.IconR, star.IconG, star.IconB, star.IconA);
-            switch (UniverseIds.Hash64("RBU:STAR:" + (systemId ?? string.Empty)) % 5UL)
-            {
-                case 0: return new Color(0.95f, 0.38f, 0.28f); // M
-                case 1: return new Color(1f, 0.68f, 0.35f);     // K
-                case 2: return new Color(1f, 0.93f, 0.55f);     // G
-                case 3: return new Color(0.88f, 0.94f, 1f);     // F
-                default: return new Color(0.55f, 0.72f, 1f);    // A
-            }
-        }
-
-        private static Color PlanetColor(PlanetProfile profile)
-        {
-            if (profile == null) return Color.gray;
-            string biome = profile.BiomePreference ?? string.Empty;
-            if (biome.Contains("Desert") || biome.Contains("Arid")) return new Color(0.86f, 0.70f, 0.38f);
-            if (biome.Contains("Tundra") || biome.Contains("SeaIce") || biome.Contains("ColdBog")) return new Color(0.70f, 0.82f, 0.90f);
-            if (biome.Contains("TropicalRainforest") || biome.Contains("Jungle")) return new Color(0.25f, 0.62f, 0.28f);
-            if (biome.Contains("Ocean")) return new Color(0.24f, 0.50f, 0.86f);
-            if (biome.Contains("Swamp")) return new Color(0.36f, 0.53f, 0.30f);
-            if (biome.Contains("BorealForest")) return new Color(0.34f, 0.50f, 0.35f);
-            return new Color(0.55f, 0.70f, 0.42f);
-        }
-
         private static Texture2D Circle(Color color)
         {
-            int key = ColorUtility.ToHtmlStringRGBA(color).GetHashCode();
             Texture2D tex;
-            if (CircleCache.TryGetValue(key, out tex)) return tex;
+            if (CircleCache.TryGetValue(color, out tex)) return tex;
 
             const int size = 64;
             tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -982,7 +1190,7 @@ namespace RimBoundUniverse.RBUUI
             tex.filterMode = FilterMode.Bilinear;
             tex.wrapMode = TextureWrapMode.Clamp;
             tex.Apply();
-            CircleCache[key] = tex;
+            CircleCache[color] = tex;
             return tex;
         }
 
@@ -990,7 +1198,7 @@ namespace RimBoundUniverse.RBUUI
         internal static Vector2 UniverseStarPosition(Rect rect, string universeId, int x, int y,
             int centerX, int centerY, int coordinateLimit, float starDensity, int mapScale)
         {
-            Rect map = new Rect(rect.x, rect.y + 36f, rect.width, rect.height - 36f);
+            Rect map = rect;
             Vector2 origin = new Vector2(map.width * 0.5f, map.height * 0.5f);
             int cols = Mathf.Max(1, Mathf.FloorToInt(map.width / UniverseCell)) + 2;
             int rows = Mathf.Max(1, Mathf.FloorToInt(map.height / UniverseCell)) + 2;
@@ -1022,7 +1230,7 @@ namespace RimBoundUniverse.RBUUI
             int count = planets != null ? planets.Count : 0;
             if (count == 0 || index < 0 || index >= count) return center;
             float radius = Mathf.Lerp(48f, maxRadius, count <= 1 ? 1f : (float)(index + 1) / count);
-            ulong h = UniverseIds.Hash64("RBU:ORBIT:" + (planets[index].PlanetId ?? string.Empty));
+            ulong h = OrbitHash(planets[index].PlanetId, index);
             float jitter = (float)(h % 41UL) - 20f;
             float phase = (360f / Mathf.Max(1, count)) * index + jitter + (float)((h >> 8) % 15UL);
             float angle = phase + OrbitTime * PlanetOrbitSpeed(planets[index].PlanetId, index, count);

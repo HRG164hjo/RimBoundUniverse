@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- RBU water roles for AWF's lava ocean/lake. Alpha Biomes' lava terrains
+       are used for both coastal mutators and landing maps on water tiles. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="HellworldLavaOcean"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>AB_LiquidLava</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>AB_SolidifiedLava</coastalOceanShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="HellworldLavaLake"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredLake>true</consideredLake>
+        <coastalLakeDeepTerrain>AB_LiquidLava</coastalLakeDeepTerrain>
+        <coastalLakeShallowTerrain>AB_SolidifiedLava</coastalLakeShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="HellworldLavaOcean" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>AB_SolidifiedLava</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>AB_LiquidLava</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="HellworldLavaLake" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>AB_SolidifiedLava</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>AB_LiquidLava</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+
+  <!-- Keep the RBU cavern layer scoreable while Hellworld is active. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Fiery"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienHellworld</def><weightRange>(0.8,2.4)</weightRange></li>
+    </value>
+  </Operation>
+</Patch>

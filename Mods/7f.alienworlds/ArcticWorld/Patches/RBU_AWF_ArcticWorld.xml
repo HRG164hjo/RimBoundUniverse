@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- RBU water roles for AWF's liquid ammonia ocean/lake. Both use the
+       ArcticWorld deep ammonia terrain for coasts and map generation. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="ArcticWorldAmmoniaOcean"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>AmmoniaOceanDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>AmmoniaOceanDeep</coastalOceanShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="ArcticWorldAmmoniaLake"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredLake>true</consideredLake>
+        <coastalLakeDeepTerrain>AmmoniaOceanDeep</coastalLakeDeepTerrain>
+        <coastalLakeShallowTerrain>AmmoniaOceanDeep</coastalLakeShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="ArcticWorldAmmoniaOcean" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>AmmoniaOceanDeep</terrain>
+          <min>-999</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="ArcticWorldAmmoniaLake" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>AmmoniaOceanDeep</terrain>
+          <min>-999</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Frozen"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienArctic</def><weightRange>(0.6,1.8)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienArctic</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+</Patch>

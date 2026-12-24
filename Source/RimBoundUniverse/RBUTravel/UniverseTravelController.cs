@@ -458,6 +458,78 @@ namespace RimBoundUniverse.RBUTravel
             return result.Count > 0 ? result : null;
         }
 
+        private static void CleanupFailedGeneration(MigrationManifest manifest, string toBodyId)
+        {
+            RBUDestinationGameBuilder.Cancel();
+            TravelBridge.WriteMarker(manifest.UniverseId, toBodyId, "generation-failed");
+            RBUWorldGenContext.Reset();
+            RBUWorldGenContext.ClearSnapshots();
+            RBUVacuumState.RefreshForCurrentGame();
+        }
+
+        private static void QueueNewBodyGeneration(MigrationManifest manifest, string toBodyId,
+            string seedString, float coverage, bool moon)
+        {
+            string kind = moon ? "moon" : "planet";
+            string worldMarker = moon ? "moon-world-generated" : "world-generated";
+            LongEventHandler.QueueLongEvent(
+                delegate
+                {
+                    try
+                    {
+                        MemoryUtility.ClearAllMapsAndWorld();
+                        Current.Game = new Game
+                        {
+                            InitData = new GameInitData { gameToLoad = null }
+                        };
+                        Current.Game.Scenario = DestinationScenario();
+                        Find.Scenario.PreConfigure();
+                        Current.Game.storyteller = DestinationStoryteller();
+                        // v7.5: rivers read TickManager.TicksAbs during world gen,
+                        // so seed the clock before GenerateWorld.
+                        Current.Game.tickManager.gameStartAbsTick = ProvisionalGameStartAbsTick;
+                        // GenerateWorld is invoked by InitNewGame's world setup; the
+                        // GenerateWorld prefix reads RBUWorldGenContext for the seed.
+                        Current.Game.World = WorldGenerator.GenerateWorld(
+                            coverage,
+                            seedString,
+                            OverallRainfall.Normal,
+                            OverallTemperature.Normal,
+                            OverallPopulation.Normal,
+                            LandmarkDensity.Normal,
+                            TakePendingFactionDefs(),
+                            0f);
+                        // ConfiguredTicksAbsAtGameStart reads Find.World.ticksAbsCache,
+                        // so it can only be set after the destination world exists.
+                        Current.Game.tickManager.gameStartAbsTick = GenTicks.ConfiguredTicksAbsAtGameStart;
+                        // The random tile only provides calendar/season reference and
+                        // a world-map focus for the landing picker.
+                        Find.GameInitData.ChooseRandomStartingTile();
+                        Find.GameInitData.mapSize = DestinationMapSize();
+                        Find.Scenario.PostIdeoChosen();
+                        // v7.6: no PrepForMapGen/PreMapGenerate. They exist only to
+                        // build a starting colony map; the destination game is built
+                        // by RBUDestinationGameBuilder instead (no colony, no pawns).
+                        TravelBridge.WriteMarker(manifest.UniverseId, toBodyId, worldMarker);
+                    }
+                    catch (Exception ex)
+                    {
+                        RBULog.Error("Pre-generation setup failed" + (moon ? " for moon" : "") +
+                                     ": " + ex.Message);
+                        CleanupFailedGeneration(manifest, toBodyId);
+                    }
+                },
+                "Play",
+                "GeneratingMap",
+                true,
+                delegate (Exception ex)
+                {
+                    RBULog.Error("New " + kind + " generation failed: " +
+                                 (ex == null ? "unknown" : ex.Message));
+                    CleanupFailedGeneration(manifest, toBodyId);
+                });
+        }
+
         /// <summary>
         /// EXPERIMENTAL path: generate a brand-new world for a never-visited planet.
         /// Uses the documented QueueLongEvent overload with levelToLoad="Play" so the
@@ -516,63 +588,8 @@ namespace RimBoundUniverse.RBUTravel
             // branch (Current.Game != null) instead of SetupForQuickTestPlay, which
             // would overwrite the seed with a random one (Root_Play.cs:35-47).
             // The four-arg overload with levelToLoad="Play" triggers the scene reload.
-            LongEventHandler.QueueLongEvent(
-                delegate
-                {
-                    try
-                    {
-                        MemoryUtility.ClearAllMapsAndWorld();
-                        Current.Game = new Game
-                        {
-                            InitData = new GameInitData { gameToLoad = null }
-                        };
-                        Current.Game.Scenario = DestinationScenario();
-                        Find.Scenario.PreConfigure();
-                        Current.Game.storyteller = DestinationStoryteller();
-                        // v7.5: rivers read TickManager.TicksAbs during world gen,
-                        // so seed the clock before GenerateWorld (see the constant).
-                        Current.Game.tickManager.gameStartAbsTick = ProvisionalGameStartAbsTick;
-                        // GenerateWorld is invoked by InitNewGame's world setup; the
-                        // GenerateWorld prefix reads RBUWorldGenContext for the seed.
-                        Current.Game.World = WorldGenerator.GenerateWorld(
-                            profile.PlanetCoverage,
-                            profile.SeedString,
-                            OverallRainfall.Normal,
-                            OverallTemperature.Normal,
-                            OverallPopulation.Normal,
-                            LandmarkDensity.Normal,
-                            TakePendingFactionDefs(),
-                            0f);
-                        // ConfiguredTicksAbsAtGameStart reads Find.World.ticksAbsCache,
-                        // so it can only be set after the destination world exists.
-                        Current.Game.tickManager.gameStartAbsTick = GenTicks.ConfiguredTicksAbsAtGameStart;
-                        // The random tile only provides calendar/season reference and
-                        // a world-map focus for the landing picker.
-                        Find.GameInitData.ChooseRandomStartingTile();
-                        Find.GameInitData.mapSize = DestinationMapSize();
-                        Find.Scenario.PostIdeoChosen();
-                        // v7.6: no PrepForMapGen/PreMapGenerate. They exist only to
-                        // build a starting colony map; the destination game is built
-                        // by RBUDestinationGameBuilder instead (no colony, no pawns).
-                        TravelBridge.WriteMarker(manifest.UniverseId, toPlanetId, "world-generated");
-                    }
-                    catch (Exception ex)
-                    {
-                        RBULog.Error("Pre-generation setup failed: " + ex.Message);
-                        RBUDestinationGameBuilder.Cancel();
-                        TravelBridge.WriteMarker(manifest.UniverseId, toPlanetId, "generation-failed");
-                    }
-                },
-                "Play",
-                "GeneratingMap",
-                true,
-                delegate (Exception ex)
-                {
-                    RBULog.Error("New planet generation failed: " + (ex == null ? "unknown" : ex.Message));
-                    RBUDestinationGameBuilder.Cancel();
-                    TravelBridge.WriteMarker(manifest.UniverseId, toPlanetId, "generation-failed");
-                    RBUWorldGenContext.Reset();
-                });
+            QueueNewBodyGeneration(manifest, toPlanetId, profile.SeedString,
+                profile.PlanetCoverage, false);
             return true;
         }
 
@@ -632,53 +649,7 @@ namespace RimBoundUniverse.RBUTravel
             RBULog.Message("RBU travel: generating moon " + toMoonId + " with seed " + profile.SeedString);
             RBUDestinationGameBuilder.Request();
 
-            LongEventHandler.QueueLongEvent(
-                delegate
-                {
-                    try
-                    {
-                        MemoryUtility.ClearAllMapsAndWorld();
-                        Current.Game = new Game
-                        {
-                            InitData = new GameInitData { gameToLoad = null }
-                        };
-                        Current.Game.Scenario = DestinationScenario();
-                        Find.Scenario.PreConfigure();
-                        Current.Game.storyteller = DestinationStoryteller();
-                        Current.Game.tickManager.gameStartAbsTick = ProvisionalGameStartAbsTick;
-                        Current.Game.World = WorldGenerator.GenerateWorld(
-                            1f,
-                            profile.SeedString,
-                            OverallRainfall.Normal,
-                            OverallTemperature.Normal,
-                            OverallPopulation.Normal,
-                            LandmarkDensity.Normal,
-                            TakePendingFactionDefs(),
-                            0f);
-                        Current.Game.tickManager.gameStartAbsTick = GenTicks.ConfiguredTicksAbsAtGameStart;
-                        Find.GameInitData.ChooseRandomStartingTile();
-                        Find.GameInitData.mapSize = DestinationMapSize();
-                        Find.Scenario.PostIdeoChosen();
-                        // v7.6: see TravelToNewPlanet - no colony map is generated.
-                        TravelBridge.WriteMarker(manifest.UniverseId, toMoonId, "moon-world-generated");
-                    }
-                    catch (Exception ex)
-                    {
-                        RBULog.Error("Pre-generation setup failed for moon: " + ex.Message);
-                        RBUDestinationGameBuilder.Cancel();
-                        TravelBridge.WriteMarker(manifest.UniverseId, toMoonId, "generation-failed");
-                    }
-                },
-                "Play",
-                "GeneratingMap",
-                true,
-                delegate (Exception ex)
-                {
-                    RBULog.Error("New moon generation failed: " + (ex == null ? "unknown" : ex.Message));
-                    RBUDestinationGameBuilder.Cancel();
-                    TravelBridge.WriteMarker(manifest.UniverseId, toMoonId, "generation-failed");
-                    RBUWorldGenContext.Reset();
-                });
+            QueueNewBodyGeneration(manifest, toMoonId, profile.SeedString, 1f, true);
             return true;
         }
 
@@ -810,7 +781,11 @@ namespace RimBoundUniverse.RBUTravel
             // linkedFacilities list. Fuel facilities are provided through those
             // links, which made every "all engines full" test fail and blocked
             // the interstellar jump right after a landing.
-            try { RBUGravshipFacilityLinks.RelinkAll(map); }
+            try
+            {
+                RBUGravshipFacilityLinks.RelinkAll(map, "landing");
+                RBUGravEngineSet.SyncPrimaryReferences(map);
+            }
             catch (Exception ex)
             {
                 RBULog.Warning("[RBU] Could not re-link grav engine facilities: " + ex.Message);

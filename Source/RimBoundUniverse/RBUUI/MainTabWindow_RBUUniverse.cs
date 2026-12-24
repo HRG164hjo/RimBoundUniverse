@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using RimBoundUniverse.RBUCore;
-using RimBoundUniverse.RBUTravel;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -12,18 +12,25 @@ namespace RimBoundUniverse.RBUUI
         private const float RowHeight = 30f;
         private const float RowStep = 36f;
         private const float TipHeight = 48f;
+        private const float MapCaptionHeight = 20f;
+        private const float MapGap = 8f;
         private Vector2 layerScroll;
-        public override Vector2 RequestedTabSize => new Vector2(520f, 460f);
+        private string systemCacheKey;
+        private string cachedTargetSystem = string.Empty;
+        private int cachedSystemX;
+        private int cachedSystemY;
+        private readonly List<PlanetProfile> cachedPlanets = new List<PlanetProfile>();
+        public override Vector2 RequestedTabSize => new Vector2(700f, 600f);
         public override void DoWindowContents(Rect inRect)
         {
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 30f), RBUText.T("Tab_Title"));
             Text.Font = GameFont.Small;
             GameComponent_UniverseAnchor anchor = GameComponent_UniverseAnchor.Current;
-            float y = 38f;
+            float y = 34f;
             if (anchor != null)
             {
-                Widgets.Label(new Rect(0f, y, inRect.width, 22f), RBUText.T("Map_Universe") + anchor.UniverseId);
+                Widgets.Label(new Rect(0f, y, inRect.width, 22f), RBUText.T("Map_Universe", anchor.UniverseId));
                 y += 24f;
                 string systemName = anchor.System != null && !string.IsNullOrEmpty(anchor.System.Name)
                     ? anchor.System.Name
@@ -31,8 +38,12 @@ namespace RimBoundUniverse.RBUUI
                 string planetName = anchor.Planet != null && !string.IsNullOrEmpty(anchor.Planet.DisplayName)
                     ? anchor.Planet.DisplayName
                     : RBUNames.PlanetName(systemName, anchor.ActivePlanetIndex);
-                Widgets.Label(new Rect(0f, y, inRect.width, 22f), RBUText.T("Tab_System") + systemName + RBUText.T("Tab_Planet") + planetName);
-                y += 30f;
+                Widgets.Label(new Rect(0f, y, inRect.width, 22f), RBUText.T("Tab_SystemPlanet", systemName, planetName));
+                y += 28f;
+                if (!string.IsNullOrEmpty(anchor.UniverseId))
+                {
+                    DrawSystemMap(anchor, inRect, ref y);
+                }
             }
             else
             {
@@ -42,7 +53,7 @@ namespace RimBoundUniverse.RBUUI
             Text.Font = GameFont.Medium;
             List<PlanetLayer> layers = CollectLayers();
             Widgets.Label(new Rect(0f, y, inRect.width, 26f),
-                layers.Count > 1 ? RBUText.T("Tab_Layers") + layers.Count + ")" : RBUText.T("Create_PlanetLayers"));
+                layers.Count > 1 ? RBUText.T("Tab_Layers", layers.Count) : RBUText.T("Create_PlanetLayers"));
             Text.Font = GameFont.Small;
             y += 30f;
             if (layers.Count == 0)
@@ -51,7 +62,7 @@ namespace RimBoundUniverse.RBUUI
                 DrawTip(inRect);
                 return;
             }
-            Rect outRect = new Rect(0f, y, inRect.width, Mathf.Max(RowHeight + 8f, inRect.height - y - TipHeight));
+            Rect outRect = new Rect(0f, y, inRect.width, Mathf.Max(RowHeight + 8f, inRect.height - y - TipHeight - 4f));
             Rect viewRect = new Rect(0f, 0f, outRect.width - 20f, Mathf.Max(outRect.height, layers.Count * RowStep));
             Widgets.BeginScrollView(outRect, ref layerScroll, viewRect);
             float rowY = 0f;
@@ -71,11 +82,12 @@ namespace RimBoundUniverse.RBUUI
                     if (select.Accepted)
                     {
                         PlanetLayer.Selected = layer;
-                        Messages.Message(RBUText.T("Tab_Switched") + LayerTag(layer), MessageTypeDefOf.NeutralEvent, false);
+                        Messages.Message(RBUText.T("Tab_Switched", LayerTag(layer)), MessageTypeDefOf.NeutralEvent, false);
                     }
                     else
                     {
-                        Messages.Message(RBUText.T("Tab_CannotSwitch") + (select.Reason.NullOrEmpty() ? RBUText.T("Tab_NotSelectable") : select.Reason),
+                        Messages.Message(RBUText.T("Tab_CannotSwitch",
+                            select.Reason.NullOrEmpty() ? RBUText.T("Tab_NotSelectable") : select.Reason),
                             MessageTypeDefOf.RejectInput, false);
                     }
                 }
@@ -84,6 +96,84 @@ namespace RimBoundUniverse.RBUUI
             }
             Widgets.EndScrollView();
             DrawTip(inRect);
+        }
+        private void DrawSystemMap(GameComponent_UniverseAnchor anchor, Rect inRect, ref float y)
+        {
+            EnsureSystemCache(anchor);
+            float reservedBelow = TipHeight + 4f + MapGap + 30f + 26f + 120f;
+            float availableMapHeight = inRect.height - y - MapCaptionHeight - 2f - reservedBelow;
+            float mapHeight = Mathf.Clamp(availableMapHeight, 140f, 280f);
+            string systemName = anchor.System != null && !string.IsNullOrEmpty(anchor.System.Name)
+                ? anchor.System.Name
+                : RBUNames.SystemName(cachedTargetSystem);
+            Widgets.Label(new Rect(0f, y, inRect.width, MapCaptionHeight), RBUText.T("Tab_SystemMap", systemName));
+            y += MapCaptionHeight + 2f;
+            Rect systemMapRect = new Rect(0f, y, inRect.width, mapHeight);
+            int currentPlanet = CurrentPlanetIndex(anchor);
+            int currentMoon = CurrentMoonIndex(anchor);
+            RBUStarSystemView.Draw(systemMapRect, cachedTargetSystem, cachedPlanets, -1,
+                null, null, -1, false, currentPlanet, currentMoon);
+            y += mapHeight + MapGap;
+        }
+        private void EnsureSystemCache(GameComponent_UniverseAnchor anchor)
+        {
+            string key = (anchor.UniverseId ?? string.Empty) + "|" + (anchor.SystemId ?? string.Empty) + "|" +
+                         anchor.SystemX + "|" + anchor.SystemY;
+            if (string.Equals(systemCacheKey, key, StringComparison.Ordinal)) return;
+            systemCacheKey = key;
+            SystemDocument document = UniverseStore.LoadSystem(anchor.UniverseId, anchor.SystemId);
+            cachedSystemX = document != null ? document.X : anchor.SystemX;
+            cachedSystemY = document != null ? document.Y : anchor.SystemY;
+            string derived = UniverseIds.SystemId(anchor.UniverseId, cachedSystemX, cachedSystemY);
+            cachedTargetSystem = string.IsNullOrEmpty(derived) ? (anchor.SystemId ?? string.Empty) : derived;
+            cachedPlanets.Clear();
+            int count = Math.Max(1, UniverseIds.PlanetCount(cachedTargetSystem));
+            for (int i = 0; i < count; i++)
+            {
+                cachedPlanets.Add(StellarCatalog.DerivePlanet(anchor.UniverseId, cachedTargetSystem, i,
+                    cachedSystemX, cachedSystemY));
+            }
+        }
+        private int CurrentPlanetIndex(GameComponent_UniverseAnchor anchor)
+        {
+            if (anchor == null || cachedPlanets.Count == 0) return -1;
+            int moonIndex = CurrentMoonIndex(anchor);
+            if (moonIndex >= 0)
+            {
+                string moonId = !string.IsNullOrEmpty(anchor.ActiveMoonId) ? anchor.ActiveMoonId : anchor.ActivePlanetId;
+                MoonDocument moonDoc = anchor.Moon;
+                if (moonDoc != null && !string.IsNullOrEmpty(moonDoc.ParentPlanetId))
+                {
+                    for (int i = 0; i < cachedPlanets.Count; i++)
+                    {
+                        if (string.Equals(UniverseIds.PlanetId(cachedTargetSystem, i), moonDoc.ParentPlanetId,
+                                StringComparison.Ordinal)) return i;
+                    }
+                }
+                for (int i = 0; i < cachedPlanets.Count; i++)
+                {
+                    PlanetProfile profile = cachedPlanets[i];
+                    if (profile == null || moonIndex >= profile.MoonCount) continue;
+                    string id = UniverseIds.MoonId(UniverseIds.PlanetSeed(cachedTargetSystem, i), moonIndex);
+                    if (string.Equals(id, moonId, StringComparison.Ordinal)) return i;
+                }
+            }
+            for (int i = 0; i < cachedPlanets.Count; i++)
+            {
+                PlanetProfile profile = cachedPlanets[i];
+                if (profile != null &&
+                    string.Equals(profile.PlanetId, anchor.ActivePlanetId, StringComparison.Ordinal))
+                    return i;
+            }
+            return Mathf.Clamp(anchor.ActivePlanetIndex, 0, cachedPlanets.Count - 1);
+        }
+        private static int CurrentMoonIndex(GameComponent_UniverseAnchor anchor)
+        {
+            if (anchor == null || anchor.ActiveMoonIndex < 0) return -1;
+            if (!string.IsNullOrEmpty(anchor.ActiveMoonId)) return anchor.ActiveMoonIndex;
+            return !string.IsNullOrEmpty(anchor.ActivePlanetId) &&
+                   anchor.ActivePlanetId.StartsWith("M-", StringComparison.Ordinal)
+                ? anchor.ActiveMoonIndex : -1;
         }
         private static void DrawTip(Rect inRect)
         {
@@ -133,13 +223,11 @@ namespace RimBoundUniverse.RBUUI
         {
             string tag = LayerTag(layer);
             string name = layer.Def != null && !string.IsNullOrEmpty(layer.Def.label) ? layer.Def.label : tag;
-            string suffix = string.Equals(name, tag) ? "" : " (" + tag + ")";
-            string label = (isCurrent ? RBUText.T("Tab_Current") : "") + name + suffix + "  " +
-                           layer.TilesCount + RBUText.T("Tab_Tiles");
-            if (isCurrent) return label;
-            if (!report.Accepted)
-                label += "  - " + (report.Reason.NullOrEmpty() ? RBUText.T("Tab_NotSelectable") : report.Reason);
-            return label;
+            string displayName = string.Equals(name, tag) ? name : RBUText.T("Tab_LayerTag", name, tag);
+            if (isCurrent) return RBUText.T("Tab_LayerRowCurrent", displayName, layer.TilesCount);
+            if (report.Accepted) return RBUText.T("Tab_LayerRow", displayName, layer.TilesCount);
+            string reason = report.Reason.NullOrEmpty() ? RBUText.T("Tab_NotSelectable") : report.Reason;
+            return RBUText.T("Tab_LayerRowBlocked", displayName, layer.TilesCount, reason);
         }
     }
 }

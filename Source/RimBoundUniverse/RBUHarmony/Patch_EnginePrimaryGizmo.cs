@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using HarmonyLib;
 using RimBoundUniverse.RBUCore;
 using RimBoundUniverse.RBUTravel;
@@ -54,8 +54,8 @@ namespace RimBoundUniverse.RBUHarmony
         {
             if (!RBUGravEngineSet.AdvancedDone || !__instance.Spawned) return;
             bool primary = RBUGravEngineSet.IsPrimary(__instance);
-            __result += "\n" + RBUText.T("Primary_Inspect") + " " +
-                        (primary ? RBUText.T("Primary_Yes") : RBUText.T("Primary_No"));
+            __result += "\n" + RBUText.T("Primary_Inspect",
+                primary ? RBUText.T("Primary_Yes") : RBUText.T("Primary_No"));
         }
     }
 }

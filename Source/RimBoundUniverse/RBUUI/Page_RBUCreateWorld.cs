@@ -44,6 +44,11 @@ namespace RimBoundUniverse.RBUUI
         private List<FactionDef> factionPreviewCache;
         private string factionPreviewKey;
         private List<RBUPlanetFactions.Slot> absentPreview;
+        private readonly Dictionary<string, List<PlanetProfile>> planetCache =
+            new Dictionary<string, List<PlanetProfile>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, MoonProfile> moonCache =
+            new Dictionary<string, MoonProfile>(StringComparer.Ordinal);
+        private const int ProfileCacheLimit = 64;
         public override string PageTitle => RBUText.T("Create_Title");
         public override Vector2 InitialSize => new Vector2(1100f, 1000f);
         public Page_RBUCreateWorld()
@@ -73,7 +78,7 @@ namespace RimBoundUniverse.RBUUI
         }
         private void PickRandomSystem()
         {
-            ulong seed = UniverseIds.Hash64("RBU:PICK:" + (universeId ?? string.Empty) + ":" + rerollCounter + ":" + DateTime.UtcNow.Ticks);
+            ulong seed = UniverseIds.Hash64("RBU:PICK:" + (universeId ?? string.Empty) + ":" + rerollCounter);
             ulong span = (ulong)((long)coordinateLimit * 2L + 1L);
             systemX = (int)((long)(seed % span) - coordinateLimit);
             systemY = (int)((long)((seed >> 16) % span) - coordinateLimit);
@@ -85,6 +90,12 @@ namespace RimBoundUniverse.RBUUI
         private void RefreshPlanets()
         {
             planets.Clear();
+            List<PlanetProfile> cached;
+            if (planetCache.TryGetValue(systemId, out cached))
+            {
+                planets.AddRange(cached);
+                return;
+            }
             int count = Math.Max(1, UniverseIds.PlanetCount(systemId));
             for (int i = 0; i < count; i++)
             {
@@ -107,6 +118,8 @@ namespace RimBoundUniverse.RBUUI
                 }
                 planets.Add(profile);
             }
+            if (planetCache.Count >= ProfileCacheLimit) planetCache.Clear();
+            planetCache[systemId] = new List<PlanetProfile>(planets);
         }
         private void PickPlanet(int delta)
         {
@@ -127,24 +140,32 @@ namespace RimBoundUniverse.RBUUI
             planetIndex = planet;
             profile = parent;
             moonIndex = moon;
-            moonProfile = StellarCatalog.DeriveMoon(universeId, systemId, planetIndex, moonIndex, systemX, systemY);
-            MoonDocument existing = UniverseStore.LoadMoonIfExists(universeId, moonProfile.MoonId);
-            if (existing != null)
+            string moonKey = systemId + ":" + planetIndex + ":" + moonIndex;
+            MoonProfile cachedMoon;
+            if (!moonCache.TryGetValue(moonKey, out cachedMoon))
             {
-                moonProfile.Radius = existing.PlanetRadius;
-                moonProfile.Subdivisions = existing.PlanetSubdivisions;
-                moonProfile.SizeClass = existing.PlanetSizeClass;
-                moonProfile.Habitable = existing.Habitable;
-                moonProfile.BiomePreference = existing.BiomePreference;
-                moonProfile.SeaLevelShift = existing.SeaLevelShift;
-                moonProfile.TerrainVariation = existing.TerrainVariation;
-                moonProfile.TerrainSeed = existing.TerrainSeed;
-                if (!string.IsNullOrEmpty(existing.StarTypeDefName)) moonProfile.StarTypeDefName = existing.StarTypeDefName;
-                if (!string.IsNullOrEmpty(existing.WorldTypeDefName)) moonProfile.WorldTypeDefName = existing.WorldTypeDefName;
-                moonProfile.Rainfall = existing.Rainfall;
-                moonProfile.TemperatureSetting = existing.TemperatureSetting;
-                moonProfile.Pollution = existing.Pollution;
+                cachedMoon = StellarCatalog.DeriveMoon(universeId, systemId, planetIndex, moonIndex, systemX, systemY);
+                MoonDocument existing = UniverseStore.LoadMoonIfExists(universeId, cachedMoon.MoonId);
+                if (existing != null)
+                {
+                    cachedMoon.Radius = existing.PlanetRadius;
+                    cachedMoon.Subdivisions = existing.PlanetSubdivisions;
+                    cachedMoon.SizeClass = existing.PlanetSizeClass;
+                    cachedMoon.Habitable = existing.Habitable;
+                    cachedMoon.BiomePreference = existing.BiomePreference;
+                    cachedMoon.SeaLevelShift = existing.SeaLevelShift;
+                    cachedMoon.TerrainVariation = existing.TerrainVariation;
+                    cachedMoon.TerrainSeed = existing.TerrainSeed;
+                    if (!string.IsNullOrEmpty(existing.StarTypeDefName)) cachedMoon.StarTypeDefName = existing.StarTypeDefName;
+                    if (!string.IsNullOrEmpty(existing.WorldTypeDefName)) cachedMoon.WorldTypeDefName = existing.WorldTypeDefName;
+                    cachedMoon.Rainfall = existing.Rainfall;
+                    cachedMoon.TemperatureSetting = existing.TemperatureSetting;
+                    cachedMoon.Pollution = existing.Pollution;
+                }
+                if (moonCache.Count >= ProfileCacheLimit) moonCache.Clear();
+                moonCache[moonKey] = cachedMoon;
             }
+            moonProfile = cachedMoon;
             RBUWorldGenContext.SetPreview(moonProfile);
             status = string.Empty;
         }
@@ -155,17 +176,17 @@ namespace RimBoundUniverse.RBUUI
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(main.x, main.y, main.width - (universeView ? 560f : 380f), 28f),
                 universeView
-                    ? "Universe map  -  focused: " + RBUNames.SystemName(
-                        UniverseIds.SystemId(universeId, universeFocusX, universeFocusY)) +
-                      "  (" + universeFocusX + ", " + universeFocusY + ")"
-                    : RBUText.T("Create_StarSystem") + RBUNames.SystemName(systemId) +
-                      "  (" + systemX + ", " + systemY + ")" + RBUText.T("Create_StarInline") + StarLabel());
+                    ? RBUText.T("Create_UniverseFocused",
+                        RBUNames.SystemName(UniverseIds.SystemId(universeId, universeFocusX, universeFocusY)),
+                        universeFocusX, universeFocusY)
+                    : RBUText.T("Create_StarSystem", RBUNames.SystemName(systemId),
+                        systemX, systemY, StarLabel()));
             Text.Font = GameFont.Small;
             if (universeView)
             {
-                if (Widgets.ButtonText(new Rect(main.xMax - 530f, main.y, 80f, 30f), "Map -"))
+                if (Widgets.ButtonText(new Rect(main.xMax - 530f, main.y, 80f, 30f), RBUText.T("Create_MapScaleDown")))
                     mapScaleIndex = Mathf.Max(0, mapScaleIndex - 1);
-                if (Widgets.ButtonText(new Rect(main.xMax - 450f, main.y, 80f, 30f), "Map +"))
+                if (Widgets.ButtonText(new Rect(main.xMax - 450f, main.y, 80f, 30f), RBUText.T("Create_MapScaleUp")))
                     mapScaleIndex = Mathf.Min(UniverseSettings.MapScales.Length - 1, mapScaleIndex + 1);
             }
             if (Widgets.ButtonText(new Rect(main.xMax - 350f, main.y, 170f, 30f),
@@ -297,8 +318,10 @@ namespace RimBoundUniverse.RBUUI
             Text.Font = GameFont.Small;
             float y = inner.y + 30f;
             Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
-                (focusStar != null && !string.IsNullOrEmpty(focusStar.Label) ? focusStar.Label : RBUText.T("Create_StarFallback")) +
-                "  (" + universeFocusX + ", " + universeFocusY + ")");
+                RBUText.T("Create_StarCoords",
+                    focusStar != null && !string.IsNullOrEmpty(focusStar.Label)
+                        ? focusStar.Label : RBUText.T("Create_StarFallback"),
+                    universeFocusX, universeFocusY));
             y += 26f;
             float viewHeight = Mathf.Max(60f, inner.yMax - y - 92f);
             Rect view = new Rect(inner.x, y, inner.width, viewHeight);
@@ -313,15 +336,19 @@ namespace RimBoundUniverse.RBUUI
             }
             else
             {
-                listing.Label(RBUText.T("Create_StarType") + (string.IsNullOrEmpty(focusStar.Label) ? RBUText.T("Create_Unknown") : focusStar.Label));
-                listing.Label(RBUText.T("Create_TempShift") + focusStar.TemperatureShift);
-                listing.Label(RBUText.T("Create_RainShift") + focusStar.RainfallShift);
-                listing.Label(RBUText.T("Create_Pollution") + focusStar.Pollution.ToStringPercent());
-                listing.Label(RBUText.T("Create_Light") + focusStar.LightGlow.ToString("0.##") + (focusStar.Dark ? RBUText.T("Create_Dark") : string.Empty));
-                listing.Label(RBUText.T("Create_FixedPlanet") + focusStar.EffectiveFixedChance(RBUWorldKind.Planet).ToStringPercent());
-                listing.Label(RBUText.T("Create_FixedMoon") + focusStar.EffectiveFixedChance(RBUWorldKind.Moon).ToStringPercent());
+                listing.Label(RBUText.T("Create_StarType",
+                    string.IsNullOrEmpty(focusStar.Label) ? RBUText.T("Create_Unknown") : focusStar.Label));
+                listing.Label(RBUText.T("Create_TempShift", focusStar.TemperatureShift));
+                listing.Label(RBUText.T("Create_RainShift", focusStar.RainfallShift));
+                listing.Label(RBUText.T("Create_Pollution", focusStar.Pollution.ToStringPercent()));
+                listing.Label(RBUText.T(focusStar.Dark ? "Create_LightDark" : "Create_Light",
+                    focusStar.LightGlow.ToString("0.##")));
+                listing.Label(RBUText.T("Create_FixedPlanet",
+                    focusStar.EffectiveFixedChance(RBUWorldKind.Planet).ToStringPercent()));
+                listing.Label(RBUText.T("Create_FixedMoon",
+                    focusStar.EffectiveFixedChance(RBUWorldKind.Moon).ToStringPercent()));
                 if (focusStar.GameConditionDefs.Count > 0)
-                    listing.Label(RBUText.T("Create_Conditions") + string.Join(", ", focusStar.GameConditionDefs.ToArray()));
+                    listing.Label(RBUText.T("Create_Conditions", string.Join(", ", focusStar.GameConditionDefs)));
                 listing.Gap();
                 listing.Label(RBUText.T("Create_AllowedWorldTypes"));
                 foreach (RBUWeightedDef entry in focusStar.AllowedWorldTypes)
@@ -363,7 +390,7 @@ namespace RimBoundUniverse.RBUUI
             universeLastClickTime = -1f;
             jumpXBuffer = x.ToString(System.Globalization.CultureInfo.InvariantCulture);
             jumpYBuffer = y.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            status = RBUText.T("Create_Centred") + x + ", " + y + ")";
+            status = RBUText.T("Create_Centred", x, y);
         }
         private void DrawPlanetInfo(Rect rect)
         {
@@ -385,33 +412,34 @@ namespace RimBoundUniverse.RBUUI
                 new Rect(0f, 0f, inner.width - 16f, contentHeight));
             Listing_Standard listing = new Listing_Standard();
             listing.Begin(new Rect(0f, 0f, inner.width - 16f, contentHeight));
-            listing.Label(RBUText.T("Create_Selected") + (moonProfile != null ? moonProfile.DisplayName : profile.DisplayName) +
-                RBUText.T("Create_ClassInline") + RBUText.PlanetClass(moonProfile != null ? moonProfile.PlanetClass : profile.PlanetClass) +
-                RBUText.T("Create_MoonsInline") + profile.MoonCount);
-            listing.Label(RBUText.T("Create_WorldClass") + (shownWorldType != null ? shownWorldType.Label : RBUText.T("Create_UndefinedClass")));
-            listing.Label(RBUText.T("Create_Rainfall") + EnumLabel<OverallRainfall>(profile.Rainfall));
+            listing.Label(RBUText.T("Create_SelectedSummary",
+                moonProfile != null ? moonProfile.DisplayName : profile.DisplayName,
+                RBUText.PlanetClass(moonProfile != null ? moonProfile.PlanetClass : profile.PlanetClass),
+                profile.MoonCount));
+            listing.Label(RBUText.T("Create_WorldClass",
+                shownWorldType != null ? shownWorldType.Label : RBUText.T("Create_UndefinedClass")));
+            listing.Label(RBUText.T("Create_Rainfall", EnumLabel<OverallRainfall>(profile.Rainfall)));
             if (shownWorldType != null)
-                listing.Label(RBUText.T("Create_Biome") +
-                    (string.IsNullOrEmpty(profile.BiomeDistribution) ? profile.BiomePreference : profile.BiomeDistribution));
-            listing.Label(RBUText.T("Create_Temperature") + EnumLabel<OverallTemperature>(profile.TemperatureSetting) +
-                RBUText.T("Create_TempOffsetInline") + profile.TemperatureOffset + RBUText.T("Create_TempOffsetSuffix"));
-            listing.Label(RBUText.T("Create_Population") + EnumLabel<OverallPopulation>(profile.Population));
-            listing.Label(RBUText.T("Create_Landmarks") + EnumLabel<LandmarkDensity>(profile.LandmarkDensity));
-            listing.Label(RBUText.T("Create_Pollution") + ShownPollution().ToStringPercent());
-            listing.Label(RBUText.T("Create_PlanetSize") + profile.PlanetSizeClass + RBUText.T("Create_Radius") +
-                profile.PlanetRadius.ToString("0") + RBUText.T("Setting_VanillaSubs") + profile.PlanetSubdivisions + ")");
-            listing.Label(RBUText.T("Create_Coverage") + profile.PlanetCoverage.ToStringPercent() +
-                RBUText.T("Create_FullSphere") + profile.SeaLevelShift.ToString("0") +
-                RBUText.T("Create_TerrainVariation") + profile.TerrainVariation.ToString("0") +
-                RBUText.T("Create_TerrainVariationSuffix"));
-            listing.Label(RBUText.T("Create_MapSize") + Find.GameInitData.mapSize + " x " + Find.GameInitData.mapSize +
-                RBUText.T("Create_PlanetDefault") + profile.MapSize + ")");
+                listing.Label(RBUText.T("Create_Biome",
+                    RBUBiomeDisplay.PreferenceOrDistribution(profile.BiomePreference, profile.BiomeDistribution)));
+            listing.Label(RBUText.T("Create_Temperature",
+                EnumLabel<OverallTemperature>(profile.TemperatureSetting), profile.TemperatureOffset));
+            listing.Label(RBUText.T("Create_Population", EnumLabel<OverallPopulation>(profile.Population)));
+            listing.Label(RBUText.T("Create_Landmarks", EnumLabel<LandmarkDensity>(profile.LandmarkDensity)));
+            listing.Label(RBUText.T("Create_Pollution", ShownPollution().ToStringPercent()));
+            listing.Label(RBUText.T("Create_PlanetSizeRow", profile.PlanetSizeClass,
+                profile.PlanetRadius.ToString("0"), profile.PlanetSubdivisions));
+            listing.Label(RBUText.T("Create_Coverage", profile.PlanetCoverage.ToStringPercent(),
+                profile.SeaLevelShift.ToString("0"), profile.TerrainVariation.ToString("0")));
+            listing.Label(RBUText.T("Create_MapSize", Find.GameInitData.mapSize,
+                Find.GameInitData.mapSize, profile.MapSize));
             if (moonProfile != null)
             {
-                listing.Label(RBUText.T("Create_MoonSize") + moonProfile.SizeClass + RBUText.T("Create_Radius") +
-                    moonProfile.Radius.ToString("0") + RBUText.T("Setting_VanillaSubs") + moonProfile.Subdivisions + ")");
-                listing.Label(RBUText.T("Create_MoonAtmosphere") + (moonProfile.Habitable ? RBUText.T("Create_Breathable") : RBUText.T("Create_VacuumShell")) +
-                    RBUText.T("Create_MoonBiome") + moonProfile.BiomePreference);
+                listing.Label(RBUText.T("Create_MoonSizeRow", moonProfile.SizeClass,
+                    moonProfile.Radius.ToString("0"), moonProfile.Subdivisions));
+                listing.Label(RBUText.T("Create_MoonAtmosphereBiome",
+                    moonProfile.Habitable ? RBUText.T("Create_Breathable") : RBUText.T("Create_VacuumShell"),
+                    RBUBiomeDisplay.Label(moonProfile.BiomePreference)));
             }
             listing.Gap();
             Text.Font = GameFont.Tiny;
@@ -486,8 +514,9 @@ namespace RimBoundUniverse.RBUUI
             Rect inner = rect.ContractedBy(10f);
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(inner.x, inner.y, inner.width - 230f, 28f),
-                "Factions on " + (moonProfile != null ? moonProfile.DisplayName :
-                                  profile != null ? profile.DisplayName : "this world"));
+                RBUText.T("Create_FactionsOn",
+                    moonProfile != null ? moonProfile.DisplayName :
+                    profile != null ? profile.DisplayName : RBUText.T("Create_ThisWorld")));
             Widgets.CheckboxLabeled(new Rect(inner.xMax - 220f, inner.y, 220f, 28f),
                 RBUText.T("Setup_ShowHidden"), ref showHiddenFactions);
             Text.Font = GameFont.Small;
@@ -518,7 +547,7 @@ namespace RimBoundUniverse.RBUUI
                 string instance = FactionInstanceNameIndex.NameFor(universeId, defs[i].defName);
                 string label = string.IsNullOrEmpty(instance)
                     ? defs[i].LabelCap
-                    : instance + "（" + defs[i].LabelCap + "）";
+                    : RBUText.T("Create_FactionInstanceName", instance, defs[i].LabelCap);
                 Widgets.Label(new Rect(cell.x + 36f, cell.y, cell.width - 40f, rowHeight - 2f), label);
             }
             if (absent != null)
@@ -539,7 +568,7 @@ namespace RimBoundUniverse.RBUUI
                     }
                     string label = def != null ? def.LabelCap : absent[i].DefName;
                     Widgets.Label(new Rect(cell.x + 36f, cell.y, cell.width - 40f, rowHeight - 2f),
-                        label + " " + RBUText.T("Create_FactionAbsent"));
+                        RBUText.T("Create_FactionAbsent", label));
                     GUI.color = Color.white;
                 }
             }
@@ -554,7 +583,7 @@ namespace RimBoundUniverse.RBUUI
         private string StarLabel()
         {
             RBUStarTypeData star = RBUTypeCatalog.PickStar(systemId);
-            return star != null && !string.IsNullOrEmpty(star.Label) ? star.Label : "undefined star";
+            return star != null && !string.IsNullOrEmpty(star.Label) ? star.Label : RBUText.T("Create_StarFallback");
         }
         private static string EnumLabel<T>(int ordinal) where T : struct
         {

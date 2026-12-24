@@ -20,6 +20,7 @@ namespace RimBoundUniverse.RBUHarmony
             AccessTools.Field(typeof(ScenPart_PermaGameCondition), "gameCondition");
 
         internal static IEnumerable<ScenPart> InjectedParts => Parts;
+        internal static bool HasInjectedParts => Parts.Count > 0;
 
         internal static void Begin()
         {

@@ -125,13 +125,8 @@ namespace RimBoundUniverse.RBUHarmony
             float factor;
             if (string.Equals(defName, "Orbit", StringComparison.Ordinal))
                 factor = PlanetSizeRules.VanillaOrbitRadius / PlanetSizeRules.VanillaRadius; // 1.3
-            else if (string.Equals(defName, "RBU_LowAtmosphere", StringComparison.Ordinal)) factor = 1.03f;
-            else if (string.Equals(defName, "RBU_MidAtmosphere", StringComparison.Ordinal)) factor = 1.075f;
-            else if (string.Equals(defName, "RBU_HighAtmosphere", StringComparison.Ordinal)) factor = 1.12f;
             else if (string.Equals(defName, "RBU_Atmosphere", StringComparison.Ordinal) ||
-                     string.Equals(defName, "RBU_MoonAtmosphere", StringComparison.Ordinal) ||
-                     string.Equals(defName, "RBU_MoonVacuum", StringComparison.Ordinal) ||
-                     string.Equals(defName, "RBU_VacuumShell", StringComparison.Ordinal)) factor = 1.03f;
+                     string.Equals(defName, "RBU_VacuumAtmosphere", StringComparison.Ordinal)) factor = 1.03f;
             else return;
             RadiusField.SetValue(__instance, RBUWorldGenContext.PlanetRadius * factor);
         }
@@ -174,6 +169,7 @@ namespace RimBoundUniverse.RBUHarmony
 
         private static void Postfix(WorldGenStep_Terrain __instance)
         {
+            if (!RBUWorldGenContext.Active) return;
             if (RainfallField == null) return;
             ModuleBase original = RainfallField.GetValue(__instance) as ModuleBase;
             if (original == null) return;
@@ -225,29 +221,33 @@ namespace RimBoundUniverse.RBUHarmony
     internal static class Patch_BiomeOverride
     {
         /// <summary>
-        /// v6.5: the WorldType now declares a biome pool per PlanetLayer. A
+        /// v7.35: the WorldType now declares a biome pool per PlanetLayer. A
         /// declared pool restricts that layer; an empty pool or no declaration
         /// means vanilla's own BiomeFrom result is kept. Within a pool the
-        /// seed-chosen mode decides whether the layout is vanilla argmax,
-        /// climate argmax (v6.4), per-tile hash or a low-amplitude hybrid.
+        /// seed-chosen mode decides the layout.
+        ///
+        /// L3 perf: run as a Prefix and replace the whole vanilla "score every
+        /// BiomeDef" loop when RBU has a usable pool, instead of scoring all
+        /// biomes and then re-scoring the pool in a Postfix.
         /// </summary>
-        private static void Postfix(ref BiomeDef __result, Tile ws, PlanetTile tile, PlanetLayer layer)
+        private static bool Prefix(ref BiomeDef __result, Tile ws, PlanetTile tile, PlanetLayer layer)
         {
-            if (!RBUWorldGenContext.Active) return;
+            if (!RBUWorldGenContext.Active) return true;
 
             if (RBUWorldGenContext.Vacuum && string.IsNullOrEmpty(RBUWorldGenContext.BiomePreference))
                 RBUWorldGenContext.BiomePreference = MoonSizeRules.VacuumBiome;
 
             string layerTag = RBU_BiomeDistribution.LayerTag(layer);
             RBUWorldTypeData worldType = RBUTypeCatalog.ResolveWorld(RBUWorldGenContext.WorldTypeDefName);
+            if (worldType == null) return true;
+            if (RBUWorldGenContext.BiomeMode == RBU_BiomeDistributionMode.VanillaPure) return true;
+            if (RBU_BiomePlanner.PoolFor(worldType, layerTag) == null) return true;
 
-            // v6.7: the decision now lives in RBU_BiomePlanner, shared with the
-            // dedicated WorldGenStep so Surface and non-Surface layers cannot
-            // drift into two implementations.
-            BiomeDef chosen = RBU_BiomePlanner.Choose(__result, ws, tile, layer, worldType, layerTag);
-            if (chosen != null) __result = chosen;
+            BiomeDef chosen = RBU_BiomePlanner.Choose(null, ws, tile, layer, worldType, layerTag);
+            if (chosen == null) return true;
+            __result = chosen;
+            return false;
         }
-
     }
 
     /// <summary>

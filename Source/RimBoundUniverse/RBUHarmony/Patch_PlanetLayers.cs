@@ -22,14 +22,12 @@ namespace RimBoundUniverse.RBUHarmony
     /// </summary>
     internal static class RBUAtmosphereLayerInjector
     {
-        internal const string MoonTag = "RBU_MoonAtmosphere";
-        internal const string MoonVacuumTag = "RBU_MoonVacuum";
-
         private static readonly List<ScenPart_PlanetLayer> Parts = new List<ScenPart_PlanetLayer>();
         private static readonly List<LayerConnection> SurfaceConnections = new List<LayerConnection>();
         private static readonly List<LayerConnection> OrbitConnections = new List<LayerConnection>();
 
         internal static IEnumerable<ScenPart_PlanetLayer> InjectedParts => Parts;
+        internal static bool HasInjectedParts => Parts.Count > 0;
 
         internal static void Begin()
         {
@@ -153,63 +151,9 @@ namespace RimBoundUniverse.RBUHarmony
                 // v6.2: the vacuum shell's PlanetLayerDef is named
                 // RBU_VacuumAtmosphere (see Main/Core/Defs/PlanetLayerDefs/
                 // RBU_PlanetLayers.xml), while its settings def kept the older
-                // RBU_VacuumShellSettings name. Mapping the wrong string here made
-                // Part() return null, so every vacuum world (Barren / LavaHell /
-                // Moon_Vacuum / Scarlands) silently lost its shell layer. The
-                // RBU_VacuumShell case stays as an alias for pre-5.6 saves and
-                // world types that still spell it the old way.
+                // RBU_VacuumShellSettings name.
                 case "RBU_VacuumAtmosphere": return "RBU_VacuumShellSettings";
-                case "RBU_VacuumShell": return "RBU_VacuumShellSettings";
-                case "RBU_MoonAtmosphere": return "RBU_MoonAtmosphereSettings";
-                case "RBU_MoonVacuum": return "RBU_MoonVacuumSettings";
-                case "RBU_LowAtmosphere": return "RBU_LowAtmosphereSettings";
-                case "RBU_MidAtmosphere": return "RBU_MidAtmosphereSettings";
-                case "RBU_HighAtmosphere": return "RBU_HighAtmosphereSettings";
                 default: return null;
-            }
-        }
-
-        /// <summary>
-        /// v3.8: Surface -> one moon shell -> Orbit. A vacuum moon uses a
-        /// space-like shell so the zoom chain still exists without pretending
-        /// the moon has breathable air.
-        /// </summary>
-        private static void BeginMoon()
-        {
-            bool vacuum = RBUWorldGenContext.Vacuum;
-            string tag = vacuum ? MoonVacuumTag : MoonTag;
-            string layerDef = vacuum ? "RBU_MoonVacuum" : "RBU_MoonAtmosphere";
-            string settingsDef = vacuum ? "RBU_MoonVacuumSettings" : "RBU_MoonAtmosphereSettings";
-
-            LayerConnection shellFromSurface = Connection(tag, LayerConnection.ZoomMode.ZoomOut);
-            LayerConnection surfaceFromShell = Connection("Surface", LayerConnection.ZoomMode.ZoomIn);
-            LayerConnection orbitFromShell = Connection("Orbit", LayerConnection.ZoomMode.ZoomOut);
-            LayerConnection shellFromOrbit = Connection(tag, LayerConnection.ZoomMode.ZoomIn);
-
-            ScenPart_PlanetLayer shell = Part(layerDef, tag, settingsDef, surfaceFromShell, orbitFromShell);
-            if (shell == null)
-            {
-                RBULog.Warning("RBU moon shell defs incomplete; layer injection skipped.");
-                Parts.Clear();
-                return;
-            }
-            Parts.Add(shell);
-
-            if (Find.Scenario == null) return;
-            foreach (ScenPart part in Find.Scenario.AllParts)
-            {
-                ScenPart_PlanetLayer layerPart = part as ScenPart_PlanetLayer;
-                if (layerPart == null) continue;
-                if (string.Equals(layerPart.tag, "Surface", StringComparison.Ordinal))
-                {
-                    layerPart.connections.Add(shellFromSurface);
-                    SurfaceConnections.Add(shellFromSurface);
-                }
-                else if (string.Equals(layerPart.tag, "Orbit", StringComparison.Ordinal))
-                {
-                    layerPart.connections.Add(shellFromOrbit);
-                    OrbitConnections.Add(shellFromOrbit);
-                }
             }
         }
 
@@ -279,6 +223,14 @@ namespace RimBoundUniverse.RBUHarmony
         {
             RBUAtmosphereLayerInjector.End();
         }
+
+        private static Exception Finalizer(Exception __exception)
+        {
+            // An exception inside CreateRequiredLayers skips Postfix; still
+            // remove the temporary scenario parts/connections.
+            RBUAtmosphereLayerInjector.End();
+            return __exception;
+        }
     }
 
     /// <summary>
@@ -290,13 +242,13 @@ namespace RimBoundUniverse.RBUHarmony
     {
         private static void Postfix(ref IEnumerable<ScenPart> __result)
         {
-            IEnumerable<ScenPart_PlanetLayer> injectedLayers = RBUAtmosphereLayerInjector.InjectedParts;
-            IEnumerable<ScenPart> injectedConditions = RBUWorldConditionInjector.InjectedParts;
-            bool hasLayers = injectedLayers != null && injectedLayers.Any();
-            bool hasConditions = injectedConditions != null && injectedConditions.Any();
+            bool hasLayers = RBUAtmosphereLayerInjector.HasInjectedParts;
+            bool hasConditions = RBUWorldConditionInjector.HasInjectedParts;
             if (!hasLayers && !hasConditions) return;
-            if (hasLayers) __result = __result.Concat(injectedLayers.Cast<ScenPart>());
-            if (hasConditions) __result = __result.Concat(injectedConditions);
+            List<ScenPart> combined = new List<ScenPart>(__result);
+            if (hasLayers) combined.AddRange(RBUAtmosphereLayerInjector.InjectedParts);
+            if (hasConditions) combined.AddRange(RBUWorldConditionInjector.InjectedParts);
+            __result = combined;
         }
     }
 }

@@ -4,5 +4,19 @@
     <li>/</li>
     <li IfModActive="ludeon.rimworld">Main/Core</li>
     <li IfModActive="ludeon.rimworld.odyssey">Main/Odyssey</li>
+    <li IfModActive="biomesteam.coreframework">Mods/biomesteam.coreframework</li>
+    <li IfModActive="sarg.alphabiomes">Mods/sarg.alphabiomes</li>
+    <li IfModActive="zylle.morevanillabiomes">Mods/zylle.morevanillabiomes</li>
+    <li IfModActive="zylle.waywardbiomes.core">Mods/zylle.waywardbiomes.core</li>
+    <li IfModActive="mrhydralisk.layeredatmosphereorbit">Mods/mrhydralisk.layeredatmosphereorbit</li>
+    <li IfModActive="7f.alienworlds">Mods/7f.alienworlds</li>
+    <li IfModActive="7f.alienworlds.toxicworld">Mods/7f.alienworlds/ToxicWorld</li>
+    <li IfModActive="7f.alienworlds.tidallylocked">Mods/7f.alienworlds/TidallyLocked</li>
+    <li IfModActive="7f.alienworlds.nightworld">Mods/7f.alienworlds/Nightworld</li>
+    <li IfModActive="7f.alienworlds.hellworld">Mods/7f.alienworlds/Hellworld</li>
+    <li IfModActive="7f.alienworlds.dreamworld">Mods/7f.alienworlds/Dreamworld</li>
+    <li IfModActive="7f.alienworlds.arcticworld">Mods/7f.alienworlds/ArcticWorld</li>
+    <li IfModActive="feb.alienworlds.gloomworld">Mods/7f.alienworlds/Gloomworld</li>
+    <li IfModActive="alt4s.gasgiant">Mods/7f.alienworlds/GasGiant</li>
   </v1.7>
 </loadFolders>

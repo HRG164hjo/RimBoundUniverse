@@ -34,10 +34,6 @@ namespace RimBoundUniverse.RBUTravel
         /// no longer rescans the whole map to read engines[0].</summary>
         public int EndTick;
 
-        /// <summary>
-
-        private bool checkedThisTick;
-
         public WorldComponent_RBUJumpChargeState(World world) : base(world)
         {
             Instance = this;
@@ -86,8 +82,7 @@ namespace RimBoundUniverse.RBUTravel
             List<Building_GravEngine> engines = RBUGravEngineSet.Collect(map);
             if (engines.Count < RBUGravshipJumpRules.InterstellarMinEngines)
             {
-                Abort(RBUText.T("Charge_Require") +
-                      RBUGravshipJumpRules.InterstellarMinEngines + RBUText.T("Gizmo_Engines"));
+                Abort(RBUText.T("Charge_Require", RBUGravshipJumpRules.InterstellarMinEngines));
                 return;
             }
             // Temporary cooldown: makes every engine show the vanilla/VGE
@@ -95,8 +90,7 @@ namespace RimBoundUniverse.RBUTravel
             EndTick = GenTicks.TicksGame + RequiredTicks;
             int until = EndTick;
             for (int i = 0; i < engines.Count; i++) engines[i].cooldownCompleteTick = until;
-            Messages.Message(RBUText.T("Charge_Charging") +
-                             RBUGravshipJumpRules.InterstellarChargeDays + RBUText.T("Charge_Days"),
+            Messages.Message(RBUText.T("Charge_Charging", RBUGravshipJumpRules.InterstellarChargeDays),
                              MessageTypeDefOf.NeutralEvent, false);
         }
 
@@ -201,14 +195,12 @@ namespace RimBoundUniverse.RBUTravel
         public override void WorldComponentTick()
         {
             base.WorldComponentTick();
-            checkedThisTick = false;
             if (State != RBUChargeState.Charging) return;
 
             if (ChargeTicks < RequiredTicks) ChargeTicks++;
 
-            if (GenTicks.TicksGame % 250 == 0 && !checkedThisTick)
+            if (GenTicks.TicksGame % 250 == 0)
             {
-                checkedThisTick = true;
                 Map map = Find.CurrentMap;
                 if (map == null)
                 {
@@ -218,8 +210,7 @@ namespace RimBoundUniverse.RBUTravel
                 List<Building_GravEngine> engines = RBUGravEngineSet.Collect(map);
                 if (engines.Count < RBUGravshipJumpRules.InterstellarMinEngines)
                 {
-                    Abort(RBUText.T("Charge_AbortFew") +
-                          RBUGravshipJumpRules.InterstellarMinEngines + RBUText.T("Charge_Few"));
+                    Abort(RBUText.T("Charge_AbortFew", RBUGravshipJumpRules.InterstellarMinEngines));
                     return;
                 }
                 for (int i = 0; i < engines.Count; i++)
@@ -235,7 +226,8 @@ namespace RimBoundUniverse.RBUTravel
                 // before the natural completion test, so an external system
                 // clearing the engine lock always ends in "ready", never in a
                 // "still charging" UI over ready engines.
-                if (TryCompleteFromEngineCooldown(engines)) return;            }
+                if (TryCompleteFromEngineCooldown(engines)) return;
+            }
 
             if (ChargeTicks >= RequiredTicks) Complete();
         }
@@ -262,8 +254,8 @@ namespace RimBoundUniverse.RBUTravel
                 RBUGravEngineSet.SetBaseCooldown(RBUGravEngineSet.Collect(map),
                     RBUGravshipJumpRules.ChargeFailureCooldownDays);
             }
-            Messages.Message(RBUText.T("Charge_Failed") + reason + RBUText.T("Charge_Recover") +
-                             RBUGravshipJumpRules.ChargeFailureCooldownDays + RBUText.T("Charge_Recover2"),
+            Messages.Message(RBUText.T("Charge_Failed", reason,
+                             RBUGravshipJumpRules.ChargeFailureCooldownDays),
                              MessageTypeDefOf.NegativeEvent, true);
             RBULog.Warning("[RBU] " + reason);
         }
@@ -292,7 +284,7 @@ namespace RimBoundUniverse.RBUTravel
             {
                 case RBUChargeState.Charging:
                     int left = Math.Max(0, RequiredTicks - ChargeTicks);
-                    return RBUText.T("Charge_Status") + (left / RBUGravshipJumpRules.TicksPerDay + 1) + RBUText.T("Charge_Left");
+                    return RBUText.T("Charge_Status", left / RBUGravshipJumpRules.TicksPerDay + 1);
                 case RBUChargeState.Ready:
                     return RBUText.T("Charge_ReadyShort");
                 case RBUChargeState.Cooldown:

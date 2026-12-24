@@ -6,6 +6,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <iconPath>planets/jungle</iconPath>
     <allowedBiomes>
       <li><def>ZWB_TangledHollows</def><weightRange>(2,3)</weightRange></li>
       <li><def>ZWB_TidewrackReef</def><weightRange>(2,3)</weightRange></li>

@@ -20,10 +20,6 @@ namespace RimBoundUniverse.RBUTravel
         private static bool reportedNotDrawn;
         private static Material cachedMaterial;
         private static Color cachedColor = Color.clear;
-        internal static bool Replaces(Capture capture)
-        {
-            return capture != null && capture.IsTerrainCapture;
-        }
         internal static void Begin(CellRect curtainBounds)
         {
             active = true;

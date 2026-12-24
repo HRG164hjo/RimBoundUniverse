@@ -5,76 +5,56 @@
   <RBU_Cavern_NoPod>运输舱无法从岩层下发射。请使用竖井。</RBU_Cavern_NoPod>
   <RBU_Cavern_NoRock>钻头未找到可穿透的岩层——地下图层缺失。</RBU_Cavern_NoRock>
   <RBU_Cavern_Up>钻头已穿透。竖井现已通往地表。</RBU_Cavern_Up>
-  <RBU_Charge_AbortFew>恒星际蓄力中止：剩余重力引擎少于 </RBU_Charge_AbortFew>
+  <RBU_Charge_AbortFew>恒星际蓄力中止：剩余重力引擎少于 {0} 台。</RBU_Charge_AbortFew>
   <RBU_Charge_AbortPower>恒星际蓄力中止：重力引擎断电。</RBU_Charge_AbortPower>
-  <RBU_Charge_Charging>RBU 恒星际引擎蓄力（</RBU_Charge_Charging>
+  <RBU_Charge_Charging>RBU 恒星际引擎蓄力（{0} 天）。</RBU_Charge_Charging>
   <RBU_Charge_Cooling>RBU 恒星际引擎冷却中</RBU_Charge_Cooling>
-  <RBU_Charge_Days> 天）。</RBU_Charge_Days>
-  <RBU_Charge_Failed>RBU 恒星际蓄力失败：</RBU_Charge_Failed>
-  <RBU_Charge_Few> 台重力引擎。</RBU_Charge_Few>
+  <RBU_Charge_Failed>RBU 恒星际蓄力失败：{0} 引擎需要 {1} 天恢复。</RBU_Charge_Failed>
   <RBU_Charge_Idle>RBU 恒星际引擎待机</RBU_Charge_Idle>
-  <RBU_Charge_Left> 天剩余</RBU_Charge_Left>
   <RBU_Charge_NoMap>开始恒星际蓄力时没有地图。</RBU_Charge_NoMap>
   <RBU_Charge_Ready>RBU 恒星际引擎已就绪。开始发射仪式即可跃迁。</RBU_Charge_Ready>
   <RBU_Charge_ReadyShort>RBU 恒星际引擎已就绪</RBU_Charge_ReadyShort>
-  <RBU_Charge_Recover> 引擎需要 </RBU_Charge_Recover>
-  <RBU_Charge_Recover2> 天恢复。</RBU_Charge_Recover2>
-  <RBU_Charge_Require>恒星际蓄力至少需要 </RBU_Charge_Require>
-  <RBU_Charge_Status>RBU 恒星际蓄力：</RBU_Charge_Status>
+  <RBU_Charge_Require>恒星际蓄力至少需要 {0} 台重力引擎。</RBU_Charge_Require>
+  <RBU_Charge_Status>RBU 恒星际蓄力：剩余 {0} 天</RBU_Charge_Status>
   <RBU_Charge_Unload>地图卸载中断了恒星际蓄力。</RBU_Charge_Unload>
   <RBU_Create_Advanced>高级设置</RBU_Create_Advanced>
   <RBU_Create_AllowedWorldTypes>允许的世界类型：</RBU_Create_AllowedWorldTypes>
   <RBU_Create_Back>返回</RBU_Create_Back>
-  <RBU_Create_Biome>生物群系分布：</RBU_Create_Biome>
+  <RBU_Create_Biome>生物群系分布：{0}</RBU_Create_Biome>
   <RBU_Create_Breathable>单层可呼吸大气壳</RBU_Create_Breathable>
-  <RBU_Create_Centred>已居中于（</RBU_Create_Centred>
-  <RBU_Create_Conditions>条件：</RBU_Create_Conditions>
-  <RBU_Create_Coverage>覆盖率：</RBU_Create_Coverage>
-  <RBU_Create_Dark>（黑暗）</RBU_Create_Dark>
-  <RBU_Create_FixedMoon>固定卫星概率：</RBU_Create_FixedMoon>
-  <RBU_Create_FixedPlanet>固定行星概率：</RBU_Create_FixedPlanet>
-  <RBU_Create_FullSphere>（完整球体）；海平面 </RBU_Create_FullSphere>
+  <RBU_Create_Centred>已居中于（{0}, {1}）</RBU_Create_Centred>
+  <RBU_Create_Conditions>条件：{0}</RBU_Create_Conditions>
+  <RBU_Create_Coverage>覆盖率：{0}（完整球体）；海平面 {1} 米，地形起伏 {2} 米</RBU_Create_Coverage>
+  <RBU_Create_FixedMoon>固定卫星概率：{0}</RBU_Create_FixedMoon>
+  <RBU_Create_FixedPlanet>固定行星概率：{0}</RBU_Create_FixedPlanet>
   <RBU_Create_Generate>生成</RBU_Create_Generate>
   <RBU_Create_Hint>点击星图上的行星/卫星可检视它。窗口背后的地球仪是上次加载的世界，并非所选行星的预览。</RBU_Create_Hint>
   <RBU_Create_InvalidCoord>坐标无效。请输入整数 x 与 y。</RBU_Create_InvalidCoord>
   <RBU_Create_Jump>跳转</RBU_Create_Jump>
   <RBU_Create_JumpHint>跳转至坐标：</RBU_Create_JumpHint>
   <RBU_Create_Landmarks>地标：</RBU_Create_Landmarks>
-  <RBU_Create_Light>光照：</RBU_Create_Light>
-  <RBU_Create_MapSize>地图大小：</RBU_Create_MapSize>
-  <RBU_Create_MoonAtmosphere>卫星大气：</RBU_Create_MoonAtmosphere>
-  <RBU_Create_MoonSize>卫星大小：</RBU_Create_MoonSize>
+  <RBU_Create_Light>光照：{0}</RBU_Create_Light>
+  <RBU_Create_MapSize>地图大小：{0} x {1}（行星默认 {2}）</RBU_Create_MapSize>
+  <RBU_Create_MoonAtmosphere>卫星大气：{0}</RBU_Create_MoonAtmosphere>
   <RBU_Create_Next>下一步</RBU_Create_Next>
   <RBU_Create_NoFactions>（未配置派系）</RBU_Create_NoFactions>
   <RBU_Create_NoPlanet>无行星</RBU_Create_NoPlanet>
   <RBU_Create_NoPlanetSelected>未选择行星。</RBU_Create_NoPlanetSelected>
-  <RBU_Create_PlanetSize>行星大小：</RBU_Create_PlanetSize>
-  <RBU_Create_Pollution>污染：</RBU_Create_Pollution>
-  <RBU_Create_Population>人口密度：</RBU_Create_Population>
-  <RBU_Create_Radius>（半径 </RBU_Create_Radius>
-  <RBU_Create_RainShift>降雨偏移：</RBU_Create_RainShift>
-  <RBU_Create_Rainfall>降雨：</RBU_Create_Rainfall>
+  <RBU_Create_Pollution>污染：{0}</RBU_Create_Pollution>
+  <RBU_Create_Population>人口密度：{0}</RBU_Create_Population>
+  <RBU_Create_RainShift>降雨偏移：{0}</RBU_Create_RainShift>
+  <RBU_Create_Rainfall>降雨：{0}</RBU_Create_Rainfall>
   <RBU_Create_Random>随机星系</RBU_Create_Random>
-  <RBU_Create_Selected>已选择：</RBU_Create_Selected>
-  <RBU_Create_StarSystem>恒星系：</RBU_Create_StarSystem>
-  <RBU_Create_StarType>恒星类型：</RBU_Create_StarType>
+  <RBU_Create_StarSystem>恒星系：{0}（{1}, {2}）   恒星={3}</RBU_Create_StarSystem>
+  <RBU_Create_StarType>恒星类型：{0}</RBU_Create_StarType>
   <RBU_Create_StarUndefined>恒星类型：未定义类别</RBU_Create_StarUndefined>
-  <RBU_Create_TempShift>温度偏移：</RBU_Create_TempShift>
-  <RBU_Create_Temperature>温度：</RBU_Create_Temperature>
+  <RBU_Create_TempShift>温度偏移：{0}</RBU_Create_TempShift>
+  <RBU_Create_Temperature>温度：{0}（偏移 {1}C）</RBU_Create_Temperature>
   <RBU_Create_Title>创建世界</RBU_Create_Title>
   <RBU_Create_UndefinedClass>未定义类别</RBU_Create_UndefinedClass>
   <RBU_Create_Unknown>未知</RBU_Create_Unknown>
   <RBU_Create_VacuumShell>单层真空壳</RBU_Create_VacuumShell>
-  <RBU_Create_WorldClass>世界类别：</RBU_Create_WorldClass>
-  <RBU_Create_ClassInline>   类别=</RBU_Create_ClassInline>
-  <RBU_Create_MoonsInline>   卫星=</RBU_Create_MoonsInline>
-  <RBU_Create_StarInline>   恒星=</RBU_Create_StarInline>
-  <RBU_Create_TempOffsetInline>（偏移 </RBU_Create_TempOffsetInline>
-  <RBU_Create_TempOffsetSuffix>C）</RBU_Create_TempOffsetSuffix>
-  <RBU_Create_TerrainVariation> 米，地形起伏 </RBU_Create_TerrainVariation>
-  <RBU_Create_TerrainVariationSuffix> 米</RBU_Create_TerrainVariationSuffix>
-  <RBU_Create_PlanetDefault>（行星默认 </RBU_Create_PlanetDefault>
-  <RBU_Create_MoonBiome>   生物群系：</RBU_Create_MoonBiome>
+  <RBU_Create_WorldClass>世界类别：{0}</RBU_Create_WorldClass>
   <RBU_Create_Previous>上一个</RBU_Create_Previous>
   <RBU_Create_StarFallback>恒星</RBU_Create_StarFallback>
   <RBU_Create_PlanetLayers>星球层级</RBU_Create_PlanetLayers>
@@ -89,16 +69,10 @@
   <RBU_PlanetClass_VacuumMoon>真空卫星</RBU_PlanetClass_VacuumMoon>
   <RBU_Create_ZoomIn>放大至星系</RBU_Create_ZoomIn>
   <RBU_Create_ZoomOut>缩小至宇宙</RBU_Create_ZoomOut>
-  <RBU_Dlg_IS1>蓄力至少需要 4 台重力引擎与 </RBU_Dlg_IS1>
-  <RBU_Dlg_IS2> 个游戏日。中断将导致 </RBU_Dlg_IS2>
-  <RBU_Dlg_IS3> 天冷却。发射时将消耗全部燃料。是否继续？</RBU_Dlg_IS3>
   <RBU_Dlg_Interstellar>确认恒星际跃迁</RBU_Dlg_Interstellar>
   <RBU_Dlg_Planetary>确认行星际跃迁</RBU_Dlg_Planetary>
-  <RBU_Dlg_Planetary1>本次跃迁至少需要 2 台重力引擎。将消耗全部燃料，并使每台引擎进入 </RBU_Dlg_Planetary1>
-  <RBU_Dlg_Planetary2> 天冷却（散热片削减前）。是否继续？</RBU_Dlg_Planetary2>
   <RBU_Gizmo_Charging>逆重引擎蓄力中</RBU_Gizmo_Charging>
   <RBU_Gizmo_Cooling>重力引擎仍在冷却。</RBU_Gizmo_Cooling>
-  <RBU_Gizmo_Engines> 台重力引擎。</RBU_Gizmo_Engines>
   <RBU_Gizmo_InterstellarDesc>先为引擎蓄力，再跃迁至另一恒星系。将消耗全部燃料。</RBU_Gizmo_InterstellarDesc>
   <RBU_Gizmo_InterstellarLabel>RBU 恒星际跃迁</RBU_Gizmo_InterstellarLabel>
   <RBU_Gizmo_Locked>重力引擎被远程锁定。</RBU_Gizmo_Locked>
@@ -106,11 +80,9 @@
   <RBU_Gizmo_NeedInterstellar>尚未研究 RBU_InterstellarGravJump。</RBU_Gizmo_NeedInterstellar>
   <RBU_Gizmo_PlanetaryDesc>跃迁至本星系内的另一颗行星或卫星。将消耗全部燃料。</RBU_Gizmo_PlanetaryDesc>
   <RBU_Gizmo_PlanetaryLabel>RBU 行星际跃迁</RBU_Gizmo_PlanetaryLabel>
-  <RBU_Gizmo_Require>需要 </RBU_Gizmo_Require>
-  <RBU_Layer_Colon>：</RBU_Layer_Colon>
-  <RBU_Layer_Suffix> 图层（</RBU_Layer_Suffix>
-  <RBU_Layer_Switch>切换至</RBU_Layer_Switch>
-  <RBU_Layer_View>查看</RBU_Layer_View>
+  <RBU_Gizmo_Require>需要 {0} 台重力引擎。</RBU_Gizmo_Require>
+  <RBU_Layer_Switch>切换至{0}图层（{1}）。</RBU_Layer_Switch>
+  <RBU_Layer_View>查看{0}图层（{1}）</RBU_Layer_View>
   <RBU_Layer_Higher>更高</RBU_Layer_Higher>
   <RBU_Layer_Lower>更低</RBU_Layer_Lower>
   <RBU_Map_Begin>开始跃迁仪式</RBU_Map_Begin>
@@ -122,96 +94,77 @@
   <RBU_Map_PlanetaryMismatch>行星际跃迁的目的地必须位于当前恒星系。</RBU_Map_PlanetaryMismatch>
   <RBU_Map_TitleInterstellar>选择恒星际跃迁目的地</RBU_Map_TitleInterstellar>
   <RBU_Map_TitlePlanetary>选择行星际跃迁目的地</RBU_Map_TitlePlanetary>
-  <RBU_Map_Universe>宇宙：</RBU_Map_Universe>
+  <RBU_Map_Universe>宇宙：{0}</RBU_Map_Universe>
   <RBU_Map_Warning>警告：跃迁将消耗全部燃料，并使引擎进入长时间冷却。</RBU_Map_Warning>
-  <RBU_Msg_Abort>RBU 跃迁已中止：</RBU_Msg_Abort>
+  <RBU_Msg_Abort>RBU 跃迁已中止：{0}</RBU_Msg_Abort>
   <RBU_Msg_FailedStart>RBU 跃迁启动失败，请查看 Player.log。</RBU_Msg_FailedStart>
   <RBU_Msg_NoConsole>未找到已连接的驾驶台。</RBU_Msg_NoConsole>
   <RBU_Msg_NoRitual>重力船发射仪式不可用。</RBU_Msg_NoRitual>
   <RBU_Msg_SelectEngine>请先选择地图上的一台重力引擎。</RBU_Msg_SelectEngine>
   <RBU_Rule_AllFull>所有重力引擎必须满油。</RBU_Rule_AllFull>
   <RBU_Rule_NoEngine>此地图上没有重力引擎。</RBU_Rule_NoEngine>
-  <RBU_Rule_Require>至少需要 </RBU_Rule_Require>
+  <RBU_Rule_Require>至少需要 {0} 台重力引擎。</RBU_Rule_Require>
   <RBU_Rule_TooMuchShort>燃料总量必须大于重力船格数。</RBU_Rule_TooMuchShort>
-  <RBU_Setting_About>，约 </RBU_Setting_About>
-  <RBU_Setting_Days1560> 天（15-60）</RBU_Setting_Days1560>
-  <RBU_Setting_Days30120> 天（30-120）</RBU_Setting_Days30120>
-  <RBU_Setting_Days530> 天（5-30）</RBU_Setting_Days530>
-  <RBU_Setting_FailureCooldown>蓄力中断冷却：</RBU_Setting_FailureCooldown>
+  <RBU_Setting_FailureCooldown>蓄力中断冷却：{0} 天（15-60）</RBU_Setting_FailureCooldown>
   <RBU_Setting_GravshipJumps>重力船跃迁</RBU_Setting_GravshipJumps>
   <RBU_Setting_HeatsinkNote>RBU 写入基础值后，Vanilla Gravship Expanded 的散热片会进一步缩短这些冷却时间。</RBU_Setting_HeatsinkNote>
-  <RBU_Setting_IPCooldown>行星际冷却：</RBU_Setting_IPCooldown>
-  <RBU_Setting_ISCharge>恒星际蓄力：</RBU_Setting_ISCharge>
-  <RBU_Setting_ISCooldown>恒星际冷却：</RBU_Setting_ISCooldown>
+  <RBU_Setting_IPCooldown>行星际冷却：{0} 天（5-30）</RBU_Setting_IPCooldown>
+  <RBU_Setting_ISCharge>恒星际蓄力：{0} 天（5-30）</RBU_Setting_ISCharge>
+  <RBU_Setting_ISCooldown>恒星际冷却：{0} 天（30-120）</RBU_Setting_ISCooldown>
   <RBU_Setting_JumpIntro>基础时长（天）。跃迁燃料规则：所有引擎满油且燃料总量大于船体格数；每次跃迁消耗全部燃料。</RBU_Setting_JumpIntro>
   <RBU_Setting_MapScaleLabel>星图比例（每格对应的坐标数）：</RBU_Setting_MapScaleLabel>
-  <RBU_Setting_Max>，最大 </RBU_Setting_Max>
-  <RBU_Setting_Min>最小 </RBU_Setting_Min>
-  <RBU_Setting_PlanetApply>仅影响此后编目的行星；已有行星保留</RBU_Setting_PlanetApply>
-  <RBU_Setting_PlanetKeep>其目录文件和存档中存储的大小。</RBU_Setting_PlanetKeep>
+  <RBU_Setting_PlanetApply>仅影响此后编目的行星；已有行星保留其目录文件和存档中存储的大小。</RBU_Setting_PlanetApply>
   <RBU_Setting_PlanetSize>行星大小</RBU_Setting_PlanetSize>
   <RBU_Setting_PlanetBaselineText>原版基准：地表半径 100 / 细分 10（100% 覆盖约 590,490 格）；轨道层半径 130 / 细分 5。</RBU_Setting_PlanetBaselineText>
   <RBU_Setting_MapScaleLocal>局部（1）</RBU_Setting_MapScaleLocal>
   <RBU_Setting_MapScaleSector>星区（18，默认）</RBU_Setting_MapScaleSector>
   <RBU_Setting_MapScaleGalaxy>星系（64）</RBU_Setting_MapScaleGalaxy>
   <RBU_Setting_MapScaleNewUniversesOnly>此项仅影响新建宇宙；已有宇宙沿用其创建时保存的值。</RBU_Setting_MapScaleNewUniversesOnly>
-  <RBU_Setting_StarDensity>恒星密度：</RBU_Setting_StarDensity>
-  <RBU_Create_FactionAbsent>（未在本星球定居）</RBU_Create_FactionAbsent>
-  <RBU_Setting_FactionAbsence>派系缺席陡度：</RBU_Setting_FactionAbsence>
+  <RBU_Setting_StarDensity>恒星密度：{0}%（每个底层坐标的出现概率，Starbound 风格；仅新宇宙生效）。</RBU_Setting_StarDensity>
+  <RBU_Create_FactionAbsent>{0}（未在本星球定居）</RBU_Create_FactionAbsent>
+  <RBU_Setting_FactionAbsence>派系缺席陡度：{0}</RBU_Setting_FactionAbsence>
   <RBU_Setting_RespectRequiredFactions>遵循 requiredCountAtGameStart</RBU_Setting_RespectRequiredFactions>
   <RBU_Setting_RespectRequiredFactionsDesc>开启后，声明了 requiredCountAtGameStart 的派系会在每颗符合条件的星球上强制出现，且不受科技等级限制。关闭时按科技等级正常筛选。</RBU_Setting_RespectRequiredFactionsDesc>
   <RBU_Setting_RespectRequiredFactionsHint>默认关闭。原版提示禁用这些派系会减少任务数量，实际影响仅为相关事件变少；关闭可让科技等级筛选（如 Spacer 专属星球）保持权威。仅影响此后新生成的星球。</RBU_Setting_RespectRequiredFactionsHint>
-  <RBU_Setting_StarDensitySuffix>%（每个底层坐标的出现概率，Starbound 风格；仅新宇宙生效）。</RBU_Setting_StarDensitySuffix>
   <RBU_Setting_TierHeaderMoon>卫星尺寸</RBU_Setting_TierHeaderMoon>
   <RBU_Setting_TierHeaderPlanet>行星尺寸</RBU_Setting_TierHeaderPlanet>
   <RBU_Setting_SizeFromDefs>以下尺寸由 RBU_CelestialObjectSizeDef 定义，如需调整请修改该 XML（改动仅影响此后新生成的星球）。</RBU_Setting_SizeFromDefs>
   <RBU_Setting_SizeNoDefs>（未找到适用于该类型的尺寸定义，将回退至原版参数：半径 100 / 细分 10）</RBU_Setting_SizeNoDefs>
-  <RBU_Setting_SizeSubs>，细分 </RBU_Setting_SizeSubs>
-  <RBU_Setting_SizeApprox>，约 </RBU_Setting_SizeApprox>
-  <RBU_Setting_SizeWeight>，权重 </RBU_Setting_SizeWeight>
   <RBU_Setting_UniverseSize>宇宙大小（各轴半径）：</RBU_Setting_UniverseSize>
-  <RBU_Setting_UniverseSizeHint>。仅应用于新建宇宙；已有宇宙保留其存储大小。</RBU_Setting_UniverseSizeHint>
   <RBU_Setting_UniverseStarMap>宇宙星图</RBU_Setting_UniverseStarMap>
   <RBU_Setting_VanillaHint>未修改的 RimWorld 1.7 地表尺寸。</RBU_Setting_VanillaHint>
-  <RBU_Setting_VanillaPrefix>原版 - 半径 </RBU_Setting_VanillaPrefix>
-  <RBU_Setting_VanillaSubs>，细分 </RBU_Setting_VanillaSubs>
-  <RBU_Setup_CoordLimit>坐标上限：</RBU_Setup_CoordLimit>
+  <RBU_Setup_CoordLimit>坐标上限：{0}</RBU_Setup_CoordLimit>
   <RBU_Setup_CreateFail>无法创建宇宙文件。</RBU_Setup_CreateFail>
   <RBU_Setup_CreateNew>创建新宇宙</RBU_Setup_CreateNew>
-  <RBU_Setup_Created>创建时间：</RBU_Setup_Created>
+  <RBU_Setup_Created>创建时间：{0}</RBU_Setup_Created>
   <RBU_Setup_Detail>宇宙详情</RBU_Setup_Detail>
   <RBU_Setup_Empty>（空）</RBU_Setup_Empty>
   <RBU_Setup_Existing>已有宇宙：</RBU_Setup_Existing>
   <RBU_Setup_PlayerActivity>玩家派系活动</RBU_Setup_PlayerActivity>
   <RBU_Setup_PlayerActivityNone>本宇宙还没有任何存档。</RBU_Setup_PlayerActivityNone>
   <RBU_Setup_PlayerActivityRow>{0}</RBU_Setup_PlayerActivityRow>
-  <RBU_Setup_PlayerActivityCurrent>（当前所在）</RBU_Setup_PlayerActivityCurrent>
-  <RBU_Setup_FactionCount>派系：</RBU_Setup_FactionCount>
+  <RBU_Setup_FactionCount>派系：{0}</RBU_Setup_FactionCount>
   <RBU_Setup_Factions>派系检视</RBU_Setup_Factions>
   <RBU_Setup_Hidden>隐藏派系：</RBU_Setup_Hidden>
-  <RBU_Setup_Id>ID：</RBU_Setup_Id>
-  <RBU_Setup_Known>已知星系：</RBU_Setup_Known>
+  <RBU_Setup_Id>ID：{0}</RBU_Setup_Id>
+  <RBU_Setup_Known>已知星系：{0}</RBU_Setup_Known>
   <RBU_Setup_Legacy>（旧版/未设置）</RBU_Setup_Legacy>
-  <RBU_Setup_MapScale>星图比例：</RBU_Setup_MapScale>
+  <RBU_Setup_MapScale>星图比例：{0}</RBU_Setup_MapScale>
   <RBU_Setup_None>（无）</RBU_Setup_None>
   <RBU_Setup_Seed>宇宙种子</RBU_Setup_Seed>
-  <RBU_Setup_SeedLabel>种子：</RBU_Setup_SeedLabel>
+  <RBU_Setup_SeedLabel>种子：{0}</RBU_Setup_SeedLabel>
   <RBU_Setup_SelectFirst>请先选择一个已有宇宙。</RBU_Setup_SelectFirst>
   <RBU_Setup_SelectOrCreate>请选择一个已有宇宙，或在上方创建新宇宙。</RBU_Setup_SelectOrCreate>
   <RBU_Setup_Selection>宇宙选择</RBU_Setup_Selection>
   <RBU_Setup_ShowHidden>显示隐藏派系</RBU_Setup_ShowHidden>
   <RBU_Setup_Title>RBU 宇宙设置</RBU_Setup_Title>
-  <RBU_Setup_Visited>已访问行星：</RBU_Setup_Visited>
-  <RBU_Tab_CannotSwitch>无法切换：</RBU_Tab_CannotSwitch>
-  <RBU_Tab_Current>[当前] </RBU_Tab_Current>
-  <RBU_Tab_Layers>行星图层（</RBU_Tab_Layers>
+  <RBU_Setup_Visited>已访问行星：{0}</RBU_Setup_Visited>
+  <RBU_Tab_CannotSwitch>无法切换：{0}</RBU_Tab_CannotSwitch>
+  <RBU_Tab_Layers>行星图层（{0}）</RBU_Tab_Layers>
   <RBU_Tab_NoAnchor>当前存档中没有 RBU 宇宙锚点。</RBU_Tab_NoAnchor>
   <RBU_Tab_NoLayers>此世界未注册行星图层。</RBU_Tab_NoLayers>
   <RBU_Tab_NotSelectable>不可选择</RBU_Tab_NotSelectable>
-  <RBU_Tab_Planet>   行星：</RBU_Tab_Planet>
-  <RBU_Tab_Switched>已切换至 </RBU_Tab_Switched>
-  <RBU_Tab_System>星系：</RBU_Tab_System>
-  <RBU_Tab_Tiles> 格</RBU_Tab_Tiles>
+  <RBU_Tab_Switched>已切换至 {0}</RBU_Tab_Switched>
   <RBU_Tab_Tip>提示：外层也可通过缩放切换（选项 &gt; 缩放切换图层）。洞穴层没有缩放链接——请先建造钻头，再建造竖井并步行进入。</RBU_Tab_Tip>
   <RBU_Tab_Title>RimBound Universe</RBU_Tab_Title>
   <RBU_Primary_IsPrimary>主要重力引擎</RBU_Primary_IsPrimary>
@@ -219,16 +172,16 @@
   <RBU_Primary_CurrentDesc>本引擎是当前地图的主要重力引擎。</RBU_Primary_CurrentDesc>
   <RBU_Primary_SetDesc>将本引擎提升为主要引擎。设施会重新连接，并同步 VGE 追踪器。</RBU_Primary_SetDesc>
   <RBU_Primary_CurrentReason>已经是主要重力引擎</RBU_Primary_CurrentReason>
-  <RBU_Primary_Inspect>主要重力引擎：</RBU_Primary_Inspect>
+  <RBU_Primary_Inspect>主要重力引擎：{0}</RBU_Primary_Inspect>
   <RBU_Primary_Yes>是</RBU_Primary_Yes>
   <RBU_Primary_No>否</RBU_Primary_No>
-  <RBU_Primary_SetMessage>已将主要重力引擎设为</RBU_Primary_SetMessage>
+  <RBU_Primary_SetMessage>已将主要重力引擎设为 {0}</RBU_Primary_SetMessage>
   <RBU_Dev_MultiEngineHintTitle>RBU 多引擎限制</RBU_Dev_MultiEngineHintTitle>
   <RBU_Dev_MultiEngineHintText>在完成 RBU_AdvancedGravJump 研究之前，VGE 会阻止放置第二台重力引擎。RBU 兼容补丁在此期间有意保持未激活；这是预期行为，不是补丁失效。</RBU_Dev_MultiEngineHintText>
-  <RBU_Dev_AdvancedResearch>高级重力跃迁研究</RBU_Dev_AdvancedResearch>
-  <RBU_Dev_InterstellarResearch>恒星际重力跃迁研究</RBU_Dev_InterstellarResearch>
+  <RBU_Dev_AdvancedResearch>高级重力跃迁研究：{0}</RBU_Dev_AdvancedResearch>
+  <RBU_Dev_InterstellarResearch>恒星际重力跃迁研究：{0}</RBU_Dev_InterstellarResearch>
   <RBU_Dev_MultiEngineHintFooter>可在开发者模式下完成研究，再测试多引擎放置与跃迁流程。</RBU_Dev_MultiEngineHintFooter>
-  <RBU_Map_SelectedTarget>已选择目标：</RBU_Map_SelectedTarget>
+  <RBU_Map_SelectedTarget>已选择目标：{0}</RBU_Map_SelectedTarget>
   <RBU_Map_PickStar>点击恒星以选择星系</RBU_Map_PickStar>
   <RBU_Map_PickStarHint>请先先在宇宙星图上点击一颗恒星。</RBU_Map_PickStarHint>
   <RBU_Map_BackToUniverse>返回宇宙星图</RBU_Map_BackToUniverse>
@@ -246,4 +199,39 @@
 关闭时（默认），地图尺寸由当前星球/卫星的尺寸定义决定，小型卫星的地图会明显小于巨型星球。</RBU_Setting_ClassicMapSizeDesc>
   <RBU_Setting_ClassicMapSizeOn>当前：经典模式 — 使用原版地图尺寸选择。</RBU_Setting_ClassicMapSizeOn>
   <RBU_Setting_ClassicMapSizeOff>当前：跟随天体尺寸 — 由 RBU_CelestialObjectSizeDef 的 mapSize 决定。</RBU_Setting_ClassicMapSizeOff>
+  <RBU_Create_MapScaleDown>星图 -</RBU_Create_MapScaleDown>
+  <RBU_Create_MapScaleUp>星图 +</RBU_Create_MapScaleUp>
+  <RBU_Create_UniverseFocused>宇宙星图 - 聚焦：{0}（{1}, {2}）</RBU_Create_UniverseFocused>
+  <RBU_Create_StarCoords>{0}（{1}, {2}）</RBU_Create_StarCoords>
+  <RBU_Create_FactionsOn>{0}上的派系</RBU_Create_FactionsOn>
+  <RBU_Create_ThisWorld>当前世界</RBU_Create_ThisWorld>
+  <RBU_Create_FactionInstanceName>{0}（{1}）</RBU_Create_FactionInstanceName>
+  <RBU_Create_LightDark>光照：{0}（黑暗）</RBU_Create_LightDark>
+  <RBU_Create_MoonAtmosphereBiome>卫星大气：{0}   生物群系：{1}</RBU_Create_MoonAtmosphereBiome>
+  <RBU_Create_CoverageShort>覆盖率：{0}</RBU_Create_CoverageShort>
+  <RBU_Create_PlanetSizeRow>行星大小：{0}（半径 {1}，细分 {2}）</RBU_Create_PlanetSizeRow>
+  <RBU_Create_MoonSizeRow>卫星大小：{0}（半径 {1}，细分 {2}）</RBU_Create_MoonSizeRow>
+  <RBU_Create_SelectedSummary>已选择：{0}   类别={1}   卫星={2}</RBU_Create_SelectedSummary>
+  <RBU_Dlg_InterstellarText>蓄力至少需要 {0} 台重力引擎与 {1} 个游戏日。中断将导致 {2} 天冷却。发射时将消耗全部燃料。是否继续？</RBU_Dlg_InterstellarText>
+  <RBU_Dlg_PlanetaryText>本次跃迁至少需要 {0} 台重力引擎。将消耗全部燃料，并使每台引擎进入 {1} 天冷却（散热片削减前）。是否继续？</RBU_Dlg_PlanetaryText>
+  <RBU_Gizmo_ChargingLeft>逆重引擎蓄力中（剩余 {0} 天）</RBU_Gizmo_ChargingLeft>
+  <RBU_Vge_FuelConsumeFailed>VGE 燃料消耗失败（{0}）：{1}</RBU_Vge_FuelConsumeFailed>
+  <RBU_Setting_UniverseSizeRange>最小 {0}，最大 {1}。仅应用于新建宇宙；已有宇宙保留其存储大小。</RBU_Setting_UniverseSizeRange>
+  <RBU_Setting_VanillaSize>原版 - 半径 {0}，细分 {1}，约 {2} 格</RBU_Setting_VanillaSize>
+  <RBU_Setting_SizeRow>{0}：r={1}，细分 {2}，约 {3}，权重 {4}</RBU_Setting_SizeRow>
+  <RBU_Setup_StarDensity>恒星密度：{0}</RBU_Setup_StarDensity>
+  <RBU_Setup_PlayerActivityRowCurrent>{0}（当前所在）</RBU_Setup_PlayerActivityRowCurrent>
+  <RBU_Tab_SystemPlanet>星系：{0}   行星：{1}</RBU_Tab_SystemPlanet>
+  <RBU_Tab_SystemMap>当前星系：{0}</RBU_Tab_SystemMap>
+  <RBU_Tab_LayerTag>{0}（{1}）</RBU_Tab_LayerTag>
+  <RBU_Tab_LayerRow>{0}  {1} 格</RBU_Tab_LayerRow>
+  <RBU_Tab_LayerRowCurrent>[当前] {0}  {1} 格</RBU_Tab_LayerRowCurrent>
+  <RBU_Tab_LayerRowBlocked>{0}  {1} 格  - {2}</RBU_Tab_LayerRowBlocked>
+  <RBU_Dev_ResearchDone>已完成</RBU_Dev_ResearchDone>
+  <RBU_Dev_ResearchPending>0 / 未完成</RBU_Dev_ResearchPending>
+  <RBU_Setup_TimeDifferential>时间差分</RBU_Setup_TimeDifferential>
+  <RBU_Setup_TimeDifferentialDesc>为宇宙引入更多随机因素，即使是相同种子的宇宙也会获得不同的面貌</RBU_Setup_TimeDifferentialDesc>
+  <RBU_Setup_OverwriteSeedConfirm>这个宇宙使用的种子与已有宇宙相同，继续创建将覆盖已有宇宙，是否确认继续？</RBU_Setup_OverwriteSeedConfirm>
+  <RBU_Setup_OverwriteSeedTitle>覆盖已有宇宙</RBU_Setup_OverwriteSeedTitle>
+  <RBU_Setup_ClearFail>无法清空已有宇宙文件夹。</RBU_Setup_ClearFail>
 </LanguageData>

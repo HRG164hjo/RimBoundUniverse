@@ -462,7 +462,8 @@ namespace RimBoundUniverse.RBUCore
             RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(worldTypeDefName);
             string primary = !string.IsNullOrEmpty(preference) ? preference : FallbackBiome(0);
 
-            if (world == null || world.AllowedBiomes.Count == 0)
+            List<RBUWeightedDef> pool = RBUTypeCatalog.AllowedBiomesForLayer(world, "Surface");
+            if (world == null || pool == null || pool.Count == 0)
             {
                 primaryPercent = 100;
                 return primary + " 100%";
@@ -471,9 +472,9 @@ namespace RimBoundUniverse.RBUCore
             // Gather allowed, positive-weight entries; banned ones are excluded.
             List<RBUWeightedDef> allowed = new List<RBUWeightedDef>();
             string scope = "BIOME:" + (world.DefName ?? string.Empty) + ":Surface";
-            for (int i = 0; i < world.AllowedBiomes.Count; i++)
+            for (int i = 0; i < pool.Count; i++)
             {
-                RBUWeightedDef entry = world.AllowedBiomes[i];
+                RBUWeightedDef entry = pool[i];
                 if (entry == null || string.IsNullOrEmpty(entry.DefName) || !entry.CanHaveWeight) continue;
                 if (world.BannedBiomes.Contains(entry.DefName)) continue;
                 allowed.Add(entry);
@@ -524,7 +525,7 @@ namespace RimBoundUniverse.RBUCore
             List<string> parts = new List<string>();
             for (int i = 0; i < allowed.Count; i++)
                 if (percents[i] > 0) parts.Add(allowed[i].DefName + " " + percents[i] + "%");
-            return string.Join(", ", parts.ToArray());
+            return string.Join(", ", parts);
         }
     }
 }

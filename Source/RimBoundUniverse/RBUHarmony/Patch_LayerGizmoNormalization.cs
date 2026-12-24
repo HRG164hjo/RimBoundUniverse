@@ -1,11 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System;
+using System.Collections.Generic;
 using HarmonyLib;
+using RimBoundUniverse.RBUCore;
 using RimWorld;
 using RimWorld.Planet;
-using UnityEngine;
 using Verse;
-using RimBoundUniverse.RBUCore;
 
 namespace RimBoundUniverse.RBUHarmony
 {
@@ -15,57 +14,73 @@ namespace RimBoundUniverse.RBUHarmony
     /// them with exactly two navigation gizmos relative to the selected layer:
     /// "higher" (next larger radius) and "lower" (next smaller radius).
     /// From Surface this gives Atmosphere and Caverns side by side.
-    /// The vanilla caravan gizmo is preserved.
+    /// Every other gizmo (caravan, jump-to, and anything other mods add) is
+    /// preserved by post-filtering vanilla's result instead of replacing the
+    /// whole method.
     /// </summary>
     [HarmonyPatch(typeof(WorldGrid), "GetGizmos")]
     internal static class Patch_LayerGizmoNormalization
     {
-        private static bool Prefix(ref IEnumerable<Gizmo> __result)
+        private static readonly List<PlanetLayer> ordered = new List<PlanetLayer>();
+
+        private static void Postfix(WorldGrid __instance, ref IEnumerable<Gizmo> __result)
         {
-            __result = BuildGizmos();
-            return false;
-        }
+            if (__result == null || Current.ProgramState == ProgramState.Entry) return;
+            WorldGrid grid = __instance ?? Find.WorldGrid;
+            if (grid == null || grid.PlanetLayers == null) return;
 
-        private static IEnumerable<Gizmo> BuildGizmos()
-        {
-            if (Current.ProgramState == ProgramState.Entry) yield break;
+            ordered.Clear();
+            foreach (PlanetLayer layer in grid.PlanetLayers.Values)
+                if (layer != null) ordered.Add(layer);
+            int count = ordered.Count;
+            if (count == 0) return;
+            ordered.Sort((a, b) => a.Radius.CompareTo(b.Radius));
 
-            WorldGrid grid = Find.WorldGrid;
-            if (grid == null || grid.PlanetLayers == null) yield break;
-
-            List<PlanetLayer> ordered = grid.PlanetLayers.Values
-                .Where(layer => layer != null)
-                .OrderBy(layer => layer.Radius)
-                .ToList();
             PlanetLayer selected = PlanetLayer.Selected;
             int index = selected == null ? -1 : ordered.IndexOf(selected);
+
+            List<Gizmo> original = new List<Gizmo>(__result);
+            List<Gizmo> result = new List<Gizmo>(original.Count + 2);
 
             if (index >= 0)
             {
                 // v7.40: "lower" is yielded first, so it lands on the LEFT and
                 // "higher" on the right. GizmoGridDrawer walks x from startX
-                // upwards (GizmoGridDrawer.cs:178,297), so yield order is
-                // left-to-right order. Outward/up -> inward/down reads left to
-                // right, and it also puts the cavern shortcut (lower) closest to
-                // the rest of the colony gizmos.
+                // upwards, so yield order is left-to-right order.
                 if (index - 1 >= 0)
                 {
                     Gizmo lower = LayerGizmo(ordered[index - 1], "lower");
-                    if (lower != null) yield return lower;
+                    if (lower != null) result.Add(lower);
                 }
-                if (index + 1 < ordered.Count)
+                if (index + 1 < count)
                 {
                     Gizmo higher = LayerGizmo(ordered[index + 1], "higher");
-                    if (higher != null) yield return higher;
+                    if (higher != null) result.Add(higher);
                 }
             }
 
-            // Vanilla appends this after the layer gizmos; keep it so the
-            // normalization doesn't remove caravan access from the world view.
-            Gizmo caravan;
-            if (!Find.WindowStack.IsOpen<WorldInspectPane>() &&
-                WorldGizmoUtility.TryGetCaravanGizmo(out caravan) && caravan != null)
-                yield return caravan;
+            for (int i = 0; i < original.Count; i++)
+            {
+                Gizmo gizmo = original[i];
+                if (gizmo == null || IsVanillaLayerSelectGizmo(gizmo)) continue;
+                result.Add(gizmo);
+            }
+            __result = result;
+        }
+
+        /// <summary>
+        /// Vanilla's layer-selection Command_Action closures are compiled into a
+        /// compiler-generated display class nested inside WorldGrid; identity by
+        /// delegate target type avoids matching any other mod's layer-like gizmo
+        /// (and avoids comparing translated labels).
+        /// </summary>
+        private static bool IsVanillaLayerSelectGizmo(Gizmo gizmo)
+        {
+            Command_Action command = gizmo as Command_Action;
+            if (command == null || command.action == null) return false;
+            Type declaring = command.action.Method.DeclaringType;
+            return declaring != null &&
+                   (declaring == typeof(WorldGrid) || declaring.DeclaringType == typeof(WorldGrid));
         }
 
         private static Gizmo LayerGizmo(PlanetLayer layer, string direction)
@@ -75,22 +90,16 @@ namespace RimBoundUniverse.RBUHarmony
                 ? layer.Def.label
                 : layer.Def.defName ?? "layer";
             AcceptanceReport report = layer.CanSelectLayer();
-            // v7.40: the direction word used to be concatenated as a raw English
-            // literal ("higher"/"lower"), which produced the mixed-language
-            // "View higher layer: atmosphere" seen in game. It now comes from a
-            // translated key; the English file keeps the same wording, so
-            // nothing changes for non-Chinese players.
-            // v7.41: pass the BARE key. RBUText.T prefixes "RBU_" itself, so the
-            // old "RBU_Layer_Higher" here resolved to "RBU_RBU_Layer_Higher",
-            // missed the keyed table and fell back to printing the key name.
-            string directionKey = string.Equals(direction, "higher", System.StringComparison.Ordinal)
+            // v7.40: direction word comes from a translated key.
+            // v7.41: pass the BARE key; RBUText.T prefixes "RBU_" itself.
+            string directionKey = string.Equals(direction, "higher", StringComparison.Ordinal)
                 ? "Layer_Higher"
                 : "Layer_Lower";
             string directionLabel = RBUText.T(directionKey);
             Command_Action command = new Command_Action
             {
-                defaultLabel = RBUText.T("Layer_View") + directionLabel + RBUText.T("Layer_Suffix") + name + ")",
-                defaultDesc = RBUText.T("Layer_Switch") + directionLabel + RBUText.T("Layer_Suffix") + name + ").",
+                defaultLabel = RBUText.T("Layer_View", directionLabel, name),
+                defaultDesc = RBUText.T("Layer_Switch", directionLabel, name),
                 icon = layer.Def.ViewGizmoTexture ?? BaseContent.BadTex,
                 action = delegate
                 {

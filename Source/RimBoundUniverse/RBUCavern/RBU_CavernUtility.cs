@@ -254,7 +254,11 @@ namespace RimBoundUniverse.RBUCavern
             PlanetLayer selected = PlanetLayer.Selected;
             if (selected == layer) return true;
             if (layerIsCavern) return false;
-            return !IsCavernLayer(selected);
+            // Other mod layers that sit INSIDE the cavern sphere do not occlude
+            // it; only outer shells would. Non-cavern selections never hide
+            // other mod layers.
+            if (IsCavernLayer(selected)) return layer.Radius < selected.Radius;
+            return true;
         }
 
         public static void ResolveCoincidentVisibility(PlanetLayer layer, ref bool visible)

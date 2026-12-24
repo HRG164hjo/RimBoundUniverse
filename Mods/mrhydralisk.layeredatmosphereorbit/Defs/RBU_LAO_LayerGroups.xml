@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- RBU underground layer: keep it a non-adjacent group so the drill-only
+       layer graph is preserved, while LAO can still show/select it under the
+       active planet. -->
+  <LayeredAtmosphereOrbit.PlanetLayerGroupDef>
+    <defName>RBU_LAO_Caverns</defName>
+    <label>underground</label>
+    <description>Cave systems beneath the planet's surface.</description>
+    <defaultPlanetLayer>RBU_Caverns</defaultPlanetLayer>
+    <planet>LAO_Rimworld</planet>
+    <viewGizmoTexPath>UI/Commands/ViewPlanet</viewGizmoTexPath>
+    <planetLayerGroupsToShowToo />
+    <planetLayerGroupsDirectConnection />
+  </LayeredAtmosphereOrbit.PlanetLayerGroupDef>
+
+</Defs>

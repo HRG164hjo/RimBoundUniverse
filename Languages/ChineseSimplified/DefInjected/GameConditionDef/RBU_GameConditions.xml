@@ -5,5 +5,5 @@
   <RBU_DarkStar.description>这颗星球围绕一颗黑暗恒星转动，无法从恒星那里得到什么自然光照。</RBU_DarkStar.description>
   <!-- RBU_RadioactiveStar -->
   <RBU_RadioactiveStar.label>放射恒星</RBU_RadioactiveStar.label>
-  <RBU_RadioactiveStar.description>这颗星球围绕一颗放射恒星转动，恒星产生的辐射正在使万事万物受损，在白天暴露在室外可能会被灼伤，即使是室内也无法完全黑暗。</RBU_RadioactiveStar.description>
+  <RBU_RadioactiveStar.description>这颗星球围绕一颗放射恒星转动，恒星产生的辐射正在使万事万物受损，白天室外光照可达150%并可能灼伤暴露的生物与植物，即使是室内也始终保有至少30%的光照。</RBU_RadioactiveStar.description>
 </LanguageData>

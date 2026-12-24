@@ -6,6 +6,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <iconPath>planets/default</iconPath>
     <allowedBiomes>
       <li><def>Bunnies_Carrotopia</def><weightRange>(4,7)</weightRange></li>
       <li><def>Ocean</def><weightRange>(4,5)</weightRange></li>
@@ -47,6 +48,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <iconPath>planets/ocean</iconPath>
     <forcedWorldGenMode>TileHash</forcedWorldGenMode>
     <allowedBiomes>
       <li><def>BMT_Atoll</def><weightRange>(5,7)</weightRange></li>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
     <defName>RBU_World_LavaHell</defName>
@@ -6,6 +6,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>false</habitable>
+    <iconPath>planets/magma</iconPath>
     <allowedBiomes>
       <li><def>LavaField</def><weightRange>(3,9)</weightRange></li>
       <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
@@ -24,7 +25,6 @@
         <layer>RBU_Caverns</layer>
         <biomes>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
@@ -46,6 +46,7 @@
     <worldKind>Planet</worldKind>
     <tier>2</tier>
     <habitable>true</habitable>
+    <iconPath>planets/savannah</iconPath>
     <allowedBiomes>
       <li><def>Grasslands</def><weightRange>(6,9)</weightRange></li>
       <li><def>Lake</def><weightRange>(3,4.5)</weightRange></li>
@@ -66,7 +67,6 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
@@ -87,6 +87,7 @@
     <worldKind>Planet</worldKind>
     <tier>3</tier>
     <habitable>true</habitable>
+    <iconPath>planets/toxic</iconPath>
     <allowedBiomes>
       <li><def>Glowforest</def><weightRange>(3,9)</weightRange></li>
       <li><def>RBU_ToxicOcean</def><weightRange>(1.5,4.5)</weightRange></li>
@@ -107,7 +108,6 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>
@@ -128,6 +128,7 @@
     <worldKind>Planet</worldKind>
     <tier>1</tier>
     <habitable>false</habitable>
+    <iconPath>planets/scorchedcity</iconPath>
     <allowedBiomes>
       <li><def>Scarlands</def><weightRange>(3,9)</weightRange></li>
       <li><def>RBU_ToxicOcean</def><weightRange>(1.5,4.5)</weightRange></li>
@@ -148,7 +149,6 @@
           <li><def>RBU_CavernMoss</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernRock</def><weightRange>(1.5,4.5)</weightRange></li>
           <li><def>RBU_CavernSoaken</def><weightRange>(1.5,4.5)</weightRange></li>
-          <li><def>RBU_LavaOcean</def><weightRange>(2,6)</weightRange></li>
         </biomes>
       </li>
     </allowedBiomesByLayer>

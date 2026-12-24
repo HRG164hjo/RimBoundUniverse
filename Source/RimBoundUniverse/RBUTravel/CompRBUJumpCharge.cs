@@ -32,7 +32,7 @@ namespace RimBoundUniverse.RBUTravel
             WorldComponent_RBUJumpChargeState state = WorldComponent_RBUJumpChargeState.Instance;
             if (state == null || !state.IsCharging || !parent.Spawned)
             {
-                pulse = null;
+                ClearPulse();
                 return;
             }
 
@@ -46,7 +46,7 @@ namespace RimBoundUniverse.RBUTravel
             if (state.ChargeLockReleased)
             {
                 if (engine.cooldownCompleteTick > 0) engine.cooldownCompleteTick = -1;
-                pulse = null;
+                ClearPulse();
                 return;
             }
 
@@ -63,6 +63,12 @@ namespace RimBoundUniverse.RBUTravel
             int remaining = Mathf.Max(1, until - GenTicks.TicksGame);
             pulse = MoteMaker.MakeAttachedOverlay(parent, ThingDefOf.Mote_PsyfocusPulse,
                 Vector3.zero, scale, remaining) as Mote;
+        }
+
+        private void ClearPulse()
+        {
+            if (pulse != null && !pulse.Destroyed) pulse.Destroy();
+            pulse = null;
         }
 
         // v7.22: the charge disc is NO LONGER drawn from this comp.

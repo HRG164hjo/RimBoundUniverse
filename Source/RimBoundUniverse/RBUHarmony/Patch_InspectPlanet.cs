@@ -1,3 +1,4 @@
+﻿using System;
 using HarmonyLib;
 using RimBoundUniverse.RBUCore;
 using RimWorld.Planet;
@@ -97,9 +98,24 @@ namespace RimBoundUniverse.RBUHarmony
 
         private static void Postfix()
         {
-            if (!swapped || Find.World == null || Find.World.info == null) return;
-            Find.World.info.name = savedName;
-            Find.World.info.seedString = savedSeed;
+            Restore();
+        }
+
+        private static Exception Finalizer(Exception __exception)
+        {
+            // FillTab threw after the swap: make sure Find.World.info is restored.
+            Restore();
+            return __exception;
+        }
+
+        private static void Restore()
+        {
+            if (!swapped) return;
+            if (Find.World != null && Find.World.info != null)
+            {
+                Find.World.info.name = savedName;
+                Find.World.info.seedString = savedSeed;
+            }
             swapped = false;
         }
     }
@@ -112,7 +128,7 @@ namespace RimBoundUniverse.RBUHarmony
             string label = RBUInspectNames.WorldClassLabel();
             // v7.46: was a hardcoded "World class: ", which stayed English in
             // every non-English game.
-            string line = RBUText.T("Create_WorldClass") + label;
+            string line = RBUText.T("Create_WorldClass", label);
             if (string.IsNullOrEmpty(__result)) __result = line;
             else __result += "\n" + line;
         }

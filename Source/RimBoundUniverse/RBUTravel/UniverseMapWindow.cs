@@ -42,6 +42,11 @@ namespace RimBoundUniverse.RBUTravel
         // v7.4: DrawTargetInfo runs every OnGUI frame; cache the resolved list.
         private List<FactionDef> factionCache;
         private string factionCacheKey;
+        private readonly Dictionary<string, List<PlanetProfile>> planetCache =
+            new Dictionary<string, List<PlanetProfile>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, MoonProfile> moonCache =
+            new Dictionary<string, MoonProfile>(StringComparer.Ordinal);
+        private const int ProfileCacheLimit = 64;
 
         public RBUJumpMode Mode = RBUJumpMode.Interplanetary;
         public Building_GravEngine Engine;
@@ -86,11 +91,22 @@ namespace RimBoundUniverse.RBUTravel
         {
             planets.Clear();
             targetSystem = UniverseIds.SystemId(anchor.UniverseId, systemX, systemY);
-            int count = Math.Max(1, UniverseIds.PlanetCount(targetSystem));
-            for (int i = 0; i < count; i++)
-                planets.Add(StellarCatalog.DerivePlanet(anchor.UniverseId, targetSystem, i, systemX, systemY));
-            if (planetIndex >= count) planetIndex = 0;
-            if (moonIndex >= 0 && planetIndex < planets.Count && moonIndex >= planets[planetIndex].MoonCount)
+            List<PlanetProfile> cached;
+            if (planetCache.TryGetValue(targetSystem, out cached))
+            {
+                planets.AddRange(cached);
+            }
+            else
+            {
+                int count = Math.Max(1, UniverseIds.PlanetCount(targetSystem));
+                for (int i = 0; i < count; i++)
+                    planets.Add(StellarCatalog.DerivePlanet(anchor.UniverseId, targetSystem, i, systemX, systemY));
+                if (planetCache.Count >= ProfileCacheLimit) planetCache.Clear();
+                planetCache[targetSystem] = new List<PlanetProfile>(planets);
+            }
+            int planetCount = planets.Count;
+            if (planetIndex >= planetCount) planetIndex = 0;
+            if (moonIndex >= 0 && planetIndex < planetCount && moonIndex >= planets[planetIndex].MoonCount)
                 moonIndex = -1;
         }
 
@@ -195,7 +211,7 @@ namespace RimBoundUniverse.RBUTravel
             DrawTargetInfo(infoRect, anchor);
             float y = inRect.yMax - 78f;
             string targetLabel = targetSystem + " / " + TargetPlanetId;
-            Widgets.Label(new Rect(0f, y, inRect.width - 180f, 22f), RBUText.T("Map_SelectedTarget") + " " + targetLabel);
+            Widgets.Label(new Rect(0f, y, inRect.width - 180f, 22f), RBUText.T("Map_SelectedTarget", targetLabel));
             y += 24f;
 
             bool sameSystem = string.Equals(targetSystem, anchor.SystemId, StringComparison.Ordinal);
@@ -262,10 +278,21 @@ namespace RimBoundUniverse.RBUTravel
             Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.075f, 0.065f, 0.96f));
             Rect inner = rect.ContractedBy(10f);
             PlanetProfile profile = planetIndex < planets.Count ? planets[planetIndex] : null;
-            MoonProfile moon = moonIndex >= 0 && profile != null
-                ? StellarCatalog.DeriveMoon(anchor.UniverseId, targetSystem, planetIndex, moonIndex,
-                    systemX, systemY)
-                : null;
+            MoonProfile moon = null;
+            if (moonIndex >= 0 && profile != null)
+            {
+                string moonKey = (anchor.UniverseId ?? string.Empty) + "|" + (targetSystem ?? string.Empty) +
+                                 "|" + planetIndex + "|" + moonIndex + "|" + systemX + "|" + systemY;
+                MoonProfile cachedMoon;
+                if (!moonCache.TryGetValue(moonKey, out cachedMoon))
+                {
+                    cachedMoon = StellarCatalog.DeriveMoon(anchor.UniverseId, targetSystem, planetIndex,
+                        moonIndex, systemX, systemY);
+                    if (moonCache.Count >= ProfileCacheLimit) moonCache.Clear();
+                    moonCache[moonKey] = cachedMoon;
+                }
+                moon = cachedMoon;
+            }
 
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(inner.x, inner.y, inner.width, 26f),
@@ -285,22 +312,23 @@ namespace RimBoundUniverse.RBUTravel
                     moon != null ? moon.WorldTypeDefName : profile.WorldTypeDefName);
                 Listing_Standard listing = new Listing_Standard();
                 listing.Begin(new Rect(0f, 0f, inner.width - 16f, 320f));
-                listing.Label(RBUText.T("Create_WorldClass") + WorldClassName(profile, moon));
-                listing.Label(RBUText.T("Create_Rainfall") + profile.Rainfall);
+                listing.Label(RBUText.T("Create_WorldClass", WorldClassName(profile, moon)));
+                listing.Label(RBUText.T("Create_Rainfall", profile.Rainfall));
                 if (world != null)
-                    listing.Label(RBUText.T("Create_Biome") +
-                        (string.IsNullOrEmpty(profile.BiomeDistribution) ? profile.BiomePreference : profile.BiomeDistribution));
-                listing.Label(RBUText.T("Create_Temperature") + profile.TemperatureSetting +
-                    " (" + profile.TemperatureOffset + "C)");
-                listing.Label(RBUText.T("Create_Population") + profile.Population);
-                listing.Label(RBUText.T("Create_Landmarks") + profile.LandmarkDensity);
-                listing.Label(RBUText.T("Create_Pollution") + (moon != null ? moon.Pollution : profile.Pollution).ToStringPercent());
-                listing.Label(RBUText.T("Create_PlanetSize") + profile.PlanetSizeClass +
-                    RBUText.T("Create_Radius") + profile.PlanetRadius.ToString("0") + ")");
-                listing.Label(RBUText.T("Create_Coverage") + profile.PlanetCoverage.ToStringPercent());
+                    listing.Label(RBUText.T("Create_Biome",
+                        RBUBiomeDisplay.PreferenceOrDistribution(profile.BiomePreference, profile.BiomeDistribution)));
+                listing.Label(RBUText.T("Create_Temperature",
+                    profile.TemperatureSetting, profile.TemperatureOffset));
+                listing.Label(RBUText.T("Create_Population", profile.Population));
+                listing.Label(RBUText.T("Create_Landmarks", profile.LandmarkDensity));
+                listing.Label(RBUText.T("Create_Pollution",
+                    (moon != null ? moon.Pollution : profile.Pollution).ToStringPercent()));
+                listing.Label(RBUText.T("Create_PlanetSizeRow", profile.PlanetSizeClass,
+                    profile.PlanetRadius.ToString("0"), profile.PlanetSubdivisions));
+                listing.Label(RBUText.T("Create_CoverageShort", profile.PlanetCoverage.ToStringPercent()));
                 if (moon != null)
-                    listing.Label(RBUText.T("Create_MoonAtmosphere") +
-                        (moon.Habitable ? RBUText.T("Create_Breathable") : RBUText.T("Create_VacuumShell")));
+                    listing.Label(RBUText.T("Create_MoonAtmosphere",
+                        moon.Habitable ? RBUText.T("Create_Breathable") : RBUText.T("Create_VacuumShell")));
                 listing.End();
             }
             Widgets.EndScrollView();
@@ -332,7 +360,9 @@ namespace RimBoundUniverse.RBUTravel
                 GUI.color = previous;
                 string instance = FactionInstanceNameIndex.NameFor(anchor.UniverseId, def.defName);
                 Widgets.Label(new Rect(28f, i * 26f, factionRect.width - 44f, 24f),
-                    string.IsNullOrEmpty(instance) ? def.LabelCap : instance + " (" + def.LabelCap + ")");
+                    string.IsNullOrEmpty(instance)
+                        ? def.LabelCap.ToString()
+                        : RBUText.T("Create_FactionInstanceName", instance, def.LabelCap));
             }
             // v7.8: greyed list of factions that did not settle here.
             int absentCount = absentFactions != null ? absentFactions.Count : 0;
@@ -340,8 +370,8 @@ namespace RimBoundUniverse.RBUTravel
             {
                 FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(absentFactions[i].DefName);
                 int flat = defs.Count + i;
-                string text = (def != null ? def.LabelCap : absentFactions[i].DefName) +
-                              " " + RBUText.T("Create_FactionAbsent");
+                string text = RBUText.T("Create_FactionAbsent",
+                    def != null ? def.LabelCap : absentFactions[i].DefName);
                 Color previous = GUI.color;
                 GUI.color = new Color(0.55f, 0.55f, 0.55f, 1f);
                 Widgets.Label(new Rect(28f, flat * 26f, factionRect.width - 44f, 24f), text);
@@ -392,8 +422,9 @@ namespace RimBoundUniverse.RBUTravel
                     Widgets.DrawTextureFitted(new Rect(0f, i * 24f, 20f, 20f), activity.FactionDef.FactionIcon, 1f);
                 }
                 GUI.color = previous;
-                string label = RBUText.T("Setup_PlayerActivityRow").Translate(activity.DisplayName);
-                if (activity.IsCurrent) label = label + " " + RBUText.T("Setup_PlayerActivityCurrent");
+                string label = RBUText.T(activity.IsCurrent
+                    ? "Setup_PlayerActivityRowCurrent"
+                    : "Setup_PlayerActivityRow", activity.DisplayName);
                 Widgets.Label(new Rect(26f, i * 24f, body.width - 42f, 22f), label);
             }
             Widgets.EndScrollView();

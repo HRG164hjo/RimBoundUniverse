@@ -5,31 +5,16 @@ using Verse;
 namespace RimBoundUniverse.RBUHarmony
 {
     /// <summary>
-    /// v7.44: Room.Vacuum early-outs on Map.Biome.inVacuum:
+    /// v7.44/v7.48: fallback for Room.Vacuum's early-out on
+    /// <c>Map.Biome.inVacuum</c>.
     ///
-    ///     get
-    ///     {
-    ///         if (!Map.Biome.inVacuum) return 0f;
-    ///         if (ExposedToSpace) return vacuum = 1f;
-    ///         ...
-    ///     }
+    /// RBUVacuumState flips the biome flag while an airless world is active, so
+    /// vanilla's own body normally computes the pressure. This postfix only
+    /// covers the narrow window where the world type is not resolvable yet.
+    /// It returns immediately when the result is already above zero.
     ///
-    /// BiomeDef.inVacuum is a public FIELD, not a property, so it cannot be
-    /// patched directly. v7.47 solved that at the IL level: Patch_GlobalInVacuum
-    /// rewrites every `ldfld BiomeDef::inVacuum` in Assembly-CSharp (35 methods,
-    /// confirmed at runtime), so the biome test above now returns true on an
-    /// airless RBU world and vanilla's own body runs correctly.
-    ///
-    /// This postfix is therefore a FALLBACK, not the primary mechanism. It is
-    /// kept because the global rewrite needs RBUAirlessUtility.IsAirlessBiome to
-    /// resolve the world type, and that can fail in narrow windows (very early
-    /// generation, a save whose planet document has not loaded yet). It cannot
-    /// fight the rewrite: it returns immediately when the result is already
-    /// above zero, so vanilla's correctly computed pressure is never overwritten.
-    /// Do not delete it as "dead code".
-    ///
-    /// See RBUAirlessUtility for why forcing the biome to a vacuum biome was
-    /// rejected (it destroyed the terrain identity of desert/lava worlds).
+    /// See RBUAirlessUtility for why swapping to a vacuum biome was rejected
+    /// (it destroyed the terrain identity of desert/lava worlds).
     /// </summary>
     [HarmonyPatch(typeof(Room), "get_Vacuum")]
     internal static class Patch_RoomVacuum

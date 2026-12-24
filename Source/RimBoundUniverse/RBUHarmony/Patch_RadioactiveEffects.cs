@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using RimBoundUniverse.RBUDefs;
@@ -98,40 +98,70 @@ namespace RimBoundUniverse.RBUHarmony
 
         private static readonly FieldInfo MapField =
             AccessTools.Field(typeof(SkyManager), "map");
+        private static SkyManager cachedSkyManager;
+        private static Map cachedSkyMap;
+
+        private static Map MapOf(SkyManager manager)
+        {
+            if (manager == null || MapField == null) return null;
+            if (ReferenceEquals(manager, cachedSkyManager) && cachedSkyMap != null && !cachedSkyMap.Disposed)
+                return cachedSkyMap;
+            Map map = MapField.GetValue(manager) as Map;
+            cachedSkyManager = manager;
+            cachedSkyMap = map;
+            return map;
+        }
 
         private static void Postfix(SkyManager __instance, ref SkyTarget __result)
         {
-            // SkyManager.map is a private readonly field; read it once per call.
-            Map map = __instance == null || MapField == null
-                ? null : MapField.GetValue(__instance) as Map;
+            // SkyManager.map is a private readonly field; cache the reflection
+            // lookup per instance instead of reading it on every frame.
+            Map map = MapOf(__instance);
             if (map == null) return;
-            float mult = RBURadiation.ScreenTint(map);
-            if (mult <= 1.0001f) return;
+            GameCondition_RBUStarRadioactive condition = RBURadiation.ConditionOn(map);
+            if (condition == null) return;
 
             SkyTarget target = __result;
-            // Only tint where the sun already contributes: night stays night.
-            float sunGlow = Mathf.Clamp01(target.glow);
-            if (sunGlow <= 0.01f) return;
-            float scale = Mathf.Lerp(1f, Mathf.Min(mult, MaxScreenTint), sunGlow);
+            float baseGlow = target.glow;
+            // v7.48: daytime outdoor light reaches 150%. Scale only during
+            // daylight (base glow > 0.6) so night keeps vanilla darkness.
+            float maxDaylight = condition.MaxDaylightGlow;
+            if (maxDaylight > 1f && baseGlow > 0.6f)
+            {
+                float dayFactor = Mathf.InverseLerp(0.6f, 1f, baseGlow);
+                float boosted = baseGlow * Mathf.Lerp(1f, maxDaylight, dayFactor);
+                target.glow = Mathf.Min(maxDaylight, boosted);
+            }
 
-            // Warm shift: red gains the most, blue the least, which reads as
-            // harsh sun glare rather than a washed-out white screen.
-            Color sky = target.colors.sky;
-            sky.r = Mathf.Clamp01(sky.r * scale);
-            sky.g = Mathf.Clamp01(sky.g * Mathf.Lerp(1f, scale, 0.75f));
-            sky.b = Mathf.Clamp01(sky.b * Mathf.Lerp(1f, scale, 0.45f));
-            target.colors.sky = sky;
+            float mult = condition.ScreenTint;
+            if (mult > 1.0001f)
+            {
+                // Only tint where the sun already contributes: night stays night.
+                float sunGlow = Mathf.Clamp01(baseGlow);
+                if (sunGlow > 0.01f)
+                {
+                    float scale = Mathf.Lerp(1f, Mathf.Min(mult, MaxScreenTint), sunGlow);
 
-            Color shadow = target.colors.shadow;
-            shadow.r = Mathf.Clamp01(shadow.r * scale);
-            shadow.g = Mathf.Clamp01(shadow.g * Mathf.Lerp(1f, scale, 0.75f));
-            shadow.b = Mathf.Clamp01(shadow.b * Mathf.Lerp(1f, scale, 0.45f));
-            target.colors.shadow = shadow;
+                    // Warm shift: red gains the most, blue the least, which reads
+                    // as harsh sun glare rather than a washed-out white screen.
+                    Color sky = target.colors.sky;
+                    sky.r = Mathf.Clamp01(sky.r * scale);
+                    sky.g = Mathf.Clamp01(sky.g * Mathf.Lerp(1f, scale, 0.75f));
+                    sky.b = Mathf.Clamp01(sky.b * Mathf.Lerp(1f, scale, 0.45f));
+                    target.colors.sky = sky;
 
-            // Shine is a small addition only; it must never blow out.
-            target.lightsourceShineIntensity =
-                Mathf.Clamp01(target.lightsourceShineIntensity + (mult - 1f) * 0.15f);
-            target.lightsourceShineSize = Mathf.Clamp01(target.lightsourceShineSize * scale);
+                    Color shadow = target.colors.shadow;
+                    shadow.r = Mathf.Clamp01(shadow.r * scale);
+                    shadow.g = Mathf.Clamp01(shadow.g * Mathf.Lerp(1f, scale, 0.75f));
+                    shadow.b = Mathf.Clamp01(shadow.b * Mathf.Lerp(1f, scale, 0.45f));
+                    target.colors.shadow = shadow;
+
+                    // Shine is a small addition only; it must never blow out.
+                    target.lightsourceShineIntensity =
+                        Mathf.Clamp01(target.lightsourceShineIntensity + (mult - 1f) * 0.15f);
+                    target.lightsourceShineSize = Mathf.Clamp01(target.lightsourceShineSize * scale);
+                }
+            }
             __result = target;
         }
     }
@@ -152,76 +182,143 @@ namespace RimBoundUniverse.RBUHarmony
     /// crops think it is night). Both are small pure lookups with no cached
     /// state, so a postfix on each is safe and cheap.
     ///
-    /// <c>VisualGlowAt</c> returns an encoded Color32: alpha carries the glow
-    /// magnitude (glow = max(r,g,b)/255 * 3.6, capped at 0.5). A floor is
-    /// expressed by raising alpha, which is exactly what the lighting overlay
-    /// reads back out.
+    /// <c>GroundGlowAt</c> reads accumulated local light RGB (max channel /
+    /// 255 * 3.6, capped at 0.5) plus sky glow; <c>VisualGlowAt</c> returns the
+    /// local light colour consumed by LightOverlay.frag.glsl. Both halves are
+    /// floored to MinGroundGlow, and only an active Unnatural Darkness event
+    /// suspends the floor.
     /// </summary>
     [HarmonyPatch(typeof(GlowGrid), nameof(GlowGrid.GroundGlowAt))]
     internal static class Patch_RadioactiveGroundGlowFloor
     {
-        private static void Postfix(GlowGrid __instance, bool ignoreSky, ref float __result)
+        private static void Postfix(GlowGrid __instance, IntVec3 c, bool ignoreSky, ref float __result)
         {
             Map map = GlowGridAccess.MapOf(__instance);
             if (map == null) return;
-            float floor = RBURadiation.MinGroundGlow(map);
-            if (floor <= 0f || __result >= floor) return;
-            // v7.29: keep vanilla's "glow <= 0 means TOTAL darkness" logic
-            // working. Unnatural Darkness must stay pitch black, otherwise its
-            // own cell tests invert and the event stops doing anything.
-            if (RBURadiation.ExemptUnnaturalDarkness(map)) return;
+            GameCondition_RBUStarRadioactive condition = RBURadiation.ConditionOn(map);
+            if (condition == null) return;
+            // Only an actually active Unnatural Darkness event may suspend the
+            // floor. v7.48 fixes the old predicate that returned the config flag
+            // itself and therefore skipped the floor on every radioactive map.
+            if (RBURadiation.FloorSuspendedByUnnaturalDarkness(map)) return;
             // v7.30: ignoreSky == true means the caller wants the ARTIFICIAL
             // light only. SectionLayer_Darkness uses it to decide where a roof
             // or a mountain casts shade; flooring that would erase every
             // indoor/underground shadow on an irradiated map.
             if (ignoreSky) return;
-            __result = floor;
+
+            // v7.48: daytime 150% is driven by Patch_RadioactiveSky boosting
+            // SkyManager.CurSkyGlow; vanilla GroundGlowAt already returns that
+            // value for unroofed cells. Only the 30% floor is needed here.
+            float floor = condition.MinGroundGlow;
+            if (floor > 0f && __result < floor) __result = floor;
         }
 
     }
 
-    /// <summary>GlowGrid.map is private readonly; resolve it once.</summary>
-    internal static class GlowGridAccess
-    {
-        private static readonly FieldInfo MapField = AccessTools.Field(typeof(GlowGrid), "map");
-
-        internal static Map MapOf(GlowGrid grid)
+        /// <summary>GlowGrid.map is private readonly; resolve it once per grid.</summary>
+        internal static class GlowGridAccess
         {
-            return grid == null || MapField == null ? null : MapField.GetValue(grid) as Map;
+            private static readonly FieldInfo MapField = AccessTools.Field(typeof(GlowGrid), "map");
+            private static GlowGrid cachedGrid;
+            private static Map cachedMap;
+
+            internal static Map MapOf(GlowGrid grid)
+            {
+                if (grid == null || MapField == null) return null;
+                if (ReferenceEquals(grid, cachedGrid) && cachedMap != null && !cachedMap.Disposed)
+                    return cachedMap;
+                Map map = MapField.GetValue(grid) as Map;
+                cachedGrid = grid;
+                cachedMap = map;
+                return map;
+            }
+
+            internal static bool TryCellOf(GlowGrid grid, int index, out IntVec3 cell)
+            {
+                cell = default(IntVec3);
+                Map map = MapOf(grid);
+                if (map == null || index < 0 || index >= map.cellIndices.NumGridCells) return false;
+                cell = map.cellIndices.IndexToCell(index);
+                return true;
+            }
+        }
+
+    /// <summary>
+    /// v7.47/v7.48: visual glow floor for the rendered lighting overlay.
+    ///
+    /// Two fixes over the old implementation:
+    ///   * SectionLayer_LightingOverlay actually calls VisualGlowAt(int index),
+    ///     so that overload must be patched too;
+    ///   * VisualGlowAt RGB is the local light colour added directly by
+    ///     LightOverlay.frag.glsl (alpha is the overlit/sky-cover channel), not
+    ///     a 0..1 glow magnitude encoded in alpha.
+    ///
+    /// The shader outputs sky * (1 - roofCover) + localGlow. For each cell we
+    /// add only the RGB deficit needed to reach MinGroundGlow, so already-lit
+    /// cells keep their colour instead of being brightened twice.
+    /// </summary>
+    internal static class Patch_RadioactiveVisualGlowFloor
+    {
+        private const float RoofSkyCover = 100f / 255f;
+
+        internal static void Apply(GlowGrid grid, IntVec3 cell, ref Color32 result)
+        {
+            Map map = GlowGridAccess.MapOf(grid);
+            if (map == null || !cell.InBounds(map)) return;
+            GameCondition_RBUStarRadioactive condition = RBURadiation.ConditionOn(map);
+            if (condition == null) return;
+            if (RBURadiation.FloorSuspendedByUnnaturalDarkness(map)) return;
+            float floor = condition.MinGroundGlow;
+            if (floor <= 0f) return;
+
+            float skyFactor = map.roofGrid.Roofed(cell) ? (1f - RoofSkyCover) : 1f;
+            Color sky = map.skyManager.CurSky.colors.sky;
+            if (sky.r + sky.g + sky.b <= 0.0001f) sky = MatBases.LightOverlay.color;
+            float needR = Mathf.Clamp01(floor - sky.r * skyFactor);
+            float needG = Mathf.Clamp01(floor - sky.g * skyFactor);
+            float needB = Mathf.Clamp01(floor - sky.b * skyFactor);
+            int r = Mathf.Max(result.r, Mathf.RoundToInt(needR * 255f));
+            int g = Mathf.Max(result.g, Mathf.RoundToInt(needG * 255f));
+            int b = Mathf.Max(result.b, Mathf.RoundToInt(needB * 255f));
+            result = new Color32((byte)Mathf.Min(255, r), (byte)Mathf.Min(255, g),
+                (byte)Mathf.Min(255, b), result.a);
+        }
+    }
+
+    [HarmonyPatch(typeof(GlowGrid), nameof(GlowGrid.VisualGlowAt), new[] { typeof(int) })]
+    internal static class Patch_RadioactiveVisualGlowFloorIndex
+    {
+        private static void Postfix(GlowGrid __instance, int index, ref Color32 __result)
+        {
+            IntVec3 cell;
+            if (!GlowGridAccess.TryCellOf(__instance, index, out cell)) return;
+            Patch_RadioactiveVisualGlowFloor.Apply(__instance, cell, ref __result);
+        }
+    }
+
+    [HarmonyPatch(typeof(GlowGrid), nameof(GlowGrid.VisualGlowAt), new[] { typeof(IntVec3) })]
+    internal static class Patch_RadioactiveVisualGlowFloorCell
+    {
+        private static void Postfix(GlowGrid __instance, IntVec3 c, ref Color32 __result)
+        {
+            Patch_RadioactiveVisualGlowFloor.Apply(__instance, c, ref __result);
         }
     }
 
     /// <summary>
-    /// v7.32: the IntVec3 overload ONLY.
-    ///
-    /// GlowGrid has two VisualGlowAt overloads - (int index) and (IntVec3 c).
-    /// Naming the method without a parameter list made Harmony's lookup
-    /// ambiguous, so the whole patch class failed to apply at startup
-    /// ("Ambiguous match for Color32 VisualGlowAt(Int32)") and the rendered
-    /// half of the glow floor silently never ran. The explicit parameter array
-    /// pins the overload the lighting overlay actually calls; the index-based
-    /// one is internal plumbing and needs no floor.
+    /// v7.48: GroundGlowAt can now exceed 1.0 (150% at radioactive noon).
+    /// Vanilla's GlowLabel cache only covers 0..100%, so guard the mouseover
+    /// and cell-inspector lookup against an IndexOutOfRangeException.
     /// </summary>
-    [HarmonyPatch(typeof(GlowGrid), nameof(GlowGrid.VisualGlowAt), new[] { typeof(IntVec3) })]
-    internal static class Patch_RadioactiveVisualGlowFloor
+    [HarmonyPatch(typeof(MouseoverUtility), nameof(MouseoverUtility.GetGlowLabelByValue))]
+    internal static class Patch_GlowLabelOverOne
     {
-        /// <summary>
-        /// VisualGlowAt encodes glow in alpha as glow/3.6*255, and the overlay
-        /// reads max(r,g,b)/255*3.6. We only touch alpha so the colour hue of
-        /// existing light is preserved.
-        /// </summary>
-        private static void Postfix(GlowGrid __instance, ref Color32 __result)
+        private static bool Prefix(float value, ref string __result)
         {
-            Map map = GlowGridAccess.MapOf(__instance);
-            if (map == null) return;
-            float floor = RBURadiation.MinGroundGlow(map);
-            if (floor <= 0f) return;
-            // Same exception as the gameplay value: the darkness event renders
-            // by removing light, and a floor would make it invisible.
-            if (RBURadiation.ExemptUnnaturalDarkness(map)) return;
-            byte alpha = (byte)Mathf.Clamp(Mathf.RoundToInt(floor / 3.6f * 255f), 0, 255);
-            if (__result.a >= alpha) return;
-            __result.a = alpha;
+            if (value <= 1f) return true;
+            __result = GlowGrid.PsychGlowAtGlow(value).GetLabel() + " (" + value.ToStringPercent() + ")";
+            return false;
         }
     }
 }

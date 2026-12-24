@@ -1,4 +1,4 @@
-using Verse;
+﻿using Verse;
 
 namespace RimBoundUniverse.RBUCore
 {
@@ -15,6 +15,21 @@ namespace RimBoundUniverse.RBUCore
         {
             if (string.IsNullOrEmpty(key)) return string.Empty;
             return Translator.Translate(Prefix + key);
+        }
+
+        /// <summary>
+        /// v7.47: direct translation keys carry their own placeholders, so
+        /// callers no longer stitch fragments together at display time.
+        /// </summary>
+        public static string T(string key, params object[] args)
+        {
+            if (string.IsNullOrEmpty(key)) return string.Empty;
+            string translated = Translator.Translate(Prefix + key);
+            if (args == null || args.Length == 0) return translated;
+            NamedArgument[] named = new NamedArgument[args.Length];
+            for (int i = 0; i < args.Length; i++)
+                named[i] = new NamedArgument(args[i], null);
+            return translated.Formatted(named).ToString();
         }
 
         /// <summary>

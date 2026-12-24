@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- RBU water roles for Gloomworld's darkened ocean/lake. -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="GloomWorldDarkOcean"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredOcean>true</consideredOcean>
+        <coastalOceanDeepTerrain>DarkWaterOceanDeep</coastalOceanDeepTerrain>
+        <coastalOceanShallowTerrain>DarkWaterOceanShallow</coastalOceanShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/BiomeDef[defName="GloomWorldDarkLake"]</xpath>
+    <value>
+      <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
+        <consideredLake>true</consideredLake>
+        <coastalLakeDeepTerrain>DarkWaterDeep</coastalLakeDeepTerrain>
+        <coastalLakeShallowTerrain>DarkWaterShallow</coastalLakeShallowTerrain>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="GloomWorldDarkOcean" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>DarkWaterOceanShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>DarkWaterOceanDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/BiomeDef[defName="GloomWorldDarkLake" and not(terrainsByFertility)]</xpath>
+    <value>
+      <terrainsByFertility>
+        <li>
+          <terrain>DarkWaterShallow</terrain>
+          <min>-999</min>
+          <max>0.70</max>
+        </li>
+        <li>
+          <terrain>DarkWaterDeep</terrain>
+          <min>0.70</min>
+          <max>999</max>
+        </li>
+      </terrainsByFertility>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGloomworld</def><weightRange>(0.25,0.75)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGloomworld</def><weightRange>(0.25,0.75)</weightRange></li>
+    </value>
+  </Operation>
+</Patch>

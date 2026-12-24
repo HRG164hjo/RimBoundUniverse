@@ -6,6 +6,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <iconPath>planets/forest</iconPath>
     <allowedBiomes>
       <li><def>ZBiome_AlpineMeadow</def><weightRange>(3,4)</weightRange></li>
       <li><def>ZBiome_CloudForest</def><weightRange>(3,4)</weightRange></li>
@@ -57,6 +58,7 @@
     <worldKind>Planet</worldKind>
     <tier>4</tier>
     <habitable>true</habitable>
+    <iconPath>planets/jungle</iconPath>
     <allowedBiomes>
       <li><def>ZBiome_Marsh</def><weightRange>(6,7)</weightRange></li>
       <li><def>ColdBog</def><weightRange>(2,3)</weightRange></li>

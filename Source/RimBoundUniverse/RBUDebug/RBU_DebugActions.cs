@@ -390,11 +390,13 @@ namespace RimBoundUniverse.RBUDebug
         [DebugAction("RBU", "Explain multi-engine restriction", allowedGameStates = AllowedGameStates.Playing)]
         private static void ExplainMultiEngineRestriction()
         {
+            string advanced = RBUGravEngineSet.AdvancedDone
+                ? RBUText.T("Dev_ResearchDone") : RBUText.T("Dev_ResearchPending");
+            string interstellar = RBUGravEngineSet.InterstellarDone
+                ? RBUText.T("Dev_ResearchDone") : RBUText.T("Dev_ResearchPending");
             string text = RBUText.T("Dev_MultiEngineHintText") + "\n\n" +
-                          RBUText.T("Dev_AdvancedResearch") + ": " +
-                          (RBUGravEngineSet.AdvancedDone ? "OK" : "0 / not finished") + "\n" +
-                          RBUText.T("Dev_InterstellarResearch") + ": " +
-                          (RBUGravEngineSet.InterstellarDone ? "OK" : "0 / not finished") + "\n\n" +
+                          RBUText.T("Dev_AdvancedResearch", advanced) + "\n" +
+                          RBUText.T("Dev_InterstellarResearch", interstellar) + "\n\n" +
                           RBUText.T("Dev_MultiEngineHintFooter");
             Find.WindowStack.Add(new Dialog_MessageBox(text,
                 null, null, "Close".Translate(), null,

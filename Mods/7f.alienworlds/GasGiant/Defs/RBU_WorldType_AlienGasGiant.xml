@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Gas Giant (alt4s.gasgiant). AWF sets the full-ocean elevation range, ice
+       giant temperatures and the churning-atmosphere ocean swap; the mod's own
+       Harmony patches suppress settlements/landmarks/factions while GasGiant
+       is AWF's active planet type. No landing/settlement is intended. -->
+  <RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+    <defName>RBU_World_AlienGasGiant</defName>
+    <label>gas giant</label>
+    <worldKind>Planet</worldKind>
+    <tier>4</tier>
+    <habitable>true</habitable>
+    <allowedBiomes>
+      <li><def>GasGiantAtmosphere</def><weightRange>(1,1)</weightRange></li>
+    </allowedBiomes>
+    <allowedBiomesByLayer>
+      <li>
+        <layer>Surface</layer>
+        <biomes>
+          <li><def>GasGiantAtmosphere</def><weightRange>(1,1)</weightRange></li>
+        </biomes>
+      </li>
+      <li><layer>Orbit</layer></li>
+    </allowedBiomesByLayer>
+    <temperatureOffsetMin>0</temperatureOffsetMin>
+    <temperatureOffsetMax>0</temperatureOffsetMax>
+    <rainfallShift>0</rainfallShift>
+    <minTechLevelHabitat IsNull="true" />
+    <requiredPlanetLayers>
+      <li>Surface</li>
+      <li>Orbit</li>
+    </requiredPlanetLayers>
+  </RimBoundUniverse.RBUDefs.RBU_WorldTypeDef>
+</Defs>

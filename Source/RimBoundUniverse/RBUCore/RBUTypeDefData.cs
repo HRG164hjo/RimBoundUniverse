@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -181,6 +181,12 @@ namespace RimBoundUniverse.RBUCore
         }
 
         public string IconPath;
+        /// <summary>v7.47: optional icon tint from RBU_WorldTypeDef.iconColor; false means the XML element was omitted.</summary>
+        public bool HasIconColor;
+        public float IconR = 1f;
+        public float IconG = 1f;
+        public float IconB = 1f;
+        public float IconA = 1f;
         public readonly List<RBUWeightedDef> AllowedBiomes = new List<RBUWeightedDef>();
         /// <summary>
         /// v6.5: biome pool per PlanetLayer tag. An entry with an empty list is

@@ -33,7 +33,9 @@ namespace RimBoundUniverse.RBUUI
         /// <summary>v6.13: hidden factions (Ancients, etc.) stay out by default.</summary>
         private bool showHiddenFactions;
         private string status = string.Empty;
+        private bool timeDifferential;
         private readonly Game previousGame;
+        private Game temporaryGame;
 
         public override string PageTitle => RBUText.T("Setup_Title");
 
@@ -81,7 +83,13 @@ namespace RimBoundUniverse.RBUUI
         {
             // Restore the entry-scene state. The temporary Game existed only to
             // satisfy WorldFactionsUIUtility's scenario-part lookup.
-            if (Current.Game != null && Current.Game != previousGame) Current.Game = previousGame;
+            // Only restore the Game object this page created; if another mod
+            // replaced Current.Game meanwhile, leave that replacement alone.
+            if (temporaryGame != null && ReferenceEquals(Current.Game, temporaryGame))
+            {
+                Current.Game = previousGame;
+                temporaryGame = null;
+            }
             base.PreClose();
         }
 
@@ -94,7 +102,7 @@ namespace RimBoundUniverse.RBUUI
         /// Idempotent: safe to call from both the constructor and PreOpen. The
         /// early return keeps Game.ClearCaches out of the per-entry hot path.
         /// </summary>
-        private static void EnsureScenarioContext()
+        private void EnsureScenarioContext()
         {
             if (Current.Game != null && Current.Game.Scenario != null) return;
             if (Current.Game != null)
@@ -107,7 +115,8 @@ namespace RimBoundUniverse.RBUUI
                 return;
             }
             Game.ClearCaches();
-            Current.Game = new Game();
+            temporaryGame = new Game();
+            Current.Game = temporaryGame;
             Current.Game.InitData = new GameInitData();
             Current.Game.Scenario = ResolveScenario();
         }
@@ -233,20 +242,26 @@ namespace RimBoundUniverse.RBUUI
                 seedBuffer = Widgets.TextField(new Rect(column.x + 126f, y, width - 266f, 30f), seedBuffer);
                 if (Widgets.ButtonText(new Rect(column.xMax - 132f, y, 132f, 30f), "Randomize"))
                     seedBuffer = GenText.RandomSeedString();
+                Widgets.CheckboxLabeled(new Rect(column.x, y + 38f, width, 24f),
+                    RBUText.T("Setup_TimeDifferential"), ref timeDifferential);
+                string timeDesc = RBUText.T("Setup_TimeDifferentialDesc");
+                float descHeight = Text.CalcHeight(timeDesc, width);
+                Widgets.Label(new Rect(column.x, y + 66f, width, descHeight), timeDesc);
             }
             else if (selectedUniverse != null)
             {
                 Listing_Standard listing = new Listing_Standard();
                 listing.Begin(new Rect(column.x, y, width, 240f));
-                listing.Label(RBUText.T("Setup_Id") + selectedUniverse.Id);
-                listing.Label(RBUText.T("Setup_SeedLabel") + (string.IsNullOrEmpty(selectedUniverse.SeedText) ? RBUText.T("Setup_Empty") : selectedUniverse.SeedText));
-                listing.Label(RBUText.T("Setup_Created") + selectedUniverse.CreatedUtc);
-                listing.Label(RBUText.T("Setup_CoordLimit") + selectedUniverse.CoordinateLimit);
-                listing.Label(RBUText.T("Setting_StarDensity") + selectedUniverse.StarDensity.ToString("0.##"));
-                listing.Label(RBUText.T("Setup_MapScale") + selectedUniverse.MapScale);
-                listing.Label(RBUText.T("Setup_Known") + selectedUniverse.KnownSystems.Count);
-                listing.Label(RBUText.T("Setup_Visited") + selectedUniverse.VisitedPlanets.Count);
-                listing.Label(RBUText.T("Setup_FactionCount") + selectedUniverse.FactionDefNames.Count);
+                listing.Label(RBUText.T("Setup_Id", selectedUniverse.Id));
+                listing.Label(RBUText.T("Setup_SeedLabel",
+                    string.IsNullOrEmpty(selectedUniverse.SeedText) ? RBUText.T("Setup_Empty") : selectedUniverse.SeedText));
+                listing.Label(RBUText.T("Setup_Created", selectedUniverse.CreatedUtc));
+                listing.Label(RBUText.T("Setup_CoordLimit", selectedUniverse.CoordinateLimit));
+                listing.Label(RBUText.T("Setup_StarDensity", selectedUniverse.StarDensity.ToString("0.##")));
+                listing.Label(RBUText.T("Setup_MapScale", selectedUniverse.MapScale));
+                listing.Label(RBUText.T("Setup_Known", selectedUniverse.KnownSystems.Count));
+                listing.Label(RBUText.T("Setup_Visited", selectedUniverse.VisitedPlanets.Count));
+                listing.Label(RBUText.T("Setup_FactionCount", selectedUniverse.FactionDefNames.Count));
                 listing.End();
             }
             else
@@ -372,7 +387,86 @@ namespace RimBoundUniverse.RBUUI
             // Vanilla accepts an empty seed: WorldGenerator hashes the string
             // directly and StableStringHash("") is a valid fixed hash.
             string seedText = seedBuffer ?? string.Empty;
-            string id = UniverseIds.NewUniverseId(seedText);
+            long utcTicks = DateTime.UtcNow.Ticks;
+            ulong actualSeed = UniverseIds.UserSeed(seedText, timeDifferential, utcTicks);
+            string id = UniverseIds.NewUniverseId(seedText, timeDifferential, utcTicks);
+            List<string> conflictIds = FindConflictingUniverseIds(id, seedText, actualSeed, timeDifferential);
+            List<string> factionDefNames = CaptureFactionDefNames();
+            if (conflictIds.Count > 0)
+            {
+                string capturedId = id;
+                string capturedSeedText = seedText;
+                ulong capturedSeed = actualSeed;
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                    RBUText.T("Setup_OverwriteSeedConfirm"),
+                    delegate
+                    {
+                        if (!CreateUniverse(capturedId, capturedSeedText, capturedSeed,
+                                conflictIds, factionDefNames))
+                            return;
+                        RBUUniverseSetupState.SetupPageShown = true;
+                        DoNext();
+                    },
+                    destructive: true,
+                    title: RBUText.T("Setup_OverwriteSeedTitle")));
+                return false;
+            }
+            return CreateUniverse(id, seedText, actualSeed, null, factionDefNames);
+        }
+
+        private List<string> CaptureFactionDefNames()
+        {
+            List<string> names = new List<string>();
+            foreach (FactionDef def in factions)
+            {
+                if (def != null) names.Add(def.defName);
+            }
+            return names;
+        }
+
+        private static bool MatchesSeed(UniverseDocument universe, string id, string seedText,
+            ulong actualSeed, bool timeDifferential)
+        {
+            if (universe == null) return false;
+            if (string.Equals(universe.Id, id, StringComparison.Ordinal)) return true;
+            if (universe.Seed == actualSeed) return true;
+            return !timeDifferential && universe.Seed == 0UL &&
+                   string.Equals(universe.SeedText ?? string.Empty, seedText ?? string.Empty,
+                       StringComparison.Ordinal);
+        }
+
+        private static List<string> FindConflictingUniverseIds(string id, string seedText,
+            ulong actualSeed, bool timeDifferential)
+        {
+            List<string> ids = new List<string>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+            if (UniversePaths.UniverseDirectoryExists(id) && seen.Add(id)) ids.Add(id);
+            List<UniverseDocument> existing = UniverseStore.ListUniverses();
+            for (int i = 0; i < existing.Count; i++)
+            {
+                UniverseDocument universe = existing[i];
+                if (!MatchesSeed(universe, id, seedText, actualSeed, timeDifferential)) continue;
+                if (string.IsNullOrEmpty(universe.Id) || !seen.Add(universe.Id)) continue;
+                ids.Add(universe.Id);
+            }
+            return ids;
+        }
+
+        private bool CreateUniverse(string id, string seedText, ulong actualSeed,
+            List<string> conflictIds, List<string> factionDefNames)
+        {
+            if (conflictIds != null && conflictIds.Count > 0)
+            {
+                for (int i = 0; i < conflictIds.Count; i++)
+                {
+                    if (UniverseStore.DeleteUniverse(conflictIds[i])) continue;
+                    status = RBUText.T("Setup_ClearFail");
+                    RefreshUniverses();
+                    return false;
+                }
+                RBUStarSystemView.ResetCaches();
+            }
+
             UniverseDocument doc = UniverseStore.LoadOrCreate(id, string.Empty);
             if (doc == null)
             {
@@ -380,18 +474,26 @@ namespace RimBoundUniverse.RBUUI
                 return false;
             }
             doc.SeedText = seedText;
-            doc.Seed = UniverseIds.Hash64("RBU:USERSEED:" + seedText);
+            doc.Seed = actualSeed;
             // v4.9/v6.0: capture the configured universe size, density and
             // star-map scale at creation time.
             doc.CoordinateLimit = UniverseSettings.CoordinateLimit;
             doc.StarDensity = UniverseSettings.StarDensity;
             doc.MapScale = UniverseSettings.MapScale;
             doc.FactionDefNames.Clear();
-            foreach (FactionDef def in factions)
+            if (factionDefNames != null)
             {
-                if (def != null) doc.FactionDefNames.Add(def.defName);
+                for (int i = 0; i < factionDefNames.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(factionDefNames[i]))
+                        doc.FactionDefNames.Add(factionDefNames[i]);
+                }
             }
-            UniverseStore.SaveUniverse(id, doc);
+            if (!UniverseStore.SaveUniverse(id, doc))
+            {
+                status = RBUText.T("Setup_CreateFail");
+                return false;
+            }
             RBUUniverseSetupState.CreateNewUniverse(id, doc.SeedText, doc.FactionDefNames);
             return true;
         }

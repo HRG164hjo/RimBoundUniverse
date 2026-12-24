@@ -84,9 +84,11 @@ namespace RimBoundUniverse.RBUCavern
                 tile.rainfall = 0f;
                 tile.pollution = 0f;
 
-                BiomeDef chosen = worldType != null
-                    ? RBU_BiomePlanner.Choose(rock, tile, planetTile, layer, worldType, layerTag)
-                    : null;
+                BiomeDef chosen = null;
+                if (tunnel[i] && worldType != null)
+                {
+                    chosen = RBU_BiomePlanner.Choose(rock, tile, planetTile, layer, worldType, layerTag, center);
+                }
                 if (chosen == null) chosen = tunnel[i] ? (moss ?? rock) : rock;
 
                 if (RBU_WaterRoleUtility.IsLakeLike(chosen))

@@ -46,37 +46,6 @@ namespace RimBoundUniverse.RBUHarmony
     }
 
     /// <summary>
-    /// Gravship facilities link to every engine within range in def order.
-    /// When several engines share a hull, prefer the primary (lowest loadID):
-    /// reject a secondary candidate if the primary could link to this facility.
-    /// Falls back to the secondary when the primary is unavailable/out of range.
-    /// </summary>
-    [HarmonyPatch(typeof(CompAffectedByFacilities), "CanLinkTo")]
-    internal static class Patch_GravFacilityPrimaryLink
-    {
-        private static bool Prefix(CompAffectedByFacilities __instance, Thing facility, ref bool __result)
-        {
-            Thing parent = __instance.parent;
-            Building_GravEngine candidate = parent as Building_GravEngine;
-            if (candidate == null || facility == null || facility.TryGetComp<CompGravshipFacility>() == null) return true;
-            if (!RBUGravEngineSet.AdvancedDone || parent.Map == null) return true;
-
-            List<Building_GravEngine> engines = RBUGravEngineSet.Collect(parent.Map);
-            if (engines.Count <= 1) return true;
-            Building_GravEngine primary = engines[0];
-            if (candidate == primary) return true;
-
-            CompAffectedByFacilities primaryComp = primary.TryGetComp<CompAffectedByFacilities>();
-            if (primaryComp != null && primaryComp.CanLinkTo(facility))
-            {
-                __result = false;
-                return false;
-            }
-            return true;
-        }
-    }
-
-    /// <summary>
     /// During an RBU jump, replace the vanilla "at least 10 fuel" test with the
     /// RBU contract (all engines full, total fuel strictly greater than hull
     /// cells). Keeps every other vanilla/VGE/CH2 rejection intact.
@@ -148,13 +117,16 @@ namespace RimBoundUniverse.RBUHarmony
     [HarmonyPatch(typeof(Building_GravEngine), "UpdateSubstructureIfNeeded")]
     internal static class Patch_GravEngineRenameDialogMultiEngine
     {
+        private static readonly FieldInfo HaveShownNameDialogField =
+            AccessTools.Field(typeof(Building_GravEngine), "haveShownNameDialog");
+
         private static void Prefix(Building_GravEngine __instance, bool regenerateSectionLayers)
         {
             if (!RBUGravEngineSet.AdvancedDone || __instance.Map == null) return;
             List<Building_GravEngine> engines = RBUGravEngineSet.Collect(__instance.Map);
             if (engines.Count < 2 || engines[0] == __instance) return;
-            FieldInfo flag = AccessTools.Field(typeof(Building_GravEngine), "haveShownNameDialog");
-            if (flag != null) flag.SetValue(__instance, true);
+            if (HaveShownNameDialogField != null)
+                HaveShownNameDialogField.SetValue(__instance, true);
         }
     }
 
