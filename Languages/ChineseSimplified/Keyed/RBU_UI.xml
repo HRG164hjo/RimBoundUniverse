@@ -96,6 +96,7 @@
   <RBU_Map_TitlePlanetary>选择行星际跃迁目的地</RBU_Map_TitlePlanetary>
   <RBU_Map_Universe>宇宙：{0}</RBU_Map_Universe>
   <RBU_Map_Warning>警告：跃迁将消耗全部燃料，并使引擎进入长时间冷却。</RBU_Map_Warning>
+  <RBU_Map_BlindEyeWarning>警告：新星球的殖民舰队势力并没有被我们的心灵能力影响，在我们到达新星球的瞬间，他们就可能注意到我们拥有封存科技的事实，并对我们展开行动。</RBU_Map_BlindEyeWarning>
   <RBU_Msg_Abort>RBU 跃迁已中止：{0}</RBU_Msg_Abort>
   <RBU_Msg_FailedStart>RBU 跃迁启动失败，请查看 Player.log。</RBU_Msg_FailedStart>
   <RBU_Msg_NoConsole>未找到已连接的驾驶台。</RBU_Msg_NoConsole>
@@ -133,6 +134,15 @@
   <RBU_Setting_UniverseSize>宇宙大小（各轴半径）：</RBU_Setting_UniverseSize>
   <RBU_Setting_UniverseStarMap>宇宙星图</RBU_Setting_UniverseStarMap>
   <RBU_Setting_VanillaHint>未修改的 RimWorld 1.7 地表尺寸。</RBU_Setting_VanillaHint>
+  <RBU_Setup_KeyId>编号</RBU_Setup_KeyId>
+  <RBU_Setup_KeySeed>种子</RBU_Setup_KeySeed>
+  <RBU_Setup_KeyCreated>创建时间</RBU_Setup_KeyCreated>
+  <RBU_Setup_KeyCoordLimit>坐标上限</RBU_Setup_KeyCoordLimit>
+  <RBU_Setup_KeyStarDensity>恒星密度</RBU_Setup_KeyStarDensity>
+  <RBU_Setup_KeyMapScale>星图比例</RBU_Setup_KeyMapScale>
+  <RBU_Setup_KeyKnown>已知星系</RBU_Setup_KeyKnown>
+  <RBU_Setup_KeyVisited>已访问行星</RBU_Setup_KeyVisited>
+  <RBU_Setup_KeyFactions>派系</RBU_Setup_KeyFactions>
   <RBU_Setup_CoordLimit>坐标上限：{0}</RBU_Setup_CoordLimit>
   <RBU_Setup_CreateFail>无法创建宇宙文件。</RBU_Setup_CreateFail>
   <RBU_Setup_CreateNew>创建新宇宙</RBU_Setup_CreateNew>
@@ -167,6 +177,14 @@
   <RBU_Tab_Switched>已切换至 {0}</RBU_Tab_Switched>
   <RBU_Tab_Tip>提示：外层也可通过缩放切换（选项 &gt; 缩放切换图层）。洞穴层没有缩放链接——请先建造钻头，再建造竖井并步行进入。</RBU_Tab_Tip>
   <RBU_Tab_Title>RimBound Universe</RBU_Tab_Title>
+  <RBU_Tab_CaptionSystem>当前星系</RBU_Tab_CaptionSystem>
+  <RBU_Tab_CaptionBody>当前天体</RBU_Tab_CaptionBody>
+  <RBU_Tab_CurrentBadge>当前</RBU_Tab_CurrentBadge>
+  <RBU_Tab_TileCount>{0} 地块</RBU_Tab_TileCount>
+  <RBU_Common_Cancel>取消</RBU_Common_Cancel>
+  <RBU_Setup_SelectScenario>选择剧本</RBU_Setup_SelectScenario>
+  <RBU_Setup_Randomize>随机</RBU_Setup_Randomize>
+  <RBU_Create_MoonCount>卫星：{0}</RBU_Create_MoonCount>
   <RBU_Primary_IsPrimary>主要重力引擎</RBU_Primary_IsPrimary>
   <RBU_Primary_SetPrimary>设为主要重力引擎</RBU_Primary_SetPrimary>
   <RBU_Primary_CurrentDesc>本引擎是当前地图的主要重力引擎。</RBU_Primary_CurrentDesc>
@@ -234,4 +252,22 @@
   <RBU_Setup_OverwriteSeedConfirm>这个宇宙使用的种子与已有宇宙相同，继续创建将覆盖已有宇宙，是否确认继续？</RBU_Setup_OverwriteSeedConfirm>
   <RBU_Setup_OverwriteSeedTitle>覆盖已有宇宙</RBU_Setup_OverwriteSeedTitle>
   <RBU_Setup_ClearFail>无法清空已有宇宙文件夹。</RBU_Setup_ClearFail>
+  <RBU_Extract_Title>从旧星球提取人员与物资</RBU_Extract_Title>
+  <RBU_Extract_Hint>选择要提取至{0}的人员与物资。</RBU_Extract_Hint>
+  <RBU_Extract_TargetMap>当前地图</RBU_Extract_TargetMap>
+  <RBU_Extract_None>旧星球池中没有可提取的人员或物资。</RBU_Extract_None>
+  <RBU_Extract_SourceHeader>{0}（{1}）</RBU_Extract_SourceHeader>
+  <RBU_Extract_SectionPawns>人员：{0}</RBU_Extract_SectionPawns>
+  <RBU_Extract_SectionGoods>物资：{0}</RBU_Extract_SectionGoods>
+  <RBU_Extract_Row>{0} - {1}（{2}，地块 {3}）</RBU_Extract_Row>
+  <RBU_Extract_GoodsRow>{0} x{1}（{2}，地块 {3}）</RBU_Extract_GoodsRow>
+  <RBU_Extract_Cat_camp>营地人员</RBU_Extract_Cat_camp>
+  <RBU_Extract_Cat_worker>工人</RBU_Extract_Cat_worker>
+  <RBU_Extract_Cat_prisoner>囚犯</RBU_Extract_Cat_prisoner>
+  <RBU_Extract_SelectAll>全选</RBU_Extract_SelectAll>
+  <RBU_Extract_Clear>清空</RBU_Extract_Clear>
+  <RBU_Extract_Confirm>提取（{0}）</RBU_Extract_Confirm>
+  <RBU_Extract_Cancel>取消</RBU_Extract_Cancel>
+  <RBU_Extract_Done>已提取人员 {0} 名、物资 {1} 件。</RBU_Extract_Done>
+  <RBU_Extract_Failed>有人员 {0} 名、物资 {1} 件提取失败，仍保留在池中。</RBU_Extract_Failed>
 </LanguageData>

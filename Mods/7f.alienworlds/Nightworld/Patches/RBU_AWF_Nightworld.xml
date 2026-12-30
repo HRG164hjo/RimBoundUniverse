@@ -3,13 +3,19 @@
   <Operation Class="PatchOperationAdd">
     <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
     <value>
-      <li><def>RBU_World_AlienNightworld</def><weightRange>(0.25,0.75)</weightRange></li>
+      <li><def>RBU_World_AlienNightworld</def><weightRange>(0.125,0.25)</weightRange></li>
     </value>
   </Operation>
   <Operation Class="PatchOperationAdd">
     <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
     <value>
-      <li><def>RBU_World_AlienNightworld</def><weightRange>(0.25,0.75)</weightRange></li>
+      <li><def>RBU_World_AlienNightworld</def><weightRange>(0.125,0.25)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Dark"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienNightworld</def><weightRange>(0.5,1.0)</weightRange></li>
     </value>
   </Operation>
 </Patch>

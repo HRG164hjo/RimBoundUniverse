@@ -1,0 +1,11 @@
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashlands_Compat.csproj.AssemblyReference.cache
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashlands_Compat.GeneratedMSBuildEditorConfig.editorconfig
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashlands_Compat.csproj.CoreCompileInputs.cache
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashlands_Compat.sourcelink.json
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\Assemblies\RBU_Ashlands_Compat.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\Assemblies\RBU_Ashlands_Compat.pdb
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashlands_Compat.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\refint\RBU_Ashlands_Compat.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashlands_Compat.pdb
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\ref\RBU_Ashlands_Compat.dll
+C:\Applications\Steam\steamapps\common\RimWorld\Mods\RimBoundUniverse\Mods\SirMashedPotato.Ashlands\obj\Release\RBU_Ashl.A201EECE.Up2Date

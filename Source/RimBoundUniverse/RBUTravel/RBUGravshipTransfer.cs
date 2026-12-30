@@ -36,8 +36,12 @@ namespace RimBoundUniverse.RBUTravel
             AccessTools.Field(typeof(Pawn_OutfitTracker), "curApparelPolicy");
         private static readonly FieldInfo DrugPolicyField =
             AccessTools.Field(typeof(Pawn_DrugPolicyTracker), "curPolicy");
+        private static readonly FieldInfo FoodPolicyField =
+            AccessTools.Field(typeof(Pawn_FoodRestrictionTracker), "curPolicy");
+        private static readonly FieldInfo ReadingPolicyField =
+            AccessTools.Field(typeof(Pawn_ReadingTracker), "curPolicy");
 
-        private struct CrossSaveRefs
+        internal struct CrossSaveRefs
         {
             public Pawn_IdeoTracker IdeoTracker;
             public object Ideo;
@@ -47,6 +51,10 @@ namespace RimBoundUniverse.RBUTravel
             public object Outfit;
             public Pawn_DrugPolicyTracker Drugs;
             public object DrugPolicy;
+            public Pawn_FoodRestrictionTracker FoodRestrictions;
+            public object FoodPolicy;
+            public Pawn_ReadingTracker Reading;
+            public object ReadingPolicy;
         }
 
         private static string PathFor(string universeId)
@@ -141,7 +149,7 @@ namespace RimBoundUniverse.RBUTravel
             }
         }
 
-        private static List<CrossSaveRefs> StripCrossSaveReferences(RBUTravellingCrew crew)
+        internal static List<CrossSaveRefs> StripCrossSaveReferences(RBUTravellingCrew crew)
         {
             List<CrossSaveRefs> result = new List<CrossSaveRefs>();
             if (crew == null || crew.Pawns == null) return result;
@@ -149,69 +157,94 @@ namespace RimBoundUniverse.RBUTravel
             {
                 Pawn pawn = crew.Pawns[i];
                 if (pawn == null) continue;
-                CrossSaveRefs refs = new CrossSaveRefs();
-                try
-                {
-                    if (pawn.ideo != null)
-                    {
-                        refs.IdeoTracker = pawn.ideo;
-                        if (IdeoField != null)
-                        {
-                            refs.Ideo = IdeoField.GetValue(pawn.ideo);
-                            IdeoField.SetValue(pawn.ideo, null);
-                        }
-                        if (PreviousIdeosField != null)
-                        {
-                            refs.PreviousIdeos = PreviousIdeosField.GetValue(pawn.ideo) as List<Ideo>;
-                            if (refs.PreviousIdeos != null)
-                            {
-                                refs.PreviousIdeosCopy = new List<Ideo>(refs.PreviousIdeos);
-                                refs.PreviousIdeos.Clear();
-                            }
-                        }
-                    }
-                    if (pawn.outfits != null && OutfitField != null)
-                    {
-                        refs.Outfits = pawn.outfits;
-                        refs.Outfit = OutfitField.GetValue(pawn.outfits);
-                        OutfitField.SetValue(pawn.outfits, null);
-                    }
-                    if (pawn.drugs != null && DrugPolicyField != null)
-                    {
-                        refs.Drugs = pawn.drugs;
-                        refs.DrugPolicy = DrugPolicyField.GetValue(pawn.drugs);
-                        DrugPolicyField.SetValue(pawn.drugs, null);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    RBULog.Warning("[RBU] Could not fully strip cross-save references from " + pawn + ": " + ex.Message);
-                }
-                result.Add(refs);
+                result.Add(StripCrossSaveReferences(pawn));
             }
             return result;
         }
 
-        private static void RestoreCrossSaveReferences(List<CrossSaveRefs> refs)
+        internal static CrossSaveRefs StripCrossSaveReferences(Pawn pawn)
         {
-            for (int i = 0; i < refs.Count; i++)
+            CrossSaveRefs refs = new CrossSaveRefs();
+            if (pawn == null) return refs;
+            try
             {
-                CrossSaveRefs r = refs[i];
-                try
+                if (pawn.ideo != null)
                 {
-                    if (r.IdeoTracker != null && IdeoField != null) IdeoField.SetValue(r.IdeoTracker, r.Ideo);
-                    if (r.PreviousIdeos != null && r.PreviousIdeosCopy != null)
+                    refs.IdeoTracker = pawn.ideo;
+                    if (IdeoField != null)
                     {
-                        r.PreviousIdeos.Clear();
-                        r.PreviousIdeos.AddRange(r.PreviousIdeosCopy);
+                        refs.Ideo = IdeoField.GetValue(pawn.ideo);
+                        IdeoField.SetValue(pawn.ideo, null);
                     }
-                    if (r.Outfits != null && OutfitField != null) OutfitField.SetValue(r.Outfits, r.Outfit);
-                    if (r.Drugs != null && DrugPolicyField != null) DrugPolicyField.SetValue(r.Drugs, r.DrugPolicy);
+                    if (PreviousIdeosField != null)
+                    {
+                        refs.PreviousIdeos = PreviousIdeosField.GetValue(pawn.ideo) as List<Ideo>;
+                        if (refs.PreviousIdeos != null)
+                        {
+                            refs.PreviousIdeosCopy = new List<Ideo>(refs.PreviousIdeos);
+                            refs.PreviousIdeos.Clear();
+                        }
+                    }
                 }
-                catch (Exception ex)
+                if (pawn.outfits != null && OutfitField != null)
                 {
-                    RBULog.Warning("[RBU] Could not restore cross-save references: " + ex.Message);
+                    refs.Outfits = pawn.outfits;
+                    refs.Outfit = OutfitField.GetValue(pawn.outfits);
+                    OutfitField.SetValue(pawn.outfits, null);
                 }
+                if (pawn.drugs != null && DrugPolicyField != null)
+                {
+                    refs.Drugs = pawn.drugs;
+                    refs.DrugPolicy = DrugPolicyField.GetValue(pawn.drugs);
+                    DrugPolicyField.SetValue(pawn.drugs, null);
+                }
+                if (pawn.foodRestriction != null && FoodPolicyField != null)
+                {
+                    refs.FoodRestrictions = pawn.foodRestriction;
+                    refs.FoodPolicy = FoodPolicyField.GetValue(pawn.foodRestriction);
+                    FoodPolicyField.SetValue(pawn.foodRestriction, null);
+                }
+                if (pawn.reading != null && ReadingPolicyField != null)
+                {
+                    refs.Reading = pawn.reading;
+                    refs.ReadingPolicy = ReadingPolicyField.GetValue(pawn.reading);
+                    ReadingPolicyField.SetValue(pawn.reading, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                RBULog.Warning("[RBU] Could not fully strip cross-save references from " + pawn + ": " + ex.Message);
+            }
+            return refs;
+        }
+
+        internal static void RestoreCrossSaveReferences(List<CrossSaveRefs> refs)
+        {
+            if (refs == null) return;
+            for (int i = 0; i < refs.Count; i++)
+                RestoreCrossSaveReferences(refs[i]);
+        }
+
+        internal static void RestoreCrossSaveReferences(CrossSaveRefs r)
+        {
+            try
+            {
+                if (r.IdeoTracker != null && IdeoField != null) IdeoField.SetValue(r.IdeoTracker, r.Ideo);
+                if (r.PreviousIdeos != null && r.PreviousIdeosCopy != null)
+                {
+                    r.PreviousIdeos.Clear();
+                    r.PreviousIdeos.AddRange(r.PreviousIdeosCopy);
+                }
+                if (r.Outfits != null && OutfitField != null) OutfitField.SetValue(r.Outfits, r.Outfit);
+                if (r.Drugs != null && DrugPolicyField != null) DrugPolicyField.SetValue(r.Drugs, r.DrugPolicy);
+                if (r.FoodRestrictions != null && FoodPolicyField != null)
+                    FoodPolicyField.SetValue(r.FoodRestrictions, r.FoodPolicy);
+                if (r.Reading != null && ReadingPolicyField != null)
+                    ReadingPolicyField.SetValue(r.Reading, r.ReadingPolicy);
+            }
+            catch (Exception ex)
+            {
+                RBULog.Warning("[RBU] Could not restore cross-save references: " + ex.Message);
             }
         }
 

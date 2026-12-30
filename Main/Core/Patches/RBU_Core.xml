@@ -11,10 +11,6 @@
       </li>
     </value>
   </Operation>
-  <!-- Water biomes need terrainsByFertility for map generation: TerrainFrom
-       selects a TerrainThreshold by fertility, and with the list empty it
-       falls back to Sand (which is why camping on an ocean tile produced an
-       all-sand map). Only add when no other mod already supplied one. -->
   <Operation Class="PatchOperationAdd">
     <xpath>Defs/BiomeDef[defName="Lake" and not(terrainsByFertility)]</xpath>
     <value>
@@ -32,16 +28,11 @@
       </terrainsByFertility>
     </value>
   </Operation>
+  
   <Operation Class="PatchOperationAddModExtension">
     <xpath>Defs/BiomeDef[defName="Ocean"]</xpath>
     <value>
       <li Class="RimBoundUniverse.RBUDefs.RBU_ResearchGatedBiome" />
-      <!-- v7.35: RBU_WaterRoleUtility.IsLakeLike / IsOceanLike are now the
-           single source of truth for "is this water a lake or a sea" (the
-           Lakes remap and the cavern terrain step both ask). Vanilla Ocean and
-           Lake are special-cased in that utility, so declaring the ocean role
-           here costs nothing and keeps a pool that mixes Ocean with
-           RBU_ToxicLake resolving lakes to the lake. -->
       <li Class="RimBoundUniverse.RBUDefs.RBU_WaterRoleExtension">
         <consideredOcean>true</consideredOcean>
       </li>

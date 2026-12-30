@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+    <defName>RBU_Star_Ashlands</defName>
+    <label>ashlands star</label>
+    <iconPath>stars/mods/ashlandstar</iconPath>
+    <tinyIconPath>stars/mods/ashlandstartiny</tinyIconPath>
+    <selectionWeight>15</selectionWeight>
+    <temperatureShift>1</temperatureShift>
+    <rainfallShift>0</rainfallShift>
+    <pollution>0.15</pollution>
+    <lightGlow>1</lightGlow>
+    <fixedPlanetChance>0.85</fixedPlanetChance>
+    <fixedMoonChance>0.75</fixedMoonChance>
+    <allowedWorldTypes>
+      <li><def>RBU_World_AshlandsDormant</def><weightRange>(2,4)</weightRange></li>
+      <li><def>RBU_World_AshlandsActive</def><weightRange>(2,4)</weightRange></li>
+      <li><def>RBU_World_AshlandsBlighted</def><weightRange>(2,4)</weightRange></li>
+      <li><def>RBU_World_AshlandsExtinct</def><weightRange>(2,4)</weightRange></li>
+      <li><def>RBU_Moon_Vacuum</def><weightRange>(0.5,1.5)</weightRange></li>
+      <li><def>RBU_Moon_Arid</def><weightRange>(0.5,1.5)</weightRange></li>
+      <li><def>RBU_Moon_Temperate</def><weightRange>(0.5,1.5)</weightRange></li>
+    </allowedWorldTypes>
+  </RimBoundUniverse.RBUDefs.RBU_StarTypeDef>
+</Defs>

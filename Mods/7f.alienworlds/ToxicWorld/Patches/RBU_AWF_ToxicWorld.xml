@@ -61,13 +61,19 @@
   <Operation Class="PatchOperationAdd">
     <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Radioactive"]/allowedWorldTypes</xpath>
     <value>
-      <li><def>RBU_World_AlienToxic</def><weightRange>(0.8,2.4)</weightRange></li>
+      <li><def>RBU_World_AlienToxic</def><weightRange>(1.2,2.4)</weightRange></li>
     </value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Temperate"]/allowedWorldTypes</xpath>
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Dark"]/allowedWorldTypes</xpath>
     <value>
       <li><def>RBU_World_AlienToxic</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienToxic</def><weightRange>(0.15,0.3)</weightRange></li>
     </value>
   </Operation>
 </Patch>

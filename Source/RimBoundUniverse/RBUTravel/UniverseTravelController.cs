@@ -352,6 +352,8 @@ namespace RimBoundUniverse.RBUTravel
 
             // Save source first (external files are written by the SaveGame patch),
             // then mark and load destination. The disk marker survives a crash.
+            PlanetPawnPool.CaptureForDeparture(manifest.UniverseId, manifest.FromPlanetId);
+            PlanetPawnPool.RecordWorldProgress(manifest.UniverseId, manifest.FromPlanetId, manifest.SourceSaveName);
             anchor.BeforeSave();
             GameDataSaveLoader.SaveGame(manifest.SourceSaveName);
             TravelBridge.WriteMarker(manifest.UniverseId, toPlanetId, "loaded-source-saved");
@@ -569,6 +571,8 @@ namespace RimBoundUniverse.RBUTravel
                 return false;
             }
 
+            PlanetPawnPool.CaptureForDeparture(manifest.UniverseId, manifest.FromPlanetId);
+            PlanetPawnPool.RecordWorldProgress(manifest.UniverseId, manifest.FromPlanetId, manifest.SourceSaveName);
             anchor.BeforeSave();
             GameDataSaveLoader.SaveGame(manifest.SourceSaveName);
             TravelBridge.WriteMarker(manifest.UniverseId, toPlanetId, "source-saved-before-generate");
@@ -636,6 +640,8 @@ namespace RimBoundUniverse.RBUTravel
                 return false;
             }
 
+            PlanetPawnPool.CaptureForDeparture(manifest.UniverseId, manifest.FromPlanetId);
+            PlanetPawnPool.RecordWorldProgress(manifest.UniverseId, manifest.FromPlanetId, manifest.SourceSaveName);
             anchor.BeforeSave();
             GameDataSaveLoader.SaveGame(manifest.SourceSaveName);
             TravelBridge.WriteMarker(manifest.UniverseId, toMoonId, "source-saved-before-generate-moon");

@@ -109,7 +109,7 @@ namespace RimBoundUniverse.RBUTravel
                 return;
             }
 
-            Widgets.DrawBoxSolid(inRect, new Color(0.01f, 0.015f, 0.03f, 1f));
+            Widgets.DrawBoxSolid(inRect, RBUTheme.SpaceBottom);
             bool interstellar = RBUJumpTransitionState.Mode == (int)RBUJumpMode.Interstellar;
             float t = Mathf.Clamp01(elapsed / totalSeconds);
 
@@ -125,11 +125,9 @@ namespace RimBoundUniverse.RBUTravel
                 DrawSystemLeg(inRect, legT, interstellar);
             }
 
-            Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.LowerCenter;
-            Widgets.Label(new Rect(0f, inRect.height - 34f, inRect.width, 24f),
-                RBUText.T("Transition_SkipHint"));
-            Text.Anchor = TextAnchor.UpperLeft;
+            RBUTheme.DrawLabelShadow(new Rect(0f, inRect.height - 38f, inRect.width, 24f),
+                RBUText.T("Transition_SkipHint"), RBUTheme.TextSecondary, GameFont.Small,
+                TextAnchor.LowerCenter);
 
             if (Widgets.ButtonInvisible(inRect)) Finish();
         }
@@ -153,7 +151,7 @@ namespace RimBoundUniverse.RBUTravel
                 RBUJumpTransitionState.SystemX, RBUJumpTransitionState.SystemY,
                 RBUJumpTransitionState.FromSystemX, RBUJumpTransitionState.FromSystemY,
                 anchor.Universe.CoordinateLimit, anchor.Universe.StarDensity, mapScale);
-            DrawRoute(start, end, t, RBUText.T("Transition_InterstellarUniverse"));
+            DrawRoute(rect, start, end, t, RBUText.T("Transition_InterstellarUniverse"));
         }
 
         private void DrawSystemLeg(Rect rect, float t, bool interstellar)
@@ -193,7 +191,7 @@ namespace RimBoundUniverse.RBUTravel
             // readout. "You are here" now lives on the destination picker as a
             // small player-faction badge; the route markers already show the
             // departure and arrival bodies, so no text label is drawn here.
-            DrawRoute(start, end, t, interstellar
+            DrawRoute(rect, start, end, t, interstellar
                 ? RBUText.T("Transition_InterstellarSystem")
                 : RBUText.T("Transition_Planetary"));
         }
@@ -205,27 +203,44 @@ namespace RimBoundUniverse.RBUTravel
             return 0;
         }
 
-        private void DrawRoute(Vector2 start, Vector2 end, float t, string label)
+        private void DrawRoute(Rect rect, Vector2 start, Vector2 end, float t, string label)
         {
             DrawMarker(start);
             DrawMarker(end);
-            Widgets.DrawLine(start, end, RouteColor, 2f);
+            Color glow = new Color(RouteColor.r, RouteColor.g, RouteColor.b, 0.16f);
+            Color core = new Color(RouteColor.r, RouteColor.g, RouteColor.b, 0.90f);
+            Widgets.DrawLine(start, end, glow, 2.6f);
+            Widgets.DrawLine(start, end, core, 0.55f);
             Vector2 shipPos = Vector2.Lerp(start, end, t);
             float angle = Mathf.Atan2(end.y - start.y, end.x - start.x) * Mathf.Rad2Deg;
+            RBUTheme.DrawGlow(shipPos, 22f, new Color(RouteColor.r, RouteColor.g, RouteColor.b, 0.35f));
             if (shipIcon != null)
                 Widgets.DrawTextureRotated(shipPos, shipIcon, angle, 1f);
             else
-                Widgets.DrawBoxSolid(new Rect(shipPos.x - 5f, shipPos.y - 5f, 10f, 10f), RouteColor);
+                RBUTheme.DrawDisc(shipPos, 4f, RouteColor);
 
+            GameFont previousFont = Text.Font;
+            bool previousWrap = Text.WordWrap;
             Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.UpperCenter;
-            Widgets.Label(new Rect(0f, 18f, UI.screenWidth, 24f), label);
-            Text.Anchor = TextAnchor.UpperLeft;
+            Text.WordWrap = false;
+            Vector2 labelSize = Text.CalcSize(label);
+            Text.Font = previousFont;
+            Text.WordWrap = previousWrap;
+            float pillWidth = Mathf.Clamp(labelSize.x + 36f, 160f, Mathf.Max(160f, rect.width - 40f));
+            Rect pill = new Rect(rect.center.x - pillWidth * 0.5f, rect.y + 18f, pillWidth, 28f);
+            RBUTheme.Fill(pill, new Color(0.025f, 0.040f, 0.070f, 0.84f));
+            RBUTheme.Fill(new Rect(pill.x, pill.y + 4f, 2f, pill.height - 8f), RBUTheme.Accent);
+            RBUTheme.DrawFrame(pill, RBUTheme.Border);
+            RBUTheme.DrawLabel(pill, label, RBUTheme.TextPrimary, GameFont.Small,
+                TextAnchor.MiddleCenter, true);
         }
 
         private static void DrawMarker(Vector2 pos)
         {
-            Widgets.DrawBoxSolid(new Rect(pos.x - 4f, pos.y - 4f, 8f, 8f), RouteColor);
+            RBUTheme.DrawGlow(pos, 14f, new Color(RouteColor.r, RouteColor.g, RouteColor.b, 0.32f));
+            RBUTheme.DrawDisc(pos, 4.5f, new Color(0.02f, 0.03f, 0.05f, 0.90f));
+            RBUTheme.DrawRing(pos, 6f, RouteColor);
+            RBUTheme.DrawDisc(pos, 2f, RouteColor);
         }
 
         private void Finish()

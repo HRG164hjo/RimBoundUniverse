@@ -368,7 +368,7 @@ namespace RimBoundUniverse.RBUTravel
         /// pawn's own ID collide in practice, because the destination world
         /// allocated the same numeric range to its placeholder colonists.
         /// </summary>
-        private static void RebaseLoadIds(Pawn pawn)
+        internal static void RebaseLoadIds(Pawn pawn)
         {
             if (pawn == null || Current.Game == null || Current.Game.uniqueIDsManager == null) return;
             UniqueIDsManager ids = Current.Game.uniqueIDsManager;
@@ -473,7 +473,7 @@ namespace RimBoundUniverse.RBUTravel
             RBUTravellingCrew.Current = null;
         }
 
-        private static void RebindIdeo(Pawn pawn, Ideo ideo)
+        internal static void RebindIdeo(Pawn pawn, Ideo ideo)
         {
             if (ideo == null || pawn.ideo == null) return;
             if (pawn.ideo.Ideo == ideo) return;
@@ -498,7 +498,7 @@ namespace RimBoundUniverse.RBUTravel
         /// of those pawns was a rival (opinion at or below vanilla's
         /// <c>Pawn_RelationsTracker.RivalOpinionThreshold</c>).
         /// </summary>
-        private static CutRelationTally DropForeignRelations(Pawn pawn, HashSet<Pawn> travelling)
+        internal static CutRelationTally DropForeignRelations(Pawn pawn, HashSet<Pawn> travelling)
         {
             CutRelationTally tally = default;
             if (pawn.relations == null) return tally;
@@ -559,7 +559,7 @@ namespace RimBoundUniverse.RBUTravel
         }
 
         /// <summary>v7.15: result of one DropForeignRelations pass.</summary>
-        private struct CutRelationTally
+        internal struct CutRelationTally
         {
             public int Dropped;
             public int Rivals;

@@ -327,6 +327,12 @@ namespace RimBoundUniverse.RBUCore
         public string PlanetClass = "Terrestrial";
         public bool Visited;
         public long LastVisitTick;
+        /// <summary>World map progress is kept in the per-planet .rws save; this
+        /// metadata records which save carries it and where extracted pawns live.</summary>
+        public string WorldSaveName = string.Empty;
+        public long WorldProgressTick;
+        public int PawnPoolCount;
+        public string PawnPoolFile = string.Empty;
 
         // --- v3.2 summary/naming fields -----------------------------------------------
         public string SystemName;
@@ -387,6 +393,10 @@ namespace RimBoundUniverse.RBUCore
                 new XAttribute("planetClass", PlanetClass ?? string.Empty),
                 new XAttribute("visited", Visited ? "true" : "false"),
                 new XAttribute("lastVisitTick", LastVisitTick.ToString(CultureInfo.InvariantCulture)),
+                new XAttribute("worldSave", WorldSaveName ?? string.Empty),
+                new XAttribute("worldProgressTick", WorldProgressTick.ToString(CultureInfo.InvariantCulture)),
+                new XAttribute("pawnPoolCount", PawnPoolCount.ToString(CultureInfo.InvariantCulture)),
+                new XAttribute("pawnPoolFile", PawnPoolFile ?? string.Empty),
                 new XAttribute("systemName", SystemName ?? string.Empty),
                 new XAttribute("displayName", DisplayName ?? string.Empty),
                 new XAttribute("rainfall", Rainfall),
@@ -457,6 +467,10 @@ namespace RimBoundUniverse.RBUCore
             if (float.TryParse((string)root.Attribute("pollution"), NumberStyles.Float, CultureInfo.InvariantCulture, out coverage)) result.Pollution = coverage;
             long longValue;
             if (long.TryParse((string)root.Attribute("lastVisitTick"), out longValue)) result.LastVisitTick = longValue;
+            if (long.TryParse((string)root.Attribute("worldProgressTick"), out longValue)) result.WorldProgressTick = longValue;
+            if (int.TryParse((string)root.Attribute("pawnPoolCount"), out intValue)) result.PawnPoolCount = intValue;
+            result.WorldSaveName = (string)root.Attribute("worldSave") ?? string.Empty;
+            result.PawnPoolFile = (string)root.Attribute("pawnPoolFile") ?? string.Empty;
             result.Visited = string.Equals((string)root.Attribute("visited"), "true", StringComparison.OrdinalIgnoreCase);
 
             XElement relations = root.Element("relations");
@@ -530,6 +544,10 @@ namespace RimBoundUniverse.RBUCore
                 PlanetClass = baseDoc.PlanetClass,
                 Visited = baseDoc.Visited,
                 LastVisitTick = baseDoc.LastVisitTick,
+                WorldSaveName = baseDoc.WorldSaveName,
+                WorldProgressTick = baseDoc.WorldProgressTick,
+                PawnPoolCount = baseDoc.PawnPoolCount,
+                PawnPoolFile = baseDoc.PawnPoolFile,
                 SystemName = baseDoc.SystemName,
                 DisplayName = baseDoc.DisplayName,
                 Rainfall = baseDoc.Rainfall,

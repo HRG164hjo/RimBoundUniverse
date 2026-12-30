@@ -96,6 +96,7 @@
   <RBU_Map_TitlePlanetary>Select planetary jump destination</RBU_Map_TitlePlanetary>
   <RBU_Map_Universe>Universe: {0}</RBU_Map_Universe>
   <RBU_Map_Warning>Warning: the jump consumes ALL fuel and applies a long engine cooldown.</RBU_Map_Warning>
+  <RBU_Map_BlindEyeWarning>Warning: the colonial fleet on the new planet has not been influenced by our psychic power. The moment we arrive, they may notice that we possess sealed technology and take action against us.</RBU_Map_BlindEyeWarning>
   <RBU_Msg_Abort>RBU jump aborted: {0}</RBU_Msg_Abort>
   <RBU_Msg_FailedStart>RBU jump failed to start. See Player.log.</RBU_Msg_FailedStart>
   <RBU_Msg_NoConsole>No connected pilot console found.</RBU_Msg_NoConsole>
@@ -133,6 +134,15 @@
   <RBU_Setting_UniverseSize>Universe size (radius on each axis):</RBU_Setting_UniverseSize>
   <RBU_Setting_UniverseStarMap>Universe star map</RBU_Setting_UniverseStarMap>
   <RBU_Setting_VanillaHint>Unmodified RimWorld 1.7 surface size.</RBU_Setting_VanillaHint>
+  <RBU_Setup_KeyId>Id</RBU_Setup_KeyId>
+  <RBU_Setup_KeySeed>Seed</RBU_Setup_KeySeed>
+  <RBU_Setup_KeyCreated>Created</RBU_Setup_KeyCreated>
+  <RBU_Setup_KeyCoordLimit>Coordinate limit</RBU_Setup_KeyCoordLimit>
+  <RBU_Setup_KeyStarDensity>Star density</RBU_Setup_KeyStarDensity>
+  <RBU_Setup_KeyMapScale>Map scale</RBU_Setup_KeyMapScale>
+  <RBU_Setup_KeyKnown>Known systems</RBU_Setup_KeyKnown>
+  <RBU_Setup_KeyVisited>Visited planets</RBU_Setup_KeyVisited>
+  <RBU_Setup_KeyFactions>Factions</RBU_Setup_KeyFactions>
   <RBU_Setup_CoordLimit>Coordinate limit: {0}</RBU_Setup_CoordLimit>
   <RBU_Setup_CreateFail>Could not create universe files.</RBU_Setup_CreateFail>
   <RBU_Setup_CreateNew>Create New Universe</RBU_Setup_CreateNew>
@@ -167,6 +177,14 @@
   <RBU_Tab_Switched>Switched to {0}</RBU_Tab_Switched>
   <RBU_Tab_Tip>Tip: outer layers also switch by zooming (Options &gt; Zoom switch layer). The caverns have no zoom link - build a drill, then a shaft, and walk in.</RBU_Tab_Tip>
   <RBU_Tab_Title>RimBound Universe</RBU_Tab_Title>
+  <RBU_Tab_CaptionSystem>Current system</RBU_Tab_CaptionSystem>
+  <RBU_Tab_CaptionBody>Current body</RBU_Tab_CaptionBody>
+  <RBU_Tab_CurrentBadge>CURRENT</RBU_Tab_CurrentBadge>
+  <RBU_Tab_TileCount>{0} tiles</RBU_Tab_TileCount>
+  <RBU_Common_Cancel>Cancel</RBU_Common_Cancel>
+  <RBU_Setup_SelectScenario>Select scenario</RBU_Setup_SelectScenario>
+  <RBU_Setup_Randomize>Randomize</RBU_Setup_Randomize>
+  <RBU_Create_MoonCount>Moons: {0}</RBU_Create_MoonCount>
   <RBU_Primary_IsPrimary>Primary grav engine</RBU_Primary_IsPrimary>
   <RBU_Primary_SetPrimary>Set as primary grav engine</RBU_Primary_SetPrimary>
   <RBU_Primary_CurrentDesc>This engine is the primary grav engine for the current map.</RBU_Primary_CurrentDesc>
@@ -234,4 +252,22 @@ Off (default): the map size follows the celestial body's size def, so a small mo
   <RBU_Setup_OverwriteSeedConfirm>This universe uses the same seed as an existing universe. Continuing will overwrite the existing universe. Continue?</RBU_Setup_OverwriteSeedConfirm>
   <RBU_Setup_OverwriteSeedTitle>Overwrite existing universe</RBU_Setup_OverwriteSeedTitle>
   <RBU_Setup_ClearFail>Could not clear the existing universe folder.</RBU_Setup_ClearFail>
+  <RBU_Extract_Title>Extract personnel and goods from old planets</RBU_Extract_Title>
+  <RBU_Extract_Hint>Select personnel and goods to extract to {0}.</RBU_Extract_Hint>
+  <RBU_Extract_TargetMap>the current map</RBU_Extract_TargetMap>
+  <RBU_Extract_None>No extractable personnel or goods are stored in old-planet pools.</RBU_Extract_None>
+  <RBU_Extract_SourceHeader>{0} ({1})</RBU_Extract_SourceHeader>
+  <RBU_Extract_SectionPawns>Personnel: {0}</RBU_Extract_SectionPawns>
+  <RBU_Extract_SectionGoods>Goods: {0}</RBU_Extract_SectionGoods>
+  <RBU_Extract_Row>{0} - {1} ({2}, tile {3})</RBU_Extract_Row>
+  <RBU_Extract_GoodsRow>{0} x{1} ({2}, tile {3})</RBU_Extract_GoodsRow>
+  <RBU_Extract_Cat_camp>Camp</RBU_Extract_Cat_camp>
+  <RBU_Extract_Cat_worker>Worker</RBU_Extract_Cat_worker>
+  <RBU_Extract_Cat_prisoner>Prisoner</RBU_Extract_Cat_prisoner>
+  <RBU_Extract_SelectAll>Select all</RBU_Extract_SelectAll>
+  <RBU_Extract_Clear>Clear</RBU_Extract_Clear>
+  <RBU_Extract_Confirm>Extract ({0})</RBU_Extract_Confirm>
+  <RBU_Extract_Cancel>Cancel</RBU_Extract_Cancel>
+  <RBU_Extract_Done>Extracted {0} personnel and {1} goods.</RBU_Extract_Done>
+  <RBU_Extract_Failed>{0} personnel and {1} goods could not be extracted and remain in the pool.</RBU_Extract_Failed>
 </LanguageData>

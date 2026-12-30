@@ -203,6 +203,7 @@ namespace RimBoundUniverse.RBUCore
             if (Find.CurrentMap != null)
                 RBUGravshipFacilityLinks.ScheduleEngineSetSync(Find.CurrentMap, "new-game");
             TryRestoreMigration();
+            PlanetPawnPool.RefreshOptionalWorldModsAfterLoad();
             TrySaveAsDestination();
         }
         private void TrySaveAsDestination()
@@ -335,6 +336,7 @@ namespace RimBoundUniverse.RBUCore
             RBU_LayerAccessUtility.MirrorOrbitObjectsToAtmosphere();
             RBUVacuumState.RefreshForCurrentGame();
             TryRestoreMigration();
+            PlanetPawnPool.RefreshOptionalWorldModsAfterLoad();
         }
         private void TryRestoreMigration()
         {

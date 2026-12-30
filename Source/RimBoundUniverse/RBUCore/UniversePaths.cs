@@ -31,6 +31,9 @@ namespace RimBoundUniverse.RBUCore
         /// <summary>v7.7: per-universe faction identities (names, ideos, global leaders).</summary>
         public const string FactionFolderName = "Factions";
         public const string IdeoExtension = ".ideo";
+        /// <summary>Sidecar files holding live pawn pools per source planet/moon.</summary>
+        public const string PlanetStateFolderName = "PlanetState";
+        public const string PawnPoolExtension = ".pool";
 
         public static string Root
         {
@@ -90,6 +93,33 @@ namespace RimBoundUniverse.RBUCore
         {
             if (!EnsureUniverseDirectory(universeId)) return false;
             string directory = FactionDirectory(universeId);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            return Directory.Exists(directory);
+        }
+
+        public static string PlanetStateDirectory(string universeId)
+        {
+            return Path.Combine(UniverseDirectory(universeId), PlanetStateFolderName);
+        }
+
+        public static string PawnPoolFile(string universeId, string planetId)
+        {
+            string safe = planetId ?? "UNKNOWN";
+            foreach (char c in Path.GetInvalidFileNameChars()) safe = safe.Replace(c, '_');
+            return Path.Combine(PlanetStateDirectory(universeId), safe + PawnPoolExtension);
+        }
+
+        public static string PawnPoolRelativePath(string planetId)
+        {
+            string safe = planetId ?? "UNKNOWN";
+            foreach (char c in Path.GetInvalidFileNameChars()) safe = safe.Replace(c, '_');
+            return PlanetStateFolderName + "/" + safe + PawnPoolExtension;
+        }
+
+        public static bool EnsurePlanetStateDirectory(string universeId)
+        {
+            if (!EnsureUniverseDirectory(universeId)) return false;
+            string directory = PlanetStateDirectory(universeId);
             if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
             return Directory.Exists(directory);
         }

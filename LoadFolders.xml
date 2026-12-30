@@ -18,5 +18,6 @@
     <li IfModActive="7f.alienworlds.arcticworld">Mods/7f.alienworlds/ArcticWorld</li>
     <li IfModActive="feb.alienworlds.gloomworld">Mods/7f.alienworlds/Gloomworld</li>
     <li IfModActive="alt4s.gasgiant">Mods/7f.alienworlds/GasGiant</li>
+    <li IfModActive="SirMashedPotato.Ashlands">Mods/SirMashedPotato.Ashlands</li>
   </v1.7>
 </loadFolders>

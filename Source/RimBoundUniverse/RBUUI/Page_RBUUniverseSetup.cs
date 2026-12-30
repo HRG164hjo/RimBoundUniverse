@@ -162,67 +162,100 @@ namespace RimBoundUniverse.RBUUI
         {
             DrawPageTitle(inRect);
             Rect main = GetMainRect(inRect);
-            float gap = 24f;
-            float leftWidth = main.width * 0.34f;
+            float gap = 20f;
+            float leftWidth = main.width * 0.35f;
             Rect left = new Rect(main.x, main.y, leftWidth, main.height);
             Rect right = new Rect(main.x + leftWidth + gap, main.y,
                 main.width - leftWidth - gap, main.height);
 
-            DrawSectionHeader(left.x, left.y, left.width, RBUText.T("Setup_Selection"));
-            float y = left.y + 34f;
-            y = DrawUniverseList(left, y);
-            if (Widgets.ButtonText(new Rect(left.x, y, left.width, 32f), RBUText.T("Setup_CreateNew")))
+            const float selectCardHeight = 286f;
+            RBUTheme.DrawSectionHeader(new Rect(left.x, left.y, left.width, 28f),
+                RBUText.T("Setup_Selection"), null, RBUTheme.AccentGold);
+            Rect selectCard = new Rect(left.x, left.y + 34f, left.width, selectCardHeight);
+            RBUTheme.DrawPanel(selectCard, RBUTheme.AccentGold);
+            Rect selectInner = selectCard.ContractedBy(12f);
+            RBUTheme.DrawLabel(new Rect(selectInner.x, selectInner.y, selectInner.width, 20f),
+                RBUText.T("Setup_Existing"), RBUTheme.TextSecondary, GameFont.Small,
+                TextAnchor.MiddleLeft, true);
+            Rect listViewport = new Rect(selectInner.x, selectInner.y + 24f, selectInner.width, 174f);
+            DrawUniverseList(listViewport);
+            Rect createRect = new Rect(selectInner.x, selectInner.yMax - 32f, selectInner.width, 32f);
+            if (RBUTheme.DrawButton(createRect, RBUText.T("Setup_CreateNew"), mode == Mode.CreateNew))
             {
                 mode = Mode.CreateNew;
                 status = string.Empty;
             }
-            y += 42f;
 
-            DrawSectionHeader(left.x, y, left.width, RBUText.T("Setup_Detail"));
-            DrawUniverseDetail(left, y + 34f);
+            float detailTop = selectCard.yMax + 14f;
+            RBUTheme.DrawSectionHeader(new Rect(left.x, detailTop, left.width, 28f),
+                RBUText.T("Setup_Detail"));
+            Rect detailCard = new Rect(left.x, detailTop + 34f, left.width,
+                Mathf.Max(80f, left.yMax - detailTop - 34f));
+            RBUTheme.DrawPanel(detailCard);
+            DrawUniverseDetail(detailCard.ContractedBy(12f));
 
-            DrawSectionHeader(right.x, right.y, right.width, RBUText.T("Setup_Factions"));
-            DrawFactionPanel(new Rect(right.x, right.y + 34f, right.width, right.height - 34f));
+            RBUTheme.DrawSectionHeader(new Rect(right.x, right.y, right.width, 28f),
+                RBUText.T("Setup_Factions"));
+            Rect factionCard = new Rect(right.x, right.y + 34f, right.width, right.height - 34f);
+            RBUTheme.DrawPanel(factionCard);
+            Rect factionInner = factionCard.ContractedBy(12f);
+            Color previousColor = GUI.color;
+            GUI.color = RBUTheme.TextPrimary;
+            Widgets.CheckboxLabeled(new Rect(factionInner.x, factionInner.y, factionInner.width, 26f),
+                RBUText.T("Setup_ShowHidden"), ref showHiddenFactions);
+            GUI.color = previousColor;
+            Rect factionBody = new Rect(factionInner.x, factionInner.y + 30f, factionInner.width,
+                factionInner.height - 30f);
+            DrawFactionPanel(factionBody);
 
             float bottomY = inRect.yMax - 38f;
-            if (Widgets.ButtonText(new Rect(inRect.x, bottomY, 150f, 38f), "Cancel"))
+            if (RBUTheme.DrawButton(new Rect(inRect.x, bottomY, 160f, 36f), RBUText.T("Common_Cancel")))
             {
                 RBUUniverseSetupState.Cancel();
                 Close();
                 return;
             }
-            Rect nextRect = new Rect(inRect.xMax - 150f, bottomY, 150f, 38f);
-            if (Widgets.ButtonText(nextRect, "Select scenario") && TryApply())
+            Rect nextRect = new Rect(inRect.xMax - 170f, bottomY, 170f, 36f);
+            if (RBUTheme.DrawButton(nextRect, RBUText.T("Setup_SelectScenario"), true) && TryApply())
             {
                 RBUUniverseSetupState.SetupPageShown = true;
                 DoNext();
             }
         }
 
-        private static void DrawSectionHeader(float x, float y, float width, string title)
+        private void DrawUniverseList(Rect viewport)
         {
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(x, y, width, 28f), title);
-            Text.Font = GameFont.Small;
-        }
-
-        private float DrawUniverseList(Rect column, float y)
-        {
-            Widgets.Label(new Rect(column.x, y, column.width, 22f), RBUText.T("Setup_Existing"));
-            y += 26f;
-            Rect viewport = new Rect(column.x, y, column.width, 216f);
-            float rowHeight = 28f;
-            float contentHeight = Math.Max(28f, universes.Count * rowHeight);
-            Widgets.BeginScrollView(viewport, ref scroll, new Rect(0f, 0f, column.width - 20f, contentHeight));
+            const float rowStep = 32f;
+            float viewWidth = viewport.width - 16f;
+            float contentHeight = Mathf.Max(rowStep, universes.Count * rowStep + 2f);
+            Widgets.BeginScrollView(viewport, ref scroll, new Rect(0f, 0f, viewWidth, contentHeight));
             if (universes.Count == 0)
             {
-                Widgets.Label(new Rect(0f, 0f, column.width - 20f, 24f), RBUText.T("Setup_None"));
+                RBUTheme.DrawLabel(new Rect(0f, 2f, viewWidth, 24f), RBUText.T("Setup_None"),
+                    RBUTheme.TextMuted, GameFont.Small, TextAnchor.MiddleLeft, true);
             }
             for (int i = 0; i < universes.Count; i++)
             {
                 UniverseDocument u = universes[i];
-                Rect row = new Rect(0f, i * rowHeight, column.width - 20f, rowHeight - 2f);
-                if (Widgets.ButtonText(row, (selectedUniverse == u ? "[x] " : "[ ] ") + u.Id))
+                bool selected = selectedUniverse == u;
+                Rect row = new Rect(0f, i * rowStep, viewWidth, rowStep - 2f);
+                bool hovered = Mouse.IsOver(row);
+                RBUTheme.DrawRowBackground(row, selected, hovered, true, RBUTheme.AccentGold, (i & 1) == 1);
+                Vector2 marker = new Vector2(row.x + 14f, row.y + row.height * 0.5f);
+                if (selected)
+                {
+                    RBUTheme.DrawDisc(marker, 3.6f, RBUTheme.AccentGold);
+                    RBUTheme.DrawRing(marker, 5.2f,
+                        new Color(RBUTheme.AccentGold.r, RBUTheme.AccentGold.g, RBUTheme.AccentGold.b, 0.8f));
+                }
+                else
+                {
+                    RBUTheme.DrawRing(marker, 4.4f, new Color(1f, 1f, 1f, 0.28f));
+                }
+                RBUTheme.DrawLabel(new Rect(row.x + 26f, row.y, row.width - 30f, row.height),
+                    u.Id, selected ? RBUTheme.AccentGold : RBUTheme.TextPrimary, GameFont.Small,
+                    TextAnchor.MiddleLeft, true);
+                if (Widgets.ButtonInvisible(row))
                 {
                     selectedUniverse = u;
                     mode = Mode.ChooseExisting;
@@ -230,66 +263,96 @@ namespace RimBoundUniverse.RBUUI
                 }
             }
             Widgets.EndScrollView();
-            return y + 224f;
         }
 
-        private void DrawUniverseDetail(Rect column, float y)
+        private void DrawUniverseDetail(Rect inner)
         {
-            float width = column.width;
+            float width = inner.width;
+            float y = inner.y;
             if (mode == Mode.CreateNew)
             {
-                Widgets.Label(new Rect(column.x, y, 120f, 30f), RBUText.T("Setup_Seed"));
-                seedBuffer = Widgets.TextField(new Rect(column.x + 126f, y, width - 266f, 30f), seedBuffer);
-                if (Widgets.ButtonText(new Rect(column.xMax - 132f, y, 132f, 30f), "Randomize"))
+                RBUTheme.DrawLabel(new Rect(inner.x, y, width, 20f), RBUText.T("Setup_Seed"),
+                    RBUTheme.TextSecondary, GameFont.Small, TextAnchor.MiddleLeft, true);
+                y += 24f;
+                const float randomWidth = 96f;
+                Rect fieldRect = new Rect(inner.x, y, width - randomWidth - 8f, 30f);
+                seedBuffer = Widgets.TextField(fieldRect, seedBuffer);
+                if (RBUTheme.DrawButton(new Rect(inner.x + width - randomWidth, y, randomWidth, 30f),
+                        RBUText.T("Setup_Randomize")))
                     seedBuffer = GenText.RandomSeedString();
-                Widgets.CheckboxLabeled(new Rect(column.x, y + 38f, width, 24f),
+                y += 40f;
+                Color previousColor = GUI.color;
+                GUI.color = RBUTheme.TextPrimary;
+                Widgets.CheckboxLabeled(new Rect(inner.x, y, width, 24f),
                     RBUText.T("Setup_TimeDifferential"), ref timeDifferential);
+                GUI.color = previousColor;
+                y += 28f;
                 string timeDesc = RBUText.T("Setup_TimeDifferentialDesc");
-                float descHeight = Text.CalcHeight(timeDesc, width);
-                Widgets.Label(new Rect(column.x, y + 66f, width, descHeight), timeDesc);
+                float descHeight = RBUTheme.LabelHeight(timeDesc, width);
+                RBUTheme.DrawLabel(new Rect(inner.x, y, width, descHeight + 2f), timeDesc,
+                    RBUTheme.TextMuted, GameFont.Small, TextAnchor.UpperLeft);
             }
             else if (selectedUniverse != null)
             {
-                Listing_Standard listing = new Listing_Standard();
-                listing.Begin(new Rect(column.x, y, width, 240f));
-                listing.Label(RBUText.T("Setup_Id", selectedUniverse.Id));
-                listing.Label(RBUText.T("Setup_SeedLabel",
-                    string.IsNullOrEmpty(selectedUniverse.SeedText) ? RBUText.T("Setup_Empty") : selectedUniverse.SeedText));
-                listing.Label(RBUText.T("Setup_Created", selectedUniverse.CreatedUtc));
-                listing.Label(RBUText.T("Setup_CoordLimit", selectedUniverse.CoordinateLimit));
-                listing.Label(RBUText.T("Setup_StarDensity", selectedUniverse.StarDensity.ToString("0.##")));
-                listing.Label(RBUText.T("Setup_MapScale", selectedUniverse.MapScale));
-                listing.Label(RBUText.T("Setup_Known", selectedUniverse.KnownSystems.Count));
-                listing.Label(RBUText.T("Setup_Visited", selectedUniverse.VisitedPlanets.Count));
-                listing.Label(RBUText.T("Setup_FactionCount", selectedUniverse.FactionDefNames.Count));
-                listing.End();
+                UniverseDocument u = selectedUniverse;
+                const float rowHeight = 26f;
+                float rowY = y;
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 0,
+                    RBUText.T("Setup_KeyId"), u.Id);
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 1,
+                    RBUText.T("Setup_KeySeed"),
+                    string.IsNullOrEmpty(u.SeedText) ? RBUText.T("Setup_Empty") : u.SeedText);
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 2,
+                    RBUText.T("Setup_KeyCreated"), u.CreatedUtc);
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 3,
+                    RBUText.T("Setup_KeyCoordLimit"), u.CoordinateLimit.ToString());
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 4,
+                    RBUText.T("Setup_KeyStarDensity"), u.StarDensity.ToString("0.##"));
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 5,
+                    RBUText.T("Setup_KeyMapScale"), u.MapScale.ToString());
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 6,
+                    RBUText.T("Setup_KeyKnown"), u.KnownSystems.Count.ToString());
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 7,
+                    RBUText.T("Setup_KeyVisited"), u.VisitedPlanets.Count.ToString());
+                DrawDetailRow(inner.x, ref rowY, width, rowHeight, 8,
+                    RBUText.T("Setup_KeyFactions"), u.FactionDefNames.Count.ToString());
             }
             else
             {
-                Widgets.Label(new Rect(column.x, y, width, 60f),
-                    RBUText.T("Setup_SelectOrCreate"));
+                RBUTheme.DrawLabel(new Rect(inner.x, y, width, 60f),
+                    RBUText.T("Setup_SelectOrCreate"), RBUTheme.TextSecondary, GameFont.Small,
+                    TextAnchor.UpperLeft);
             }
             if (!string.IsNullOrEmpty(status))
-                Widgets.Label(new Rect(column.x, column.yMax - 60f, width, 56f), status);
+            {
+                float statusHeight = RBUTheme.LabelHeight(status, width);
+                RBUTheme.DrawLabel(new Rect(inner.x, inner.yMax - statusHeight - 2f, width, statusHeight + 2f),
+                    status, RBUTheme.Warning, GameFont.Small, TextAnchor.LowerLeft);
+            }
+        }
+
+        private static void DrawDetailRow(float x, ref float y, float width, float height, int index,
+            string key, string value)
+        {
+            Rect row = new Rect(x, y, width, height);
+            if ((index & 1) == 1) RBUTheme.Fill(row, RBUTheme.RowAltFill);
+            RBUTheme.DrawKeyValueRow(row, key, value);
+            y += height;
         }
 
         private void DrawFactionPanel(Rect rect)
         {
-            Rect toggle = new Rect(rect.x, rect.y, rect.width, 26f);
-            Widgets.CheckboxLabeled(toggle, RBUText.T("Setup_ShowHidden"), ref showHiddenFactions);
-            Rect body = new Rect(rect.x, rect.y + 30f, rect.width, rect.height - 30f);
-
             if (mode == Mode.CreateNew)
             {
                 // Vanilla's selector skips !displayInFactionSelection defs. Draw a
                 // read-only strip below it when the player opts in to hidden ones.
-                Rect selector = body;
+                Rect selector = rect;
                 if (showHiddenFactions) selector.height -= 120f;
                 WorldFactionsUIUtility.DoWindowContents(selector, factions,
                     factions.SetsEqual(initialFactions));
                 if (showHiddenFactions)
                 {
-                    Rect hiddenRect = new Rect(body.x, selector.yMax + 4f, body.width, 116f);
+                    Rect hiddenRect = new Rect(rect.x, selector.yMax + 6f, rect.width, 112f);
                     DrawHiddenFactionStrip(hiddenRect, factions, null);
                 }
                 return;
@@ -306,20 +369,22 @@ namespace RimBoundUniverse.RBUUI
                 defs.Add(def);
             }
 
-            Rect viewport = body.ContractedBy(4f);
-            float contentHeight = Math.Max(30f, names.Count * 42f + 4f);
-            Widgets.BeginScrollView(viewport, ref factionScroll,
-                new Rect(0f, 0f, viewport.width - 20f, contentHeight));
+            const float rowStep = 42f;
+            float viewWidth = rect.width - 16f;
+            float contentHeight = Math.Max(30f, names.Count * rowStep + 4f);
+            Widgets.BeginScrollView(rect, ref factionScroll,
+                new Rect(0f, 0f, viewWidth, contentHeight));
             if (names.Count == 0)
             {
-                Widgets.Label(new Rect(0f, 0f, viewport.width - 20f, 24f), RBUText.T("Setup_Legacy"));
+                RBUTheme.DrawLabel(new Rect(0f, 2f, viewWidth, 24f), RBUText.T("Setup_Legacy"),
+                    RBUTheme.TextMuted, GameFont.Small, TextAnchor.MiddleLeft, true);
             }
             string universeIdForNames = selectedUniverse != null ? selectedUniverse.Id : null;
             for (int i = 0; i < names.Count; i++)
             {
-                Rect row = new Rect(0f, i * 42f, viewport.width - 20f, 40f);
-                Widgets.DrawBoxSolid(row, new Color(0.09f, 0.09f, 0.09f, 0.6f));
-                DrawFactionRow(row, defs[i], names[i], universeIdForNames);
+                Rect row = new Rect(0f, i * rowStep, viewWidth, rowStep - 4f);
+                RBUTheme.Fill(row, (i & 1) == 1 ? RBUTheme.RowAltFill : RBUTheme.RowFill);
+                FillFactionRow(row, defs[i], names[i], universeIdForNames);
             }
             Widgets.EndScrollView();
         }
@@ -333,42 +398,58 @@ namespace RimBoundUniverse.RBUUI
                 : instance + "（" + def.LabelCap + "）";
         }
 
+        private static void FillFactionRow(Rect row, FactionDef def, string fallbackName, string universeId)
+        {
+            if (def == null)
+            {
+                RBUTheme.DrawLabel(new Rect(row.x + 6f, row.y, row.width - 12f, row.height),
+                    fallbackName, RBUTheme.TextSecondary, GameFont.Small, TextAnchor.MiddleLeft, true);
+                return;
+            }
+            RBUTheme.DrawFactionBadge(new Rect(row.x + 4f, row.y + 4f, 32f, 32f), def);
+            RBUTheme.DrawLabel(new Rect(row.x + 44f, row.y, row.width - 50f, row.height),
+                FactionDisplay(def, fallbackName, universeId), RBUTheme.TextPrimary, GameFont.Small,
+                TextAnchor.MiddleLeft, true);
+        }
+
         private static void DrawFactionRow(Rect row, FactionDef def, string fallbackName, string universeId)
         {
             if (def == null)
             {
-                Widgets.Label(new Rect(row.x + 4f, row.y, row.width - 8f, row.height), fallbackName);
+                RBUTheme.DrawLabel(new Rect(row.x + 4f, row.y, row.width - 8f, row.height),
+                    fallbackName, RBUTheme.TextSecondary, GameFont.Small, TextAnchor.MiddleLeft, true);
                 return;
             }
-            Color previous = GUI.color;
-            GUI.color = def.DefaultColor;
-            Widgets.DrawTextureFitted(new Rect(row.x + 2f, row.y + 2f, 28f, 28f), def.FactionIcon, 1f);
-            GUI.color = previous;
-            Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(row.x + 36f, row.y, row.width - 40f, row.height),
-                FactionDisplay(def, fallbackName, universeId));
+            RBUTheme.DrawFactionBadge(new Rect(row.x, row.y + 2f, 24f, 24f), def);
+            RBUTheme.DrawLabel(new Rect(row.x + 30f, row.y, row.width - 30f, row.height),
+                FactionDisplay(def, fallbackName, universeId), RBUTheme.TextPrimary, GameFont.Small,
+                TextAnchor.MiddleLeft, true);
         }
 
         private static void DrawHiddenFactionStrip(Rect rect, List<FactionDef> source, string universeId)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.04f, 0.04f, 0.04f, 0.8f));
-            Widgets.Label(new Rect(rect.x + 6f, rect.y, rect.width - 12f, 20f),
-                RBUText.T("Setup_Hidden"));
-            float y = rect.y + 22f;
-            float x = rect.x + 6f;
-            float columnWidth = Mathf.Max(200f, (rect.width - 12f) * 0.5f);
+            RBUTheme.DrawPanel(rect);
+            Rect inner = rect.ContractedBy(8f);
+            RBUTheme.DrawLabel(new Rect(inner.x, inner.y, inner.width, 18f),
+                RBUText.T("Setup_Hidden"), RBUTheme.TextSecondary, GameFont.Tiny,
+                TextAnchor.MiddleLeft, true);
+            float startY = inner.y + 22f;
+            float columnWidth = Mathf.Max(180f, inner.width * 0.5f);
             int drawn = 0;
             foreach (FactionDef def in source)
             {
                 if (def == null || (!def.hidden && def.displayInFactionSelection)) continue;
-                float cx = x + (drawn % 2) * columnWidth;
-                float cy = y + (drawn / 2) * 30f;
-                if (cy + 28f > rect.yMax) break;
+                int column = drawn % 2;
+                int line = drawn / 2;
+                float cx = inner.x + column * columnWidth;
+                float cy = startY + line * 30f;
+                if (cy + 28f > inner.yMax) break;
                 DrawFactionRow(new Rect(cx, cy, columnWidth - 8f, 28f), def, string.Empty, universeId);
                 drawn++;
             }
             if (drawn == 0)
-                Widgets.Label(new Rect(rect.x + 6f, y, rect.width - 12f, 20f), RBUText.T("Setup_None"));
+                RBUTheme.DrawLabel(new Rect(inner.x, startY, inner.width, 20f), RBUText.T("Setup_None"),
+                    RBUTheme.TextMuted, GameFont.Small, TextAnchor.MiddleLeft, true);
         }
 
         private bool TryApply()

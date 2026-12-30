@@ -31,8 +31,8 @@
       </li>
       <li><layer>Orbit</layer></li>
     </allowedBiomesByLayer>
-    <temperatureOffsetMin>0</temperatureOffsetMin>
-    <temperatureOffsetMax>0</temperatureOffsetMax>
+    <temperatureOffsetMin>-50</temperatureOffsetMin>
+    <temperatureOffsetMax>-10</temperatureOffsetMax>
     <rainfallShift>0</rainfallShift>
     <requiredPlanetLayers>
       <li>Surface</li>

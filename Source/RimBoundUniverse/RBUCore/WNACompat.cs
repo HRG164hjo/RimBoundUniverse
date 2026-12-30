@@ -19,8 +19,44 @@ namespace RimBoundUniverse.RBUCore
     {
         private const string HarmonyId = "hrg164hjo.rimbounduniverse.wnaguard";
         private const string ComponentTypeName = "WNA.WNAWorldComp.WorldComp_WNAGenerate";
+        private const string TelepathyComponentTypeName = "WNA.WNAGameComp.GameComp_WNATelepathy";
 
         private static bool installed;
+        private static bool telepathyLookedUp;
+        private static Type telepathyComponentType;
+        private static PropertyInfo fleetBlindEyeProperty;
+
+        /// <summary>
+        /// True when the current save has persuaded this planet's DMS colonial
+        /// fleet to turn a blind eye to WNA's sealed technology (the telepathy
+        /// option "hand over the sealed technology"). Read by reflection so RBU
+        /// still loads without WNA.
+        /// </summary>
+        internal static bool FleetBlindEyeActive()
+        {
+            try
+            {
+                if (!telepathyLookedUp)
+                {
+                    telepathyLookedUp = true;
+                    telepathyComponentType = AccessTools.TypeByName(TelepathyComponentTypeName);
+                    if (telepathyComponentType != null)
+                    {
+                        fleetBlindEyeProperty = telepathyComponentType.GetProperty(
+                            "DmsFleetBlindEye",
+                            BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    }
+                }
+                if (fleetBlindEyeProperty == null) return false;
+                object value = fleetBlindEyeProperty.GetValue(null, null);
+                return value is bool active && active;
+            }
+            catch (Exception ex)
+            {
+                RBULog.Warning("Could not read WNA fleet blind-eye state: " + ex.Message);
+                return false;
+            }
+        }
 
         internal static void EnsureInstalled()
         {

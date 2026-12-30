@@ -32,6 +32,12 @@
 
   <!-- Gas giants orbiting any star are rare but realistic; low weight. -->
   <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef/allowedWorldTypes</xpath>
+    <value>
+      <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
+    </value>
+  </Operation>
+  <!--<Operation Class="PatchOperationAdd">
     <xpath>Defs/RimBoundUniverse.RBUDefs.RBU_StarTypeDef[defName="RBU_Star_Gentle"]/allowedWorldTypes</xpath>
     <value>
       <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.15,0.45)</weightRange></li>
@@ -66,5 +72,5 @@
     <value>
       <li><def>RBU_World_AlienGasGiant</def><weightRange>(0.1,0.3)</weightRange></li>
     </value>
-  </Operation>
+  </Operation>-->
 </Patch>

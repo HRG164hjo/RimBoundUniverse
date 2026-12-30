@@ -62,7 +62,7 @@ namespace RimBoundUniverse.RBUTravel
             universeView = mode == RBUJumpMode.Interstellar;
         }
 
-        public override Vector2 InitialSize => new Vector2(900f, 700f);
+        public override Vector2 InitialSize => new Vector2(1240f, 840f);
 
         public static bool HasAnchor
         {
@@ -156,19 +156,40 @@ namespace RimBoundUniverse.RBUTravel
             GameComponent_UniverseAnchor anchor = Anchor;
             if (anchor == null)
             {
-                Widgets.Label(inRect, RBUText.T("Map_NoAnchor"));
+                RBUTheme.DrawPanel(inRect.ContractedBy(8f), RBUTheme.Warning);
+                RBUTheme.DrawLabel(inRect.ContractedBy(20f), RBUText.T("Map_NoAnchor"),
+                    RBUTheme.TextSecondary, GameFont.Small, TextAnchor.MiddleLeft, true);
                 return;
             }
             Prepare(anchor);
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0f, 0f, inRect.width, 30f), Mode == RBUJumpMode.Interplanetary
-                ? RBUText.T("Map_TitlePlanetary") : RBUText.T("Map_TitleInterstellar"));
-            Text.Font = GameFont.Small;
+            string blindEyeWarning = ShouldWarnBlindEye(anchor) ? RBUText.T("Map_BlindEyeWarning") : string.Empty;
+            float blindEyeWarningHeight = string.IsNullOrEmpty(blindEyeWarning)
+                ? 0f
+                : RBUTheme.LabelHeight(blindEyeWarning, inRect.width, GameFont.Small);
+            float extraFooterHeight = string.IsNullOrEmpty(blindEyeWarning)
+                ? 0f
+                : blindEyeWarningHeight + 4f;
 
-            Rect mapRect = new Rect(0f, 36f, inRect.width * 0.66f, inRect.height - 120f);
-            Rect infoRect = new Rect(mapRect.xMax + 8f, 36f,
-                inRect.width - mapRect.width - 8f, inRect.height - 120f);
+            RBUTheme.Fill(new Rect(inRect.x, inRect.y + 4f, 3f, 24f), RBUTheme.Accent);
+            RBUTheme.DrawLabel(new Rect(inRect.x + 12f, inRect.y, inRect.width - 12f, 32f),
+                Mode == RBUJumpMode.Interplanetary
+                    ? RBUText.T("Map_TitlePlanetary")
+                    : RBUText.T("Map_TitleInterstellar"),
+                RBUTheme.TextPrimary, GameFont.Medium, TextAnchor.MiddleLeft, true);
+
+            float footerHeight = 122f + extraFooterHeight;
+            float contentTop = inRect.y + 40f;
+            float contentHeight = Mathf.Max(120f, inRect.height - 40f - footerHeight - 4f);
+            // 1:1 star map: as tall as the available content area, leaving a
+            // readable minimum width for the target info column.
+            const float infoMinWidth = 300f;
+            float maxMapSide = Mathf.Min(contentHeight, inRect.width - infoMinWidth - 12f);
+            float mapSide = Mathf.Max(120f, maxMapSide);
+            Rect mapRect = new Rect(inRect.x, contentTop, mapSide, mapSide);
+            Rect infoRect = new Rect(mapRect.xMax + 10f, contentTop,
+                inRect.width - mapSide - 10f, contentHeight);
+
             // v7.13: "you are here" belongs on the destination picker, not on
             // the jump transition. Resolve the crew's real body once per frame
             // and pin a shrunken player-faction icon to it.
@@ -209,35 +230,49 @@ namespace RimBoundUniverse.RBUTravel
             }
 
             DrawTargetInfo(infoRect, anchor);
-            float y = inRect.yMax - 78f;
+
+            float footerTop = inRect.yMax - footerHeight + 6f;
+            Rect strip = new Rect(inRect.x, footerTop, inRect.width, 26f);
+            RBUTheme.Fill(strip, new Color(0.035f, 0.055f, 0.090f, 0.92f));
+            RBUTheme.Fill(new Rect(strip.x, strip.y, 2f, strip.height), RBUTheme.Accent);
+            RBUTheme.DrawFrame(strip, RBUTheme.Border);
             string targetLabel = targetSystem + " / " + TargetPlanetId;
-            Widgets.Label(new Rect(0f, y, inRect.width - 180f, 22f), RBUText.T("Map_SelectedTarget", targetLabel));
-            y += 24f;
+            RBUTheme.DrawLabel(new Rect(strip.x + 10f, strip.y, strip.width - 16f, strip.height),
+                RBUText.T("Map_SelectedTarget", targetLabel), RBUTheme.TextPrimary, GameFont.Small,
+                TextAnchor.MiddleLeft, true);
+            footerTop += 32f;
 
             bool sameSystem = string.Equals(targetSystem, anchor.SystemId, StringComparison.Ordinal);
             bool modeMatches = Mode == RBUJumpMode.Interplanetary ? sameSystem : !sameSystem;
-            if (!modeMatches)
+            string footerMessage = modeMatches
+                ? RBUText.T("Map_Warning")
+                : (Mode == RBUJumpMode.Interplanetary
+                    ? RBUText.T("Map_PlanetaryMismatch")
+                    : RBUText.T("Map_InterstellarMismatch"));
+            RBUTheme.DrawLabel(new Rect(inRect.x, footerTop, inRect.width, 22f), footerMessage,
+                modeMatches ? RBUTheme.Warning : RBUTheme.Danger, GameFont.Small,
+                TextAnchor.MiddleLeft, true);
+            footerTop += 26f;
+
+            if (!string.IsNullOrEmpty(blindEyeWarning))
             {
-                Widgets.Label(new Rect(0f, y, inRect.width, 22f), Mode == RBUJumpMode.Interplanetary
-                    ? RBUText.T("Map_PlanetaryMismatch") : RBUText.T("Map_InterstellarMismatch"));
+                RBUTheme.DrawLabel(new Rect(inRect.x, footerTop, inRect.width, blindEyeWarningHeight),
+                    blindEyeWarning, RBUTheme.Danger, GameFont.Small, TextAnchor.MiddleLeft, false);
+                footerTop += blindEyeWarningHeight + 4f;
             }
-            else
-            {
-                Widgets.Label(new Rect(0f, y, inRect.width, 22f), RBUText.T("Map_Warning"));
-            }
-            y += 26f;
 
             if (universeView)
             {
-                if (Widgets.ButtonText(new Rect(0f, y, 300f, 32f), RBUText.T("Map_PickStar")))
+                if (RBUTheme.DrawButton(new Rect(inRect.x, footerTop, 300f, 32f), RBUText.T("Map_PickStar")))
                     status = RBUText.T("Map_PickStarHint");
-                if (Widgets.ButtonText(new Rect(310f, y, 180f, 32f), RBUText.T("Map_Cancel"))) Close();
+                if (RBUTheme.DrawButton(new Rect(inRect.x + 310f, footerTop, 170f, 32f), RBUText.T("Map_Cancel")))
+                    Close();
             }
             else
             {
                 bool canBegin = modeMatches &&
                                 !string.Equals(TargetPlanetId, anchor.ActivePlanetId, StringComparison.Ordinal);
-                if (Widgets.ButtonText(new Rect(0f, y, 360f, 32f), RBUText.T("Map_Begin")))
+                if (RBUTheme.DrawButton(new Rect(inRect.x, footerTop, 360f, 32f), RBUText.T("Map_Begin"), true))
                 {
                     if (!canBegin)
                     {
@@ -263,19 +298,40 @@ namespace RimBoundUniverse.RBUTravel
                         if (RBUGravshipLaunchUtility.LaunchRitualOpened) Close();
                     }
                 }
-                if (Mode == RBUJumpMode.Interstellar &&
-                    Widgets.ButtonText(new Rect(370f, y, 180f, 32f), RBUText.T("Map_BackToUniverse")))
-                    universeView = true;
-                if (Widgets.ButtonText(new Rect(560f, y, 180f, 32f), RBUText.T("Map_Cancel"))) Close();
+                float nextX = inRect.x + 370f;
+                if (Mode == RBUJumpMode.Interstellar)
+                {
+                    if (RBUTheme.DrawButton(new Rect(nextX, footerTop, 170f, 32f),
+                            RBUText.T("Map_BackToUniverse")))
+                        universeView = true;
+                    nextX += 180f;
+                }
+                if (RBUTheme.DrawButton(new Rect(nextX, footerTop, 160f, 32f), RBUText.T("Map_Cancel")))
+                    Close();
             }
 
             if (!string.IsNullOrEmpty(status))
-                Widgets.Label(new Rect(0f, inRect.yMax - 20f, inRect.width, 20f), status);
+                RBUTheme.DrawLabel(new Rect(inRect.x, inRect.yMax - 22f, inRect.width, 18f), status,
+                    RBUTheme.Warning, GameFont.Small, TextAnchor.MiddleLeft, true);
+        }
+
+        private bool ShouldWarnBlindEye(GameComponent_UniverseAnchor anchor)
+        {
+            if (anchor == null || universeView) return false;
+            if (!WNACompat.FleetBlindEyeActive()) return false;
+            bool sameSystem = string.Equals(targetSystem, anchor.SystemId, StringComparison.Ordinal);
+            bool modeMatches = Mode == RBUJumpMode.Interplanetary ? sameSystem : !sameSystem;
+            if (!modeMatches) return false;
+            string targetId = TargetPlanetId;
+            if (string.IsNullOrEmpty(targetId) ||
+                string.Equals(targetId, anchor.ActivePlanetId, StringComparison.Ordinal))
+                return false;
+            return !UniverseTravelController.DestinationSaveExists(targetId);
         }
 
         private void DrawTargetInfo(Rect rect, GameComponent_UniverseAnchor anchor)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.075f, 0.065f, 0.96f));
+            RBUTheme.DrawPanel(rect, RBUTheme.Accent);
             Rect inner = rect.ContractedBy(10f);
             PlanetProfile profile = planetIndex < planets.Count ? planets[planetIndex] : null;
             MoonProfile moon = null;
@@ -294,92 +350,112 @@ namespace RimBoundUniverse.RBUTravel
                 moon = cachedMoon;
             }
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 26f),
-                moon != null ? moon.DisplayName : profile != null ? profile.DisplayName : RBUText.T("Create_NoPlanet"));
-            Text.Font = GameFont.Small;
-            Widgets.CheckboxLabeled(new Rect(inner.xMax - 150f, inner.y, 150f, 26f),
+            string worldDefName = moon != null
+                ? moon.WorldTypeDefName
+                : profile != null ? profile.WorldTypeDefName : null;
+            string displayName = moon != null
+                ? moon.DisplayName
+                : profile != null ? profile.DisplayName : RBUText.T("Create_NoPlanet");
+            RBUStarSystemView.DrawWorldPreview(new Rect(inner.x, inner.y + 1f, 36f, 36f), worldDefName);
+            RBUTheme.DrawLabel(new Rect(inner.x + 44f, inner.y, inner.width - 44f - 140f, 24f),
+                displayName, RBUTheme.TextPrimary, GameFont.Medium, TextAnchor.MiddleLeft, true);
+            Color previousColor = GUI.color;
+            GUI.color = RBUTheme.TextPrimary;
+            Widgets.CheckboxLabeled(new Rect(inner.xMax - 140f, inner.y, 140f, 26f),
                 RBUText.T("Setup_ShowHidden"), ref showHiddenFactions);
+            GUI.color = previousColor;
+            if (profile != null)
+            {
+                string classLabel = RBUText.PlanetClass(
+                    moon != null ? moon.PlanetClass : profile.PlanetClass);
+                RBUTheme.DrawLabel(new Rect(inner.x + 44f, inner.y + 21f, inner.width - 44f, 18f),
+                    classLabel, RBUTheme.TextSecondary, GameFont.Small, TextAnchor.MiddleLeft, true);
+            }
+            RBUTheme.DrawDivider(new Rect(inner.x, inner.y + 42f, inner.width, 1f));
 
-            Rect view = new Rect(inner.x, inner.y + 30f, inner.width, inner.height * 0.52f);
-            Widgets.BeginScrollView(view, ref detailScroll, new Rect(0f, 0f, inner.width - 16f, 320f));
+            float detailTop = inner.y + 48f;
+            float detailHeight = Mathf.Max(70f, inner.height * 0.42f);
+            Rect view = new Rect(inner.x, detailTop, inner.width, detailHeight);
             if (profile != null)
             {
                 // v7.5: only RBU_WorldTypeDef worlds get a rolled biome share;
                 // vanilla-class worlds hide the row instead of showing a value
                 // that generation never applies.
-                RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(
-                    moon != null ? moon.WorldTypeDefName : profile.WorldTypeDefName);
-                Listing_Standard listing = new Listing_Standard();
-                listing.Begin(new Rect(0f, 0f, inner.width - 16f, 320f));
-                listing.Label(RBUText.T("Create_WorldClass", WorldClassName(profile, moon)));
-                listing.Label(RBUText.T("Create_Rainfall", profile.Rainfall));
+                RBUWorldTypeData world = RBUTypeCatalog.ResolveWorld(worldDefName);
+                List<string> lines = new List<string>();
+                lines.Add(RBUText.T("Create_WorldClass", WorldClassName(profile, moon)));
+                lines.Add(RBUText.T("Create_Rainfall", profile.Rainfall));
                 if (world != null)
-                    listing.Label(RBUText.T("Create_Biome",
+                    lines.Add(RBUText.T("Create_Biome",
                         RBUBiomeDisplay.PreferenceOrDistribution(profile.BiomePreference, profile.BiomeDistribution)));
-                listing.Label(RBUText.T("Create_Temperature",
+                lines.Add(RBUText.T("Create_Temperature",
                     profile.TemperatureSetting, profile.TemperatureOffset));
-                listing.Label(RBUText.T("Create_Population", profile.Population));
-                listing.Label(RBUText.T("Create_Landmarks", profile.LandmarkDensity));
-                listing.Label(RBUText.T("Create_Pollution",
+                lines.Add(RBUText.T("Create_Population", profile.Population));
+                lines.Add(RBUText.T("Create_Landmarks", profile.LandmarkDensity));
+                lines.Add(RBUText.T("Create_Pollution",
                     (moon != null ? moon.Pollution : profile.Pollution).ToStringPercent()));
-                listing.Label(RBUText.T("Create_PlanetSizeRow", profile.PlanetSizeClass,
+                lines.Add(RBUText.T("Create_PlanetSizeRow", profile.PlanetSizeClass,
                     profile.PlanetRadius.ToString("0"), profile.PlanetSubdivisions));
-                listing.Label(RBUText.T("Create_CoverageShort", profile.PlanetCoverage.ToStringPercent()));
+                lines.Add(RBUText.T("Create_CoverageShort", profile.PlanetCoverage.ToStringPercent()));
                 if (moon != null)
-                    listing.Label(RBUText.T("Create_MoonAtmosphere",
+                    lines.Add(RBUText.T("Create_MoonAtmosphere",
                         moon.Habitable ? RBUText.T("Create_Breathable") : RBUText.T("Create_VacuumShell")));
-                listing.End();
+                RBUTheme.DrawStatList(view, ref detailScroll, lines);
             }
-            Widgets.EndScrollView();
 
             float remaining = inner.yMax - view.yMax - 8f;
             float playerHeight = Mathf.Min(96f, Mathf.Max(56f, remaining * 0.42f));
-            Rect factionRect = new Rect(inner.x, view.yMax + 8f, inner.width, remaining - playerHeight - 6f);
-            Rect playerRect = new Rect(inner.x, factionRect.yMax + 6f, inner.width, playerHeight);
-            Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(factionRect.x, factionRect.y, factionRect.width, 20f),
-                RBUText.T("Setup_Factions"));
-            List<FactionDef> defs = FactionDefsFor(profile, anchor);
-            if (defs.Count == 0)
+            Rect factionBlock = new Rect(inner.x, view.yMax + 8f, inner.width,
+                Mathf.Max(40f, remaining - playerHeight - 8f));
+            Rect playerRect = new Rect(inner.x, factionBlock.yMax + 8f, inner.width, playerHeight);
+            DrawFactionList(factionBlock, profile, anchor);
+            DrawPlayerFactionPane(playerRect, anchor);
+        }
+
+        private void DrawFactionList(Rect rect, PlanetProfile profile, GameComponent_UniverseAnchor anchor)
+        {
+            RBUTheme.DrawLabel(new Rect(rect.x, rect.y, rect.width, 20f), RBUText.T("Setup_Factions"),
+                RBUTheme.TextSecondary, GameFont.Small, TextAnchor.MiddleLeft, true);
+            Rect list = new Rect(rect.x, rect.y + 22f, rect.width, Mathf.Max(24f, rect.height - 22f));
+            List<FactionDef> defs = profile != null ? FactionDefsFor(profile, anchor) : new List<FactionDef>();
+            int absentRows = profile != null && absentFactions != null ? absentFactions.Count : 0;
+            if (defs.Count == 0 && absentRows == 0)
             {
-                Widgets.Label(new Rect(factionRect.x, factionRect.y + 22f, factionRect.width, 24f),
-                    RBUText.T("Create_NoFactions"));
+                RBUTheme.DrawLabel(list, RBUText.T("Create_NoFactions"), RBUTheme.TextMuted,
+                    GameFont.Small, TextAnchor.MiddleLeft, true);
                 return;
             }
-            Rect factionView = new Rect(factionRect.x, factionRect.y + 22f, factionRect.width, factionRect.height - 22f);
-            int absentRows = absentFactions != null ? absentFactions.Count : 0;
-            Widgets.BeginScrollView(factionView, ref factionScroll,
-                new Rect(0f, 0f, factionRect.width - 16f, (defs.Count + absentRows) * 26f + 4f));
+            const float rowStep = 28f;
+            float viewWidth = list.width - 16f;
+            Widgets.BeginScrollView(list, ref factionScroll,
+                new Rect(0f, 0f, viewWidth, (defs.Count + absentRows) * rowStep + 4f));
             for (int i = 0; i < defs.Count; i++)
             {
-                FactionDef def = defs[i];
-                Color previous = GUI.color;
-                GUI.color = def.DefaultColor;
-                Widgets.DrawTextureFitted(new Rect(0f, i * 26f, 22f, 22f), def.FactionIcon, 1f);
-                GUI.color = previous;
-                string instance = FactionInstanceNameIndex.NameFor(anchor.UniverseId, def.defName);
-                Widgets.Label(new Rect(28f, i * 26f, factionRect.width - 44f, 24f),
+                Rect row = new Rect(0f, i * rowStep, viewWidth, rowStep - 2f);
+                RBUTheme.Fill(row, (i & 1) == 1 ? RBUTheme.RowAltFill : RBUTheme.RowFill);
+                RBUTheme.DrawFactionBadge(new Rect(row.x + 2f, row.y + 1f, 22f, 22f), defs[i]);
+                string instance = FactionInstanceNameIndex.NameFor(anchor.UniverseId, defs[i].defName);
+                RBUTheme.DrawLabel(new Rect(row.x + 30f, row.y, row.width - 34f, row.height),
                     string.IsNullOrEmpty(instance)
-                        ? def.LabelCap.ToString()
-                        : RBUText.T("Create_FactionInstanceName", instance, def.LabelCap));
+                        ? defs[i].LabelCap.ToString()
+                        : RBUText.T("Create_FactionInstanceName", instance, defs[i].LabelCap),
+                    RBUTheme.TextPrimary, GameFont.Small, TextAnchor.MiddleLeft, true);
             }
             // v7.8: greyed list of factions that did not settle here.
-            int absentCount = absentFactions != null ? absentFactions.Count : 0;
-            for (int i = 0; i < absentCount; i++)
+            for (int i = 0; i < absentRows; i++)
             {
                 FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(absentFactions[i].DefName);
                 int flat = defs.Count + i;
+                Rect row = new Rect(0f, flat * rowStep, viewWidth, rowStep - 2f);
+                RBUTheme.Fill(row, (flat & 1) == 1 ? RBUTheme.RowAltFill : RBUTheme.RowFill);
+                if (def != null)
+                    RBUTheme.DrawFactionBadge(new Rect(row.x + 2f, row.y + 1f, 22f, 22f), def, true);
                 string text = RBUText.T("Create_FactionAbsent",
                     def != null ? def.LabelCap : absentFactions[i].DefName);
-                Color previous = GUI.color;
-                GUI.color = new Color(0.55f, 0.55f, 0.55f, 1f);
-                Widgets.Label(new Rect(28f, flat * 26f, factionRect.width - 44f, 24f), text);
-                GUI.color = previous;
+                RBUTheme.DrawLabel(new Rect(row.x + 30f, row.y, row.width - 34f, row.height),
+                    text, RBUTheme.TextMuted, GameFont.Small, TextAnchor.MiddleLeft, true);
             }
             Widgets.EndScrollView();
-
-            DrawPlayerFactionPane(playerRect, anchor);
         }
 
         /// <summary>
@@ -390,10 +466,11 @@ namespace RimBoundUniverse.RBUTravel
         /// </summary>
         private void DrawPlayerFactionPane(Rect rect, GameComponent_UniverseAnchor anchor)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.06f, 0.09f, 0.07f, 0.9f));
-            Rect inner = rect.ContractedBy(6f);
-            Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 20f), RBUText.T("Setup_PlayerActivity"));
+            RBUTheme.DrawPanel(rect, RBUTheme.AccentGold);
+            Rect inner = rect.ContractedBy(8f);
+            RBUTheme.DrawLabel(new Rect(inner.x, inner.y, inner.width, 18f),
+                RBUText.T("Setup_PlayerActivity"), RBUTheme.TextSecondary, GameFont.Small,
+                TextAnchor.MiddleLeft, true);
 
             string key = (anchor != null ? anchor.UniverseId : string.Empty) + "|" + UniverseStore.SaveStamp;
             if (playerActivity == null || !string.Equals(playerActivityKey, key, StringComparison.Ordinal))
@@ -403,29 +480,34 @@ namespace RimBoundUniverse.RBUTravel
                 playerActivityKey = key;
             }
 
-            Rect body = new Rect(inner.x, inner.y + 22f, inner.width, inner.height - 22f);
+            Rect body = new Rect(inner.x, inner.y + 20f, inner.width, inner.height - 20f);
             if (playerActivity.Count == 0)
             {
-                Widgets.Label(body, RBUText.T("Setup_PlayerActivityNone"));
+                RBUTheme.DrawLabel(body, RBUText.T("Setup_PlayerActivityNone"), RBUTheme.TextMuted,
+                    GameFont.Small, TextAnchor.MiddleLeft, true);
                 return;
             }
 
+            float viewWidth = body.width - 16f;
             Widgets.BeginScrollView(body, ref playerFactionScroll,
-                new Rect(0f, 0f, body.width - 16f, playerActivity.Count * 24f + 4f));
+                new Rect(0f, 0f, viewWidth, playerActivity.Count * 24f + 4f));
             for (int i = 0; i < playerActivity.Count; i++)
             {
                 RBUPlanetFactionRoster.PlayerFactionActivity activity = playerActivity[i];
-                Color previous = GUI.color;
-                if (activity.FactionDef != null)
+                Rect row = new Rect(0f, i * 24f, viewWidth, 22f);
+                if (activity.IsCurrent)
                 {
-                    GUI.color = activity.FactionDef.DefaultColor;
-                    Widgets.DrawTextureFitted(new Rect(0f, i * 24f, 20f, 20f), activity.FactionDef.FactionIcon, 1f);
+                    RBUTheme.Fill(row, RBUTheme.SelectedFill);
+                    RBUTheme.Fill(new Rect(row.x, row.y, 2f, row.height), RBUTheme.AccentGold);
                 }
-                GUI.color = previous;
+                if (activity.FactionDef != null)
+                    RBUTheme.DrawFactionBadge(new Rect(row.x + 2f, row.y + 1f, 20f, 20f), activity.FactionDef);
                 string label = RBUText.T(activity.IsCurrent
                     ? "Setup_PlayerActivityRowCurrent"
                     : "Setup_PlayerActivityRow", activity.DisplayName);
-                Widgets.Label(new Rect(26f, i * 24f, body.width - 42f, 22f), label);
+                RBUTheme.DrawLabel(new Rect(row.x + 28f, row.y, row.width - 32f, row.height), label,
+                    activity.IsCurrent ? RBUTheme.AccentGold : RBUTheme.TextPrimary, GameFont.Small,
+                    TextAnchor.MiddleLeft, true);
             }
             Widgets.EndScrollView();
         }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- RBU_World_AshlandsActive -->
+  <!-- EN: volcanic ashland -->
+  <RBU_World_AshlandsActive.label>火山灰地</RBU_World_AshlandsActive.label>
+  <!-- RBU_World_AshlandsBlighted -->
+  <!-- EN: blighted ashland -->
+  <RBU_World_AshlandsBlighted.label>染疫火山</RBU_World_AshlandsBlighted.label>
+  <!-- RBU_World_AshlandsDormant -->
+  <!-- EN: ashland terrestrial -->
+  <RBU_World_AshlandsDormant.label>休眠火山</RBU_World_AshlandsDormant.label>
+  <!-- RBU_World_AshlandsExtinct -->
+  <!-- EN: forested ashland -->
+  <RBU_World_AshlandsExtinct.label>繁茂火山</RBU_World_AshlandsExtinct.label>
+</LanguageData>

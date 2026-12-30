@@ -7,20 +7,12 @@ using Verse;
 
 namespace RimBoundUniverse.RBUUI
 {
+    [StaticConstructorOnStartup]
     internal static class RBUStarSystemView
     {
         private static readonly Dictionary<Color, Texture2D> CircleCache = new Dictionary<Color, Texture2D>();
         private static readonly Dictionary<string, Texture2D> IconCache = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         private static readonly HashSet<string> MissingIcons = new HashSet<string>(StringComparer.Ordinal);
-
-        // v4.4: selection reticle. Two textures alternate at 6 Hz (12 switches
-        // per second, so each texture is shown 6 times/s). Size is matched to
-        // the smallest moon icon (Small Moon radius 5f -> diameter 10f plus a
-        // 1f margin per side) so the reticle stays legible on the tiniest body.
-        private const string ReticleTextureA = "ui/select";
-        private const string ReticleTextureB = "ui/select0";
-        private const float ReticleSize = 12f;
-        private const float ReticleBlinkHz = 6f;
 
         // v7.13: "here" is a badge, not a text label. The player faction icon is
         // deliberately drawn much smaller than the body it is pinned to so the
@@ -66,7 +58,8 @@ namespace RimBoundUniverse.RBUUI
             Action<int, int> onSelectMoon = null, int selectedMoonIndex = -1,
             bool showTitle = true, int currentPlanetIndex = -1, int currentMoonIndex = -1)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.015f, 0.02f, 0.045f, 0.96f));
+            int backdropSeed = (int)(UniverseIds.Hash64("RBU:SKY:" + (systemId ?? string.Empty)) & 0x7FFFFFFF);
+            RBUTheme.DrawSpaceBackdrop(rect, backdropSeed, Vector2.zero);
 
             Vector2 center = new Vector2(rect.center.x, rect.center.y + 6f);
             float maxRadius = Mathf.Min(rect.width, rect.height) * 0.41f;
@@ -76,27 +69,40 @@ namespace RimBoundUniverse.RBUUI
             {
                 Text.Font = GameFont.Medium;
                 Text.Anchor = TextAnchor.UpperCenter;
+                Color titleColor = GUI.color;
+                GUI.color = RBUTheme.TextPrimary;
                 Widgets.Label(new Rect(rect.x, rect.y + 8f, rect.width, 28f), RBUNames.SystemName(systemId));
+                GUI.color = titleColor;
                 Text.Anchor = TextAnchor.UpperLeft;
                 Text.Font = GameFont.Small;
             }
 
             SystemVisualData visuals = GetSystemVisual(systemId, planets);
             bool repaint = RepaintEvent();
-            if (repaint) DrawBodyIcon(center, 15f, visuals.StarTexture, visuals.Star.Color);
+            float orbitTime = OrbitTime;
+            if (repaint)
+            {
+                Color starColor = visuals.Star.Color;
+                float pulse = 0.5f + 0.5f * Mathf.Sin(orbitTime * 1.1f);
+                RBUTheme.DrawGlow(center, 56f + pulse * 10f,
+                    new Color(starColor.r, starColor.g, starColor.b, 0.24f));
+                RBUTheme.DrawGlow(center, 22f,
+                    new Color(starColor.r, starColor.g, starColor.b, 0.36f));
+                DrawBodyIcon(center, 15f, visuals.StarTexture, visuals.Star.Color);
+            }
 
             // v6.16: continuous orbital motion. Each body keeps a deterministic
             // phase but its angle advances with real time, so crowded systems
             // do not stay overlapped indefinitely.
-            float orbitTime = OrbitTime;
             int count = planets != null ? planets.Count : 0;
             if (visuals.Planets == null) return;
             if (count > visuals.Planets.Length) count = visuals.Planets.Length;
             for (int i = 0; i < count; i++)
             {
                 bool clickHandled = false;
+                bool highlighted = i == selectedIndex || (i == currentPlanetIndex && currentMoonIndex < 0);
                 float radius = Mathf.Lerp(48f, maxRadius, count <= 1 ? 1f : (float)(i + 1) / count);
-                if (repaint) DrawOrbit(center, radius);
+                if (repaint) DrawOrbit(center, radius, i == selectedIndex);
 
                 PlanetProfile planet = planets[i];
                 PlanetVisual pv = visuals.Planets[i];
@@ -114,12 +120,13 @@ namespace RimBoundUniverse.RBUUI
                 {
                     DrawWorldIcon(pos, size, pv.World);
                     // v4.4: draw the reticle above the body icon, not behind it.
-                    if (i == selectedIndex) DrawSelectionReticle(pos);
+                    if (i == selectedIndex) DrawSelectionReticle(pos, size);
                     // v7.14: the badge is centred on the body itself, not pinned to
                     // its upper-right corner. It is scaled down for small moons so
                     // the artwork underneath stays readable.
                     if (i == currentPlanetIndex && currentMoonIndex < 0)
                         DrawPlayerBadge(pos, size);
+                    DrawPlanetLabel(pos, size, i, highlighted);
                 }
 
                 if (pv.MoonCount > 0 && pv.Moons != null)
@@ -133,7 +140,8 @@ namespace RimBoundUniverse.RBUUI
                         if (repaint)
                         {
                             DrawWorldIcon(moonPos, moon.IconRadius, moon.World);
-                            if (i == selectedIndex && m == selectedMoonIndex) DrawSelectionReticle(moonPos);
+                            if (i == selectedIndex && m == selectedMoonIndex)
+                                DrawSelectionReticle(moonPos, moon.IconRadius);
                             if (i == currentPlanetIndex && m == currentMoonIndex)
                                 DrawPlayerBadge(moonPos, moon.IconRadius);
                         }
@@ -147,12 +155,6 @@ namespace RimBoundUniverse.RBUUI
                     }
                 }
 
-                Text.Font = GameFont.Tiny;
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(new Rect(pos.x - 22f, pos.y + size + 2f, 44f, 16f), RBUNames.ToRoman(i + 1));
-                Text.Anchor = TextAnchor.UpperLeft;
-                Text.Font = GameFont.Small;
-
                 Rect hit = new Rect(pos.x - size - 10f, pos.y - size - 10f, (size + 10f) * 2f, (size + 10f) * 2f);
                 if (!clickHandled && onSelect != null && MouseDownOver(hit))
                 {
@@ -161,6 +163,24 @@ namespace RimBoundUniverse.RBUUI
                     ConsumeClick();
                 }
             }
+        }
+
+        private static void DrawPlanetLabel(Vector2 pos, float size, int index, bool highlighted)
+        {
+            string roman = RBUNames.ToRoman(index + 1);
+            if (string.IsNullOrEmpty(roman)) return;
+            GameFont previousFont = Text.Font;
+            bool previousWrap = Text.WordWrap;
+            Text.Font = GameFont.Tiny;
+            Text.WordWrap = false;
+            Vector2 textSize = Text.CalcSize(roman);
+            Text.Font = previousFont;
+            Text.WordWrap = previousWrap;
+            Rect pill = new Rect(pos.x - textSize.x * 0.5f - 4f, pos.y + size + 2f,
+                textSize.x + 8f, 14f);
+            RBUTheme.Fill(pill, new Color(0.02f, 0.03f, 0.06f, highlighted ? 0.82f : 0.55f));
+            RBUTheme.DrawLabel(pill, roman, highlighted ? RBUTheme.Accent : RBUTheme.TextSecondary,
+                GameFont.Tiny, TextAnchor.MiddleCenter, true);
         }
 
         private static bool RepaintEvent()
@@ -273,6 +293,25 @@ namespace RimBoundUniverse.RBUUI
                     Color = new Color(world.IconR, world.IconG, world.IconB, world.IconA)
                 };
             return new WorldVisual { Color = UndefinedWorldColor };
+        }
+
+        internal static void DrawStarIcon(Rect rect, string systemId)
+        {
+            if (rect.width <= 2f || rect.height <= 2f) return;
+            StarLook look = LookFor(systemId);
+            Vector2 center = new Vector2(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
+            float radius = Mathf.Min(rect.width, rect.height) * 0.32f;
+            RBUTheme.DrawGlow(center, radius * 2.15f, new Color(look.Color.r, look.Color.g, look.Color.b, 0.32f));
+            DrawBodyIcon(center, radius, look.FullTexture, look.Color);
+        }
+
+        internal static void DrawWorldPreview(Rect rect, string worldTypeDefName)
+        {
+            if (rect.width <= 2f || rect.height <= 2f) return;
+            WorldVisual visual = ResolveWorldVisual(worldTypeDefName);
+            Vector2 center = new Vector2(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
+            float radius = Mathf.Min(rect.width, rect.height) * 0.33f;
+            DrawWorldIcon(center, radius, visual);
         }
 
         private static void DrawWorldIcon(Vector2 center, float radius, WorldVisual visual)
@@ -597,15 +636,16 @@ namespace RimBoundUniverse.RBUUI
             bool showTitle = true, bool showCurrentSystemMarker = true,
             int currentSystemX = int.MinValue, int currentSystemY = int.MinValue)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.015f, 0.02f, 0.045f, 0.96f));
-
             // v7.47: the in-pane instruction title was removed; the map owns
             // the full rect and callers keep their own window/page headings.
             Rect map = rect;
             bool repaint = RepaintEvent();
+            int skySeed = (int)(UniverseIds.Hash64("RBU:SKY:" + (universeId ?? string.Empty)) & 0x7FFFFFFF);
             GUI.BeginGroup(map);
             try
             {
+                RBUTheme.DrawSpaceBackdrop(new Rect(0f, 0f, map.width, map.height), skySeed,
+                    new Vector2(pan.x * UniverseCell * 0.25f, pan.y * UniverseCell * 0.25f));
                 int cols = Mathf.Max(1, Mathf.FloorToInt(map.width / UniverseCell)) + 2;
                 int rows = Mathf.Max(1, Mathf.FloorToInt(map.height / UniverseCell)) + 2;
                 // v5.3: BeginGroup makes (0,0) the pane's top-left; offsets are
@@ -667,7 +707,8 @@ namespace RimBoundUniverse.RBUUI
                         // tiny galaxy-zoom stars skip the matrix work entirely.
                         float tilt = radius >= StarTiltMinRadius ? star.Look.Angle : 0f;
                         DrawBodyIcon(pos, radius, star.Look.Texture, star.Look.Color, alpha, tilt);
-                        if (star.X == focusX && star.Y == focusY) DrawSelectionReticle(pos);
+                        if (star.X == focusX && star.Y == focusY)
+                            DrawSelectionReticle(pos, baseRadius);
                     }
 
                     float effectiveHit = Mathf.Max(hitSize, baseRadius * 2.12f);
@@ -726,9 +767,11 @@ namespace RimBoundUniverse.RBUUI
             if (icon == null) return;
 
             float badge = Mathf.Clamp(bodyRadius * 1.15f, 6f, PlayerBadgeSize);
+            float backing = badge * 0.5f + 1.6f;
+            RBUTheme.DrawGlow(pos, backing * 2.1f, new Color(1f, 1f, 1f, 0.18f));
+            RBUTheme.DrawDisc(pos, backing, new Color(0.02f, 0.03f, 0.05f, 0.82f));
+            RBUTheme.DrawRing(pos, backing, new Color(1f, 1f, 1f, 0.28f));
             Rect rect = new Rect(pos.x - badge * 0.5f, pos.y - badge * 0.5f, badge, badge);
-            Widgets.DrawBoxSolid(new Rect(rect.x - 1.5f, rect.y - 1.5f, rect.width + 3f, rect.height + 3f),
-                new Color(0.02f, 0.03f, 0.05f, 0.62f));
             Color previous = GUI.color;
             GUI.color = def.DefaultColor;
             Widgets.DrawTextureFitted(rect, icon, 1f);
@@ -995,7 +1038,7 @@ namespace RimBoundUniverse.RBUUI
                 constellationHeight = height;
             }
             Color32[] pixels = new Color32[width * height];
-            Color32 lineColor = new Color32(0, 255, 0, 128);
+            Color32 lineColor = new Color32(126, 190, 255, 58);
             for (int p = 0; p + 1 < constellationPairs.Count; p += 2)
             {
                 Vector2 a = origin + visiblePositions[constellationPairs[p]];
@@ -1032,12 +1075,13 @@ namespace RimBoundUniverse.RBUUI
             }
         }
 
-        private static readonly Color OrbitColor = new Color(0.55f, 0.68f, 0.68f, 0.32f);
+        private static readonly Color OrbitColor = new Color(0.45f, 0.64f, 0.82f, 0.20f);
+        private static readonly Color OrbitHighlightColor = new Color(0.50f, 0.84f, 0.96f, 0.46f);
         private static readonly Dictionary<int, Texture2D> OrbitRingCache =
             new Dictionary<int, Texture2D>();
         private const int OrbitRingCacheLimit = 32;
 
-        private static void DrawOrbit(Vector2 center, float radius)
+        private static void DrawOrbit(Vector2 center, float radius, bool highlighted)
         {
             int pixelRadius = Mathf.Max(1, Mathf.RoundToInt(radius));
             Texture2D ring;
@@ -1049,7 +1093,7 @@ namespace RimBoundUniverse.RBUUI
             }
             float size = pixelRadius * 2f + 4f;
             Color previous = GUI.color;
-            GUI.color = OrbitColor;
+            GUI.color = highlighted ? OrbitHighlightColor : OrbitColor;
             GUI.DrawTexture(new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size), ring);
             GUI.color = previous;
         }
@@ -1115,28 +1159,46 @@ namespace RimBoundUniverse.RBUUI
         }
 
         /// <summary>
-        /// v4.4: blinking crosshair drawn on top of the selected body. Two
-        /// textures alternate so the mark is visible on both light and dark
-        /// planet icons. Time.realtimeSinceStartup keeps blinking while the
-        /// game is paused on the world-creation screen.
+        /// v4.4: blinking targeting mark drawn on top of the selected body.
+        /// Scales with the body so both tiny moons and large planets are
+        /// enclosed cleanly, with a pulsing ring and corner brackets.
         /// </summary>
-        private static void DrawSelectionReticle(Vector2 center)
+        private static void DrawSelectionReticle(Vector2 center, float bodyRadius)
         {
-            bool phase = Mathf.FloorToInt(Time.realtimeSinceStartup * (ReticleBlinkHz * 2f)) % 2 == 0;
-            Texture2D reticle = Icon(phase ? ReticleTextureA : ReticleTextureB);
-            if (reticle == null) reticle = Icon(phase ? ReticleTextureB : ReticleTextureA);
-            if (reticle == null) return;
-            GUI.color = Color.white;
-            GUI.DrawTexture(new Rect(center.x - ReticleSize * 0.5f, center.y - ReticleSize * 0.5f,
-                ReticleSize, ReticleSize), reticle);
-            GUI.color = Color.white;
+            float time = Time.realtimeSinceStartup;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(time * 4.2f);
+            float half = Mathf.Max(8f, bodyRadius + 5f + pulse * 1.5f);
+            Color accent = RBUTheme.Accent;
+            Color ringColor = new Color(accent.r, accent.g, accent.b, 0.55f + 0.45f * pulse);
+            RBUTheme.DrawRing(center, half, ringColor);
+            float bracket = Mathf.Clamp(half * 0.42f, 4f, 9f);
+            float box = half + 2.5f;
+            Color bracketColor = new Color(accent.r, accent.g, accent.b, 0.68f + 0.32f * pulse);
+            float x0 = center.x - box, x1 = center.x + box;
+            float y0 = center.y - box, y1 = center.y + box;
+            const float thickness = 1.5f;
+            RBUTheme.Fill(new Rect(x0, y0, bracket, thickness), bracketColor);
+            RBUTheme.Fill(new Rect(x0, y0, thickness, bracket), bracketColor);
+            RBUTheme.Fill(new Rect(x1 - bracket, y0, bracket, thickness), bracketColor);
+            RBUTheme.Fill(new Rect(x1 - thickness, y0, thickness, bracket), bracketColor);
+            RBUTheme.Fill(new Rect(x0, y1 - thickness, bracket, thickness), bracketColor);
+            RBUTheme.Fill(new Rect(x0, y1 - bracket, thickness, bracket), bracketColor);
+            RBUTheme.Fill(new Rect(x1 - bracket, y1 - thickness, bracket, thickness), bracketColor);
+            RBUTheme.Fill(new Rect(x1 - thickness, y1 - bracket, thickness, bracket), bracketColor);
         }
 
         private static void DrawBodyIcon(Vector2 center, float radius, Texture2D texture, Color fallbackColor,
             float alpha = 1f, float angleDegrees = 0f, bool tintTexture = false)
         {
+            if (alpha <= 0f || radius <= 0f) return;
+            Color glowColor = fallbackColor;
+            if (glowColor.r > 0.97f && glowColor.g > 0.97f && glowColor.b > 0.97f)
+                glowColor = new Color(0.58f, 0.78f, 1f, 1f);
+            RBUTheme.DrawGlow(center, radius * 2.05f,
+                new Color(glowColor.r, glowColor.g, glowColor.b, 0.20f * alpha));
             if (texture != null)
             {
+                Color previous = GUI.color;
                 Color tint = tintTexture
                     ? new Color(fallbackColor.r, fallbackColor.g, fallbackColor.b, fallbackColor.a * alpha)
                     : new Color(1f, 1f, 1f, alpha);
@@ -1156,13 +1218,14 @@ namespace RimBoundUniverse.RBUUI
                     GUI.DrawTexture(rect, texture);
                     GUI.matrix = saved;
                 }
-                GUI.color = Color.white;
+                GUI.color = previous;
                 return;
             }
+            Color previousColor = GUI.color;
             Color c = new Color(fallbackColor.r, fallbackColor.g, fallbackColor.b, fallbackColor.a * alpha);
             GUI.color = c;
             GUI.DrawTexture(new Rect(center.x - radius, center.y - radius, radius * 2f, radius * 2f), Circle(fallbackColor));
-            GUI.color = Color.white;
+            GUI.color = previousColor;
         }
 
         private static Texture2D Circle(Color color)
@@ -1173,17 +1236,33 @@ namespace RimBoundUniverse.RBUUI
             const int size = 64;
             tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             Color[] pixels = new Color[size * size];
-            float radius = size * 0.5f - 1f;
+            float radius = size * 0.5f - 1.5f;
+            float half = size * 0.5f;
+            Vector3 light = new Vector3(-0.45f, 0.55f, 0.70f).normalized;
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    float dx = x + 0.5f - size * 0.5f;
-                    float dy = y + 0.5f - size * 0.5f;
+                    float dx = x + 0.5f - half;
+                    float dy = y + 0.5f - half;
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    if (d <= radius - 2f) pixels[y * size + x] = color;
-                    else if (d <= radius) pixels[y * size + x] = new Color(color.r * 0.7f, color.g * 0.7f, color.b * 0.7f, Mathf.Min(1f, color.a));
-                    else pixels[y * size + x] = Color.clear;
+                    float coverage = Mathf.Clamp01(radius - d + 0.5f);
+                    if (coverage <= 0f)
+                    {
+                        pixels[y * size + x] = Color.clear;
+                        continue;
+                    }
+                    float nx = dx / radius;
+                    float ny = dy / radius;
+                    float nz = Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Min(1f, nx * nx + ny * ny)));
+                    float diffuse = Mathf.Clamp01(nx * light.x + ny * light.y + nz * light.z);
+                    float shade = 0.32f + 0.78f * diffuse;
+                    float rim = Mathf.Pow(1f - nz, 2.2f) * 0.26f;
+                    pixels[y * size + x] = new Color(
+                        Mathf.Clamp01(color.r * shade + rim),
+                        Mathf.Clamp01(color.g * shade + rim),
+                        Mathf.Clamp01(color.b * shade + rim),
+                        color.a * coverage);
                 }
             }
             tex.SetPixels(pixels);
